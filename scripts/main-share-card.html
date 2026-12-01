@@ -2,91 +2,104 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Tolbert’s at Main and Franklin — sign, chili and Texas Flood</title>
+  <meta name="viewport" content="width=1200,initial-scale=1">
+  <title>Tolbert’s in Grapevine · storefront, chili and Texas Flood</title>
   <style>
     @font-face {
-      font-family: 'Barlow Condensed';
+      font-family: "Barlow Condensed";
       font-style: normal;
       font-weight: 800;
-      src: url('../assets/font-2.woff2') format('woff2');
+      src: url("../assets/font-2.woff2") format("woff2");
+    }
+    :root {
+      --ink: #24211c;
+      --forest: #263f34;
+      --red: #922e20;
+      --gold: #e9b852;
+      --cream: #f3e9d2;
     }
     * { box-sizing: border-box; }
-    html, body { width: 1200px; height: 630px; margin: 0; }
+    html, body { width: 1200px; height: 630px; margin: 0; overflow: hidden; }
+    body { background: var(--ink); }
     .cover {
-      width: 100%;
-      height: 100%;
-      padding: 12px;
-      border: 3px solid #24211c;
-      background: #922e20;
+      width: 1200px;
+      height: 630px;
+      padding: 10px;
+      border: 2px solid var(--ink);
+      background: var(--forest);
     }
     .gallery {
-      position: relative;
-      width: 100%;
-      height: 100%;
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      grid-template-rows: minmax(0, 1fr) 417px;
-      border: 4px solid #e9b852;
-      background: #922e20;
-      overflow: hidden;
-    }
-    .panel {
-      position: relative;
-      min-width: 0;
-      min-height: 0;
-      overflow: hidden;
-      background: #24211c;
-    }
-    .panel img {
-      display: block;
       width: 100%;
       height: 100%;
-      object-fit: cover;
-      filter: saturate(1.025) contrast(1.025);
+      overflow: hidden;
+      border: 4px solid var(--gold);
+      background: var(--red);
     }
-    .storefront-panel {
-      grid-row: span 2;
+    .panel { min-width: 0; min-height: 0; overflow: hidden; margin: 0; }
+    .panel img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .storefront {
       display: grid;
-      grid-template-rows: minmax(0, 1fr) 48px;
-      border-right: 9px solid #922e20;
-      margin: 0;
+      grid-template-rows: minmax(0, 1fr) 72px;
+      border-right: 7px solid var(--red);
+      background: var(--forest);
     }
-    .chili-panel {
-      border-bottom: 9px solid #922e20;
-      box-shadow: inset 0 -3px #e9b852;
-    }
-    .storefront-panel img {
+    .storefront img {
       min-height: 0;
-      object-position: right center;
-      filter: none;
+      object-view-box: inset(8% 24% 7% 0%);
+      object-position: 47% 58%;
+      filter: brightness(1.08) saturate(1.06);
     }
-    .storefront-panel figcaption {
-      display: grid;
-      place-items: center;
-      padding: 0 12px;
-      background: #e9b852;
-      color: #24211c;
-      font: 800 37px/1 'Barlow Condensed', 'Arial Narrow', sans-serif;
-      letter-spacing: .6px;
+    .storefront figcaption {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 16px;
+      border-top: 4px solid var(--gold);
+      color: var(--gold);
+      background: var(--forest);
+      font: 800 50px/.9 "Barlow Condensed", "Arial Narrow", sans-serif;
+      letter-spacing: 1px;
       white-space: nowrap;
     }
-    .performance { object-view-box: inset(430px 490px 14px 0); }
-    .chili { object-position: 50% 30%; }
+    .right-stack {
+      display: grid;
+      grid-template-rows: 220px minmax(0, 1fr);
+      min-width: 0;
+      min-height: 0;
+    }
+    .chili {
+      border-bottom: 7px solid var(--red);
+      box-shadow: inset 0 -2px var(--gold);
+    }
+    .chili img {
+      object-position: 50% 33%;
+      filter: saturate(1.025) contrast(1.025);
+    }
+    .performance { background: var(--ink); }
+    .performance img {
+      object-view-box: inset(430px 490px 14px 0);
+      object-position: 50% 50%;
+      filter: saturate(1.03) contrast(1.02);
+    }
   </style>
 </head>
 <body>
-  <main class="cover" aria-label="Tolbert’s Restaurant and Chili Parlor in Grapevine">
+  <!-- Storefront photograph: https://tolbertsrestaurant.com/tolbs-outside.jpg -->
+  <main class="cover" aria-label="Tolbert's Restaurant and Chili Parlor in Grapevine">
     <div class="gallery">
-      <figure class="panel storefront-panel">
-        <img src="../assets/main-street-enhanced.webp" alt="Tolbert’s storefront sign beside the S. Main St. and E. Franklin St. street signs in Grapevine">
-        <figcaption>S. MAIN ST. &amp; E. FRANKLIN ST.</figcaption>
+      <figure class="panel storefront">
+        <img src="../assets/main-street-entrance.jpg" alt="Tolbert’s Main Street entrance, sidewalk, front windows and vertical sign at dusk">
+        <figcaption>GRAPEVINE, TX</figcaption>
       </figure>
-      <div class="panel chili-panel">
-        <img class="chili" src="../assets/bowl-of-red-enhanced.webp" alt="Tolbert’s Bowl of Red topped with melted cheddar, diced onion and a whole green pepper">
-      </div>
-      <div class="panel performance-panel">
-        <img class="performance" src="../assets/texas-flood-enhanced-artwork.webp" alt="Tommy Katona playing guitar with the Texas Flood drummer behind him">
+      <div class="right-stack">
+        <div class="panel chili">
+          <img src="../assets/bowl-of-red-enhanced.webp" alt="Tolbert's Bowl of Red topped with cheddar, onion, and a whole green pepper">
+        </div>
+        <div class="panel performance">
+          <img src="../assets/texas-flood-enhanced-artwork.webp" alt="Tommy Katona playing guitar with Texas Flood at Tolbert's">
+        </div>
       </div>
     </div>
   </main>

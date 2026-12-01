@@ -1,0 +1,58 @@
+/* Recognizable social brands with full-size, accessible tap targets. */
+.social-icon-links {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.social-icon-link {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  min-width: 52px;
+  min-height: 52px !important;
+  padding: 8px;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  text-decoration: none !important;
+  transition: transform .16s ease;
+}
+
+.social-icon-link img {
+  width: 36px !important;
+  height: 36px !important;
+  max-width: none !important;
+  object-fit: contain;
+  filter: none !important;
+}
+
+.social-icon-link:hover {
+  transform: translateY(-2px);
+  text-decoration: none;
+}
+
+.social-icon-link:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px #171a17;
+}
+
+.footer-follow .social-icon-links {
+  margin: 2px 0 8px;
+}
+
+.footer-follow .social-club-link {
+  margin-top: 2px;
+}
+
+.social-strip .social-icon-links {
+  justify-content: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .social-icon-link { transition: none; }
+  .social-icon-link:hover { transform: none; }
+}
