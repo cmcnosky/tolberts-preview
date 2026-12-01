@@ -51,7 +51,7 @@
     field('links.facebook', 'Facebook link', 'a[href*="facebook.com/tolbertsrestaurant"]', 'https://www.facebook.com/tolbertsrestaurant', 'url', 800, {target: 'attribute', attribute: 'href', all: true, allowedProtocols: ['https:'], group: 'Links'}),
     field('links.instagram', 'Instagram link', 'a[href*="instagram.com/tolbertsrestaurant"]', 'https://www.instagram.com/tolbertsrestaurant/', 'url', 800, {target: 'attribute', attribute: 'href', all: true, allowedProtocols: ['https:'], group: 'Links'}),
     field('links.newsletter', 'Chilihead Club signup link', 'a[href*="constantcontact.com"]', 'https://visitor.r20.constantcontact.com/manage/optin?v=0014Ogu2wnBvl8_ZbMlMzQ9KVX9rpr_smoVitHZKZig-keypGiny6WIeEEgXcEOx1-AiOhKLXw2Q2L0sW0VsGJ6VT7G5BoeQ4qErEvgGW2CZEo%3D', 'url', 1600, {target: 'attribute', attribute: 'href', all: true, allowedProtocols: ['https:'], group: 'Links'}),
-    field('home.mainStreetAlt', 'Main Street photograph description', '.sign-print img', 'The entrance to Tolbert’s at Main and Franklin, with a red vertical sign, neon-lit front windows and a mural on the side wall', 'textarea', 240, {target: 'alt', section: 'Photographs'}),
+    field('home.mainStreetAlt', 'Main Street photograph description', '.sign-print img', 'Tolbert’s red vertical sign against a blue sky, with the Main and Franklin street signs at right and the front windows and railing below the awning', 'textarea', 240, {target: 'alt', section: 'Photographs'}),
     field('home.mainStreetCaptionTop', 'Main Street photograph caption, first line', '.sign-print figcaption span:first-child', 'S. MAIN ST. & E. FRANKLIN ST.', 'text', 80, {section: 'Photographs'}),
     field('home.mainStreetCaptionBottom', 'Main Street photograph caption, second line', '.sign-print figcaption span:last-child', 'GRAPEVINE, TEXAS', 'text', 80, {section: 'Photographs'}),
     field('home.stageAlt', 'Stage photograph description', '.stage-print img', 'Tommy Katona in a black hat, playing electric guitar beneath the Tolbert’s sign with the Texas Flood drummer behind him.', 'textarea', 240, {target: 'alt', section: 'Photographs'}),
@@ -66,7 +66,7 @@
   ]);
 
   const images = Object.freeze([
-    image('home.mainStreetPhoto', 'Main Street photograph', '.sign-print img', 'assets/main-street-entrance.jpg', 'home.mainStreetAlt', 'home.mainStreetCaptionTop'),
+    image('home.mainStreetPhoto', 'Main Street photograph', '.sign-print img', 'assets/main-street-daylight-extended.webp', 'home.mainStreetAlt', 'home.mainStreetCaptionTop'),
     image('home.stagePhoto', 'Stage photograph', '.stage-print img', 'assets/texas-flood-enhanced-artwork.webp', 'home.stageAlt', 'home.stageCaption'),
     image('home.menuPhoto', 'Food photograph', '.food-feature img', 'assets/bowl-of-red-enhanced.webp', 'home.menuPhotoAlt', 'home.menuPhotoCaption'),
     image('home.storyPhoto', 'Story photograph', '.story-image img', 'assets/bar.webp', 'home.storyPhotoAlt', 'home.storyPhotoCaption'),
