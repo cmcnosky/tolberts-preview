@@ -403,8 +403,11 @@ body.editorial-home{
   }
   .editorial-home .parlor-hero .sign-print img {
     display: block; width: 100%; height: 100%; min-height: 0; aspect-ratio: 1277 / 1231;
-    /* Keep the street blades at the right edge when trimming the sky and awning on the left. */
-    object-fit: cover; object-position: right center;
+    object-fit: cover; object-position: center;
+  }
+  /* Frame the entrance, vertical sign and intersection within the same photograph. */
+  .editorial-home .parlor-hero .sign-print img[src$="main-street-entrance.jpg"] {
+    object-position: 32% 54%;
   }
   .editorial-home .parlor-hero .sign-print figcaption {
     position: static; display: flex; flex-flow: row nowrap; align-items: center; justify-content: space-between;
@@ -454,6 +457,9 @@ body.editorial-home{
   .editorial-home .parlor-hero .actions { display: none; }
   .editorial-home .parlor-hero .sign-print { grid-template-columns: minmax(0, 1fr) 18px; }
   .editorial-home .parlor-hero .sign-print img { aspect-ratio: .82; }
+  .editorial-home .parlor-hero .sign-print img[src$="main-street-entrance.jpg"] {
+    object-position: 45% 54%;
+  }
   .editorial-home .parlor-hero .sign-print figcaption { justify-content: center; padding: 5px 0; }
   .editorial-home .parlor-hero .sign-print figcaption span:first-child { font-size: 14px; }
   .editorial-home .parlor-hero .sign-print figcaption span + span { display: none; }
@@ -500,7 +506,7 @@ body.editorial-home{
     align-self: center;
     width: 100%;
     height: auto;
-    aspect-ratio: auto;
+    aspect-ratio: 1.04;
   }
   .editorial-home .parlor-hero .sign-print figcaption {
     writing-mode: horizontal-tb;

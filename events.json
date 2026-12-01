@@ -5,8 +5,8 @@
     "date": "2026-12-01",
     "start": "7:30 pm",
     "end": "9:45 pm",
-    "image": "assets/stage.webp",
-    "imageAlt": "Live music at Tolbert’s"
+    "image": "assets/calendar-velvet-love-box.jpg",
+    "imageAlt": "Velvet Love Box promotional artwork"
   },
   {
     "name": "Major Keys",
@@ -14,8 +14,8 @@
     "date": "2026-12-02",
     "start": "8:00 pm",
     "end": "10:45 pm",
-    "image": "assets/stage.webp",
-    "imageAlt": "Live music at Tolbert’s"
+    "image": "assets/calendar-major-keys.jpg",
+    "imageAlt": "Major Keys promotional artwork"
   },
   {
     "name": "Killing Pearce Parade Night Show",
@@ -23,8 +23,8 @@
     "date": "2026-12-03",
     "start": "8:00 pm",
     "end": "10:45 pm",
-    "image": "assets/stage.webp",
-    "imageAlt": "Live music at Tolbert’s"
+    "image": "assets/calendar-killing-pearce.jpg",
+    "imageAlt": "Killing Pearce promotional artwork"
   },
   {
     "name": "8tracks",
@@ -32,8 +32,8 @@
     "date": "2026-12-04",
     "start": "9:00 pm",
     "end": "11:59 pm",
-    "image": "assets/stage.webp",
-    "imageAlt": "Live music at Tolbert’s"
+    "image": "assets/calendar-8tracks.jpg",
+    "imageAlt": "8tracks promotional artwork"
   },
   {
     "name": "Texas Flood",
@@ -41,8 +41,8 @@
     "date": "2026-12-05",
     "start": "9:00 pm",
     "end": "11:59 pm",
-    "image": "assets/stage.webp",
-    "imageAlt": "Live music at Tolbert’s"
+    "image": "assets/calendar-texas-flood.jpg",
+    "imageAlt": "Texas Flood promotional artwork"
   },
   {
     "name": "David Carr Jr.",
@@ -50,8 +50,8 @@
     "date": "2026-12-06",
     "start": "7:00 pm",
     "end": "9:00 pm",
-    "image": "assets/stage.webp",
-    "imageAlt": "Live music at Tolbert’s"
+    "image": "assets/calendar-david-carr-jr.jpg",
+    "imageAlt": "David Carr Jr. promotional artwork"
   },
   {
     "name": "Dj Mike Wilson Karaoke",
@@ -59,8 +59,8 @@
     "date": "2026-12-07",
     "start": "7:00 pm",
     "end": "9:30 pm",
-    "image": "assets/stage.webp",
-    "imageAlt": "Live music at Tolbert’s"
+    "image": "assets/calendar-dj-mike-wilson-karaoke.jpg",
+    "imageAlt": "DJ Mike Wilson Karaoke promotional artwork"
   },
   {
     "name": "Zoe Cimino Band",
@@ -68,8 +68,8 @@
     "date": "2026-12-08",
     "start": "7:30 pm",
     "end": "9:45 pm",
-    "image": "assets/stage.webp",
-    "imageAlt": "Live music at Tolbert’s"
+    "image": "assets/calendar-zoe-cimino-band.webp",
+    "imageAlt": "Zoe Cimino Band promotional artwork"
   },
   {
     "name": "Shaken Not Stirred",
@@ -77,8 +77,8 @@
     "date": "2026-12-09",
     "start": "8:00 pm",
     "end": "10:45 pm",
-    "image": "assets/stage.webp",
-    "imageAlt": "Live music at Tolbert’s"
+    "image": "assets/calendar-shaken-not-stirred.jpg",
+    "imageAlt": "Shaken Not Stirred promotional artwork"
   },
   {
     "name": "Rumble Kings",
@@ -86,8 +86,8 @@
     "date": "2026-12-10",
     "start": "8:00 pm",
     "end": "10:45 pm",
-    "image": "assets/stage.webp",
-    "imageAlt": "Live music at Tolbert’s"
+    "image": "assets/calendar-rumble-kings.jpg",
+    "imageAlt": "Rumble Kings promotional artwork"
   },
   {
     "name": "Fossil Rock",
@@ -95,8 +95,8 @@
     "date": "2026-12-11",
     "start": "9:00 pm",
     "end": "11:59 pm",
-    "image": "assets/stage.webp",
-    "imageAlt": "Live music at Tolbert’s"
+    "image": "assets/calendar-fossil-rock.jpg",
+    "imageAlt": "Fossil Rock promotional artwork"
   },
   {
     "name": "Incognito",
@@ -104,7 +104,7 @@
     "date": "2026-12-12",
     "start": "9:00 pm",
     "end": "11:59 pm",
-    "image": "assets/stage.webp",
-    "imageAlt": "Live music at Tolbert’s"
+    "image": "assets/calendar-incognito.jpg",
+    "imageAlt": "Incognito promotional artwork"
   }
 ]

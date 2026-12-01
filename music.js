@@ -159,13 +159,26 @@
   }
 
   function setImageFallback(image, event) {
-    image.addEventListener('error', () => {
-      event.image = 'assets/stage.webp';
-      event.imageAlt = 'Live music at Tolbert’s';
-      image.src = event.image;
+    function useArtwork(src, alt) {
+      event.image = src;
+      event.imageAlt = alt;
+      image.alt = alt;
       const fullImageLink = image.closest('.detail-image-link');
-      if (fullImageLink) fullImageLink.href = event.image;
-      image.alt = event.imageAlt;
+      if (fullImageLink) fullImageLink.href = src;
+      image.src = src;
+    }
+
+    const useStagePhoto = () => useArtwork('assets/stage.webp', 'Live music at Tolbert’s');
+    image.addEventListener('error', () => {
+      const saved = !sharedScheduleActive && savedEvents.find(item =>
+        item.date === event.date && item.name === event.name
+      );
+      if (saved?.image?.startsWith('assets/calendar-') && saved.image !== image.getAttribute('src')) {
+        image.addEventListener('error', useStagePhoto, {once: true});
+        useArtwork(saved.image, saved.imageAlt);
+      } else {
+        useStagePhoto();
+      }
     }, {once: true});
   }
 
@@ -332,7 +345,10 @@
         : event.date === today
           ? '<span class="show-state">Later today</span>'
           : '';
-      return `<article class="show-card"><div class="show-image"><img src="${esc(image)}" width="900" height="560" alt="${esc(imageAlt)}" loading="lazy"></div><time class="show-date" datetime="${esc(event.date)}"><span>${monthLabel(event.date)}</span><strong>${Number(event.date.slice(8))}</strong><span class="show-weekday">${new Intl.DateTimeFormat('en-US', {weekday: 'short', timeZone: 'UTC'}).format(new Date(`${event.date}T12:00:00Z`))}</span></time><div class="show-copy">${timing}<p class="genre">${esc(event.genre || 'Live music')}</p><h3>${esc(event.name)}</h3><p class="show-time">${esc(event.start)}–${esc(event.end)} Central</p>${parkingActive && isParadeShow(event) ? parkingNoticeLink : ''}</div><a class="show-detail" data-event="${esc(key)}" href="${esc(link)}" aria-expanded="false" aria-label="Show details for ${esc(event.name)}">Details <span aria-hidden="true">↓</span></a></article>`;
+      const genre = event.genre && event.genre.trim().toLowerCase() !== 'live music'
+        ? `<p class="genre">${esc(event.genre)}</p>`
+        : '';
+      return `<article class="show-card"><div class="show-image"><img src="${esc(image)}" width="900" height="560" alt="${esc(imageAlt)}" loading="lazy"></div><time class="show-date" datetime="${esc(event.date)}"><span>${monthLabel(event.date)}</span><strong>${Number(event.date.slice(8))}</strong><span class="show-weekday">${new Intl.DateTimeFormat('en-US', {weekday: 'short', timeZone: 'UTC'}).format(new Date(`${event.date}T12:00:00Z`))}</span></time><div class="show-copy"><h3>${esc(event.name)}</h3><p class="show-time">${esc(event.start)}–${esc(event.end)} Central</p>${genre}${timing}${parkingActive && isParadeShow(event) ? parkingNoticeLink : ''}</div><a class="show-detail" data-event="${esc(key)}" href="${esc(link)}" aria-expanded="false" aria-label="Show details for ${esc(event.name)}">Details <span aria-hidden="true">↓</span></a></article>`;
     }).join('') : `<div class="no-results"><p>${emptyMessage}</p>${hasFilters ? '<button type="button" class="reset-shows" data-reset-shows>Clear filters</button>' : ''}${unavailableAction}</div>`;
     const gridChanged = gridMarkup !== lastGridMarkup;
     if (gridChanged) {

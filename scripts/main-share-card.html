@@ -48,8 +48,8 @@
     }
     .storefront img {
       min-height: 0;
-      object-fit: contain;
-      object-position: center top;
+      object-fit: cover;
+      object-position: 32% 54%;
     }
     .storefront figcaption {
       display: flex;
@@ -79,22 +79,18 @@
     }
     .performance { background: var(--ink); }
     .performance img {
-      object-view-box: inset(430px 490px 14px 0);
+      object-view-box: inset(405px 440px 0 0);
       object-position: 50% 50%;
       filter: saturate(1.03) contrast(1.02);
     }
   </style>
 </head>
 <body>
-  <!-- The upper 1277 × 1231 pixels are the existing enhanced daylight photo (tlb-1.jpg).
-       The 324-row extension below it is reconstructed. Street-level visual references:
-       https://tolbertsrestaurant.com/tolbs-outside.jpg
-       https://familydestinationsguide.com/texas-unbelievable-rural-restaurant/
-       https://familydestinationsguide.com/texas-delicious-famous-restaurant/ -->
+  <!-- Exterior source: https://tolbertsrestaurant.com/tolbs-outside.jpg -->
   <main class="cover" aria-label="Tolbert's Restaurant and Chili Parlor in Grapevine">
     <div class="gallery">
       <figure class="panel storefront">
-        <img src="../assets/main-street-daylight-extended.webp" alt="Tolbert’s tall red sign, the Main and Franklin street signs, and the storefront windows beneath the awning">
+        <img src="../assets/main-street-entrance.jpg" alt="Tolbert’s tall red sign, the Main and Franklin street signs, and the storefront windows beneath the awning">
         <figcaption>GRAPEVINE, TX</figcaption>
       </figure>
       <div class="right-stack">

@@ -398,3 +398,199 @@
     font-size: 1rem;
   }
 }
+
+/* Give the standalone calendar a visible information hierarchy. The finder,
+   each act and an opened detail panel use related but distinct surfaces. */
+@media screen {
+  .music-page .music-finder {
+    padding: 13px 15px;
+    border: 1px solid #8f805f;
+    border-top: 4px solid var(--gold);
+    background: #1c352c;
+  }
+
+  .music-page .music-results-bar {
+    min-height: 44px;
+    margin: 10px 0 8px;
+    padding: 9px 12px;
+    border-left: 4px solid var(--red);
+    background: #f3e9d212;
+  }
+
+  .music-page .music-results-bar .show-count {
+    color: var(--cream);
+    font-size: 15px;
+    line-height: 1.45;
+  }
+
+  .music-page #show-grid {
+    display: grid;
+    gap: 8px;
+    border-top: 0;
+  }
+
+  .music-page #show-grid .show-card {
+    grid-template-columns: 64px 176px minmax(0, 1fr) auto;
+    padding: 12px;
+    border: 1px solid #8f805f;
+    border-left: 5px solid var(--gold);
+    background: #29473b;
+  }
+
+  .music-page #show-grid .show-card:nth-child(even) {
+    background: #203c32;
+  }
+
+  .music-page #show-grid .show-card:has(> .show-expansion) {
+    border-color: var(--gold);
+    border-left-color: var(--red);
+  }
+
+  .music-page #show-grid .show-image {
+    width: 176px;
+    height: 132px;
+    border: 1px solid #b5a683;
+    background: #182d26;
+  }
+
+  .music-page #show-grid .show-date {
+    padding: 8px 5px;
+    border: 1px solid var(--gold);
+    background: var(--gold);
+    color: var(--ink);
+  }
+
+  .music-page #show-grid .genre {
+    color: var(--gold);
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .music-page #show-grid .show-time {
+    color: var(--cream);
+    font-size: 16px;
+  }
+
+  .music-page #show-grid .show-detail {
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 2px solid var(--gold);
+    background: transparent;
+    color: var(--gold);
+  }
+
+  .music-page #show-grid .show-detail[aria-expanded="true"] {
+    background: var(--gold);
+    color: var(--ink);
+  }
+
+  .music-page #show-grid .show-card > .show-expansion {
+    margin: 2px 0 0;
+    border: 3px solid var(--gold);
+    background: var(--cream);
+    color: var(--ink);
+  }
+
+  .music-page #show-grid .show-expansion :is(.detail-meta small, .detail-place, .detail-note, .detail-source) {
+    color: #5f5647;
+  }
+
+  .music-page #show-grid .show-expansion .detail-place strong {
+    color: var(--ink);
+  }
+
+  .music-page #show-grid .show-expansion :is(.detail-image-link, .detail-actions a, .detail-note a) {
+    color: var(--red);
+  }
+
+  .music-page #show-grid .show-expansion .detail-actions .detail-call {
+    background: var(--red);
+    color: var(--cream);
+  }
+
+  .music-page #show-grid .show-expansion .detail-utilities {
+    border-top-color: #b6a68a;
+  }
+
+  .music-page #show-grid .show-expansion .detail-utilities button,
+  .music-page #show-grid .show-expansion .close-show-details {
+    color: var(--ink);
+  }
+
+  .music-page #show-grid .show-expansion .close-show-details {
+    border-color: #8f826c;
+  }
+
+  .music-page #show-grid .show-expansion .close-show-details:hover {
+    background: #e7dcc6;
+  }
+}
+
+@media screen and (max-width: 760px) {
+  .music-page .music-finder {
+    padding: 11px;
+  }
+
+  .music-page #show-grid {
+    gap: 10px;
+  }
+
+  .music-page #show-grid .show-card {
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 7px 12px;
+    padding: 10px;
+  }
+
+  .music-page #show-grid .show-image {
+    width: 112px;
+    height: 104px;
+  }
+
+  .music-page #show-grid h3 {
+    font-size: 28px;
+  }
+
+  .music-page #show-grid .show-date {
+    justify-self: start;
+    padding: 5px 8px;
+  }
+
+  .music-page #show-grid .show-card > .show-expansion {
+    margin: 5px -2px -2px;
+  }
+}
+
+@media screen and (min-width: 601px) and (max-width: 760px) {
+  .music-page #show-grid .show-card {
+    grid-template-columns: 56px 150px minmax(0, 1fr);
+    gap: 10px 14px;
+  }
+
+  .music-page #show-grid .show-image {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    width: 150px;
+    height: 124px;
+  }
+
+  .music-page #show-grid .show-date {
+    grid-column: 1;
+    grid-row: 1 / 3;
+  }
+
+  .music-page #show-grid .show-copy {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .music-page #show-grid .show-detail {
+    grid-column: 3;
+    grid-row: 2;
+    justify-self: start;
+  }
+
+  .music-page #show-grid .show-card > .show-expansion {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+}

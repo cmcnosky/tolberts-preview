@@ -1,6 +1,10 @@
 /* Keep the two social links next to their heading, including when custom
    photographs are present on either side. */
 @media screen {
+  .editorial-home #groups > img {
+    object-position: 62% center;
+  }
+
   .editorial-home .social-strip > div {
     flex-flow: row wrap;
     align-items: center;
@@ -155,4 +159,606 @@
     padding-block: 6px;
   }
   .editorial-home .hours dd { margin-top: 2px; }
+}
+
+/* The homepage lineup is the useful part of this chapter. Give it the full
+   measure, keep the acts ahead of the documentary stage photograph, and use
+   ticket-like rules to distinguish controls, individual shows, and details. */
+@media screen {
+  .editorial-home #music {
+    --music-rule: rgb(248 242 230 / 68%);
+    --music-rule-soft: rgb(248 242 230 / 28%);
+    --music-panel: rgb(9 22 17 / 22%);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .editorial-home #music > * {
+    grid-column: 1;
+    grid-row: auto;
+    min-width: 0;
+  }
+  .editorial-home #music > .section-heading,
+  .editorial-home #music > .lineup-toolbar,
+  .editorial-home #music > #show-count,
+  .editorial-home #music > #show-grid,
+  .editorial-home #music > .lineup-bottom,
+  .editorial-home #music > #texas-flood,
+  .editorial-home #music > .music-note {
+    grid-area: auto;
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+  .editorial-home #music .section-heading { order: 1; }
+  .editorial-home #music .lineup-toolbar { order: 2; }
+  .editorial-home #music #show-count { order: 3; }
+  .editorial-home #music #show-grid { order: 4; }
+  .editorial-home #music .lineup-bottom { order: 5; }
+  .editorial-home #music #texas-flood { order: 6; }
+  .editorial-home #music .music-note { order: 7; }
+
+  .editorial-home #music .section-heading {
+    margin-bottom: 14px;
+    padding-bottom: 14px;
+    border-bottom: 3px solid var(--gold);
+  }
+  .editorial-home #music .lineup-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 18px;
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--music-rule);
+    border-top: 3px solid var(--gold);
+    background: var(--music-panel);
+  }
+  .editorial-home #music .lineup-toolbar > span {
+    margin: 0;
+    color: #eee3cf;
+    font-size: 14px;
+  }
+  .editorial-home #music .filter-group { gap: 6px; }
+  .editorial-home #music .filter-group button {
+    min-height: 44px;
+    border-color: var(--music-rule);
+    font-size: 15px;
+  }
+  .editorial-home #music #show-count {
+    min-height: 0;
+    margin: 0 0 12px;
+    padding: 9px 12px;
+    border: 1px solid var(--music-rule-soft);
+    border-top: 0;
+    color: #e0d6c3;
+    font-size: 15px;
+    line-height: 1.4;
+  }
+
+  .editorial-home #music #show-grid {
+    margin: 0;
+    border: 0;
+  }
+  .editorial-home #music #show-grid .show-card {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--music-rule);
+    border-top: 3px solid var(--gold);
+    background: var(--music-panel);
+  }
+  .editorial-home #music #show-grid .show-image {
+    position: relative;
+    display: block;
+    margin: 0;
+    border: 0;
+    background: #111713;
+    overflow: hidden;
+  }
+  .editorial-home #music #show-grid .show-image img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    object-fit: contain;
+    object-position: center;
+  }
+  .editorial-home #music #show-grid .show-date { color: var(--gold); }
+  .editorial-home #music #show-grid .show-date span,
+  .editorial-home #music #show-grid .show-card .genre { font-size: 14px; }
+  .editorial-home #music #show-grid .show-card .show-time {
+    color: #e2d8c5;
+    font-size: 16px;
+  }
+  .editorial-home #music #show-grid .show-detail {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    border: 1px solid var(--gold);
+    padding: 8px 11px;
+    color: var(--gold);
+    font-size: 15px;
+    text-decoration: none;
+  }
+  .editorial-home #music #show-grid .show-detail:hover,
+  .editorial-home #music #show-grid .show-detail[aria-expanded="true"] {
+    background: var(--gold);
+    color: var(--ink);
+  }
+  .editorial-home #music #show-grid .show-card > .show-expansion {
+    min-width: 0;
+    margin: 0;
+    border: 0;
+    border-top: 1px solid var(--gold);
+    background: rgb(5 14 11 / 34%);
+  }
+  .editorial-home #music #show-grid .no-results {
+    grid-column: 1 / -1;
+    padding: 18px;
+    border: 1px solid var(--music-rule);
+    border-top: 3px solid var(--gold);
+    background: var(--music-panel);
+    color: var(--paper);
+    font-size: 17px;
+  }
+
+  .editorial-home #music .lineup-bottom {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 20px;
+    margin: 10px 0 0;
+    padding: 10px 12px;
+    border: 1px solid var(--music-rule-soft);
+  }
+  .editorial-home #music .lineup-bottom p {
+    max-width: none;
+    color: #d8cdb9;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .editorial-home #music .lineup-bottom .text-link {
+    flex: 0 0 auto;
+    margin: 0;
+    font-size: 15px;
+  }
+
+  .editorial-home #music #texas-flood {
+    display: grid;
+    grid-template-columns: minmax(340px, 520px) minmax(220px, 1fr);
+    width: min(100%, 900px);
+    margin: 18px auto 0;
+    padding: 0;
+    border: 1px solid var(--music-rule);
+    border-top: 3px solid var(--gold);
+    background: var(--music-panel);
+  }
+  .editorial-home #music #texas-flood .stage-portrait {
+    min-width: 0;
+    margin: 0;
+    border-right: 1px solid var(--music-rule-soft);
+  }
+  .editorial-home #music #texas-flood .stage-portrait img {
+    width: 100%;
+    height: auto;
+    max-width: 100%;
+    margin: 0;
+    object-fit: contain;
+    background: #111713;
+  }
+  .editorial-home #music #texas-flood figcaption {
+    padding: 9px 12px 10px;
+    border-top: 1px solid var(--music-rule-soft);
+    color: var(--paper);
+    font-size: 18px;
+  }
+  .editorial-home #music .stage-photo-actions {
+    display: grid;
+    align-content: center;
+    gap: 0;
+    padding: 18px;
+    border: 0;
+  }
+  .editorial-home #music :is(.stage-watch, .stage-expand) {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    width: 100%;
+    min-height: 48px;
+    padding: 11px 2px;
+    border-bottom: 1px solid var(--music-rule-soft);
+    font-size: 16px;
+  }
+  .editorial-home #music .music-note {
+    margin: 12px 0 0;
+    padding: 13px 14px;
+    border: 1px solid var(--music-rule);
+    border-left: 4px solid var(--gold);
+    background: var(--music-panel);
+  }
+  .editorial-home #music .music-note p { font-size: 25px; }
+  .editorial-home #music .music-note a { font-size: 16px; }
+}
+
+@media screen and (max-width: 600px) {
+  .editorial-home #groups {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+  .editorial-home #groups .gather-content {
+    grid-area: 1 / 1;
+    min-height: 0;
+    padding: 16px var(--guest-gutter);
+  }
+  .editorial-home #groups .gather-content h2 { margin-bottom: 6px; }
+  .editorial-home #groups .gather-content p { margin-bottom: 10px; }
+  .editorial-home #groups .gather-content .button { align-self: flex-start; }
+  .editorial-home #groups > img {
+    grid-area: 2 / 1;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2.05;
+    object-fit: cover;
+    object-position: center 60%;
+  }
+}
+
+/* Wide screens can show three substantial concert bills at once. */
+@media (min-width: 1000px) {
+  .editorial-home #music #show-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    align-items: stretch;
+  }
+  .editorial-home #music #show-grid .show-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr auto;
+    gap: 0;
+    min-height: 0;
+    padding: 0;
+    align-items: stretch;
+    align-self: stretch;
+  }
+  .editorial-home #music #show-grid .show-image {
+    grid-column: 1;
+    grid-row: 1;
+    width: 100%;
+    height: clamp(185px, 16vw, 225px);
+    border-bottom: 1px solid var(--music-rule-soft);
+  }
+  .editorial-home #music #show-grid .show-date {
+    grid-column: 1;
+    grid-row: 2;
+    display: flex;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 7px;
+    padding: 9px 13px;
+    border: 0;
+    border-bottom: 1px solid var(--music-rule-soft);
+  }
+  .editorial-home #music #show-grid .show-date strong { font-size: 25px; line-height: 1; }
+  .editorial-home #music #show-grid .show-copy {
+    grid-column: 1;
+    grid-row: 3;
+    padding: 13px;
+  }
+  .editorial-home #music #show-grid .show-card h3 {
+    margin-block: 4px 8px;
+    font-size: clamp(27px, 2.2vw, 34px);
+    line-height: 1.05;
+  }
+  .editorial-home #music #show-grid .show-detail {
+    grid-column: 1;
+    grid-row: 4;
+    align-self: end;
+    justify-self: start;
+    margin: 0 13px 13px;
+  }
+  .editorial-home #music #show-grid .show-card:has(> .show-expansion) {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto auto;
+  }
+  .editorial-home #music #show-grid .show-card:has(> .show-expansion) .show-image {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    height: 220px;
+    border-right: 1px solid var(--music-rule-soft);
+    border-bottom: 0;
+  }
+  .editorial-home #music #show-grid .show-card:has(> .show-expansion) .show-date {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .editorial-home #music #show-grid .show-card:has(> .show-expansion) .show-copy {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .editorial-home #music #show-grid .show-card:has(> .show-expansion) .show-detail {
+    grid-column: 2;
+    grid-row: 3;
+  }
+  .editorial-home #music #show-grid .show-card > .show-expansion {
+    grid-column: 1 / -1;
+    grid-row: 4;
+  }
+}
+
+/* A tablet gets full-width show rows instead of three squeezed columns. */
+@media (min-width: 761px) and (max-width: 999px) {
+  .editorial-home #music #show-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .editorial-home #music #show-grid .show-card {
+    display: grid;
+    grid-template-columns: 68px 170px minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    gap: 0 16px;
+    min-height: 150px;
+    padding: 11px;
+    align-items: center;
+  }
+  .editorial-home #music #show-grid .show-date {
+    grid-column: 1;
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 0;
+    border: 0;
+  }
+  .editorial-home #music #show-grid .show-date strong { font-size: 38px; line-height: .95; }
+  .editorial-home #music #show-grid .show-image {
+    grid-column: 2;
+    grid-row: 1;
+    width: 170px;
+    height: 126px;
+    border: 1px solid var(--music-rule-soft);
+  }
+  .editorial-home #music #show-grid .show-copy {
+    grid-column: 3;
+    grid-row: 1;
+    align-self: center;
+  }
+  .editorial-home #music #show-grid .show-card h3 {
+    margin-block: 4px 8px;
+    font-size: clamp(28px, 4vw, 34px);
+    line-height: 1.06;
+  }
+  .editorial-home #music #show-grid .show-detail {
+    grid-column: 4;
+    grid-row: 1;
+    align-self: center;
+    justify-self: end;
+    margin: 0;
+  }
+  .editorial-home #music #show-grid .show-card > .show-expansion {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin-top: 11px;
+  }
+}
+
+/* Phones keep the photograph large enough to identify the act while the date,
+   name, set time, and disclosure remain together in the adjacent column. */
+@media (max-width: 760px) {
+  .editorial-home #music .section-heading { margin-bottom: 12px; padding-bottom: 12px; }
+  .editorial-home #music .lineup-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 9px;
+  }
+  .editorial-home #music .filter-group {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .editorial-home #music .filter-group button { padding-inline: 4px; font-size: 14px; }
+  .editorial-home #music #show-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .editorial-home #music #show-grid .show-card {
+    display: grid;
+    grid-template-columns: 122px minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto auto;
+    gap: 4px 13px;
+    min-height: 166px;
+    padding: 11px;
+    align-items: start;
+  }
+  .editorial-home #music #show-grid .show-image {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    align-self: stretch;
+    width: 122px;
+    height: 142px;
+    border: 1px solid var(--music-rule-soft);
+  }
+  .editorial-home #music #show-grid .show-date {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+    display: flex;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 6px;
+    padding: 0;
+    border: 0;
+  }
+  .editorial-home #music #show-grid .show-date strong { font-size: 23px; line-height: 1; }
+  .editorial-home #music #show-grid .show-copy {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: start;
+  }
+  .editorial-home #music #show-grid .show-card h3 {
+    margin-block: 3px 6px;
+    font-size: 27px;
+    line-height: 1.04;
+  }
+  .editorial-home #music #show-grid .show-card .show-time { font-size: 16px; line-height: 1.4; }
+  .editorial-home #music #show-grid .show-detail {
+    grid-column: 2;
+    grid-row: 3;
+    align-self: end;
+    justify-self: start;
+    margin: 3px 0 0;
+  }
+  .editorial-home #music #show-grid .show-card > .show-expansion {
+    grid-column: 1 / -1;
+    grid-row: 4;
+    margin-top: 7px;
+  }
+  .editorial-home #music .lineup-bottom {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .editorial-home #music #texas-flood {
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+  }
+  .editorial-home #music #texas-flood .stage-portrait { border-right: 0; }
+  .editorial-home #music #texas-flood .stage-portrait img {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+  }
+  .editorial-home #music .stage-photo-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 14px;
+    padding: 5px 12px;
+    border-top: 1px solid var(--music-rule-soft);
+  }
+  .editorial-home #music :is(.stage-watch, .stage-expand) {
+    width: auto;
+    border: 0;
+    padding-inline: 0;
+    font-size: 15px;
+  }
+  .editorial-home #music .music-note { align-items: center; margin-top: 10px; }
+}
+
+@media (max-width: 400px) {
+  .editorial-home #music #show-grid .show-card {
+    grid-template-columns: 104px minmax(0, 1fr);
+    column-gap: 11px;
+    padding: 10px;
+  }
+  .editorial-home #music #show-grid .show-image { width: 104px; height: 136px; }
+  .editorial-home #music #show-grid .show-card h3 { font-size: 25px; }
+  .editorial-home #music .lineup-bottom { grid-template-columns: minmax(0, 1fr); }
+  .editorial-home #music .music-note {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
+  }
+  .editorial-home #music .music-note a { justify-content: space-between; }
+}
+
+/* Put the count beside its filters. Calendar actions precede secondary features
+   in both reading order and keyboard order. */
+@media screen {
+  .editorial-home #music .lineup-toolbar {
+    flex-flow: row wrap;
+    gap: 2px 14px;
+    margin-bottom: 10px;
+    padding-block: 6px;
+  }
+  .editorial-home #music .lineup-toolbar #show-count {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    align-self: center;
+  }
+  .editorial-home #music > .stage-afterbill {
+    order: 6;
+    grid-column: 1 / -1;
+    margin-top: 14px;
+    min-width: 0;
+  }
+}
+@media screen and (min-width: 761px) {
+  .editorial-home #music .section-heading {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px 16px;
+  }
+  .editorial-home #music .section-heading .heading-aside:has(> p:empty) {
+    max-width: none;
+    margin: 0;
+  }
+  .editorial-home #music .stage-afterbill {
+    display: grid;
+    grid-template-columns: minmax(0, 2.65fr) minmax(170px, 1fr);
+    align-items: center;
+    border-block: 1px solid var(--music-rule);
+  }
+  .editorial-home #music .stage-afterbill #texas-flood {
+    grid-column: 1;
+    grid-row: 1;
+    grid-template-columns: minmax(145px, .94fr) minmax(0, 1fr);
+    grid-template-rows: 1fr 1fr;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  .editorial-home #music #texas-flood .stage-portrait { display: contents; }
+  .editorial-home #music #texas-flood .stage-portrait img {
+    grid-area: 1 / 1 / 3 / 2;
+    align-self: center;
+    border: 0;
+  }
+  .editorial-home #music #texas-flood figcaption {
+    grid-area: 1 / 2;
+    align-self: end;
+    padding: 12px clamp(12px, 2vw, 24px) 6px;
+    border: 0;
+    font-size: clamp(21px, 2vw, 27px);
+    line-height: 1.15;
+  }
+  .editorial-home #music #texas-flood .stage-photo-actions {
+    grid-area: 2 / 2;
+    align-self: start;
+    justify-items: start;
+    padding: 0 clamp(12px, 2vw, 24px) 8px;
+  }
+  .editorial-home #music #texas-flood .stage-photo-actions a {
+    width: fit-content;
+    min-height: 44px;
+    padding: 6px 0;
+  }
+  .editorial-home #music .stage-afterbill .music-note {
+    grid-area: 1 / 2;
+    display: grid;
+    align-content: center;
+    justify-content: start;
+    gap: 6px;
+    margin: 12px 0;
+    padding: 6px clamp(12px, 2.5vw, 30px);
+    border: 0;
+    border-left: 2px solid var(--gold);
+    background: transparent;
+  }
+  .editorial-home #music .stage-afterbill .music-note :is(p,a) { margin: 0; }
+}
+@media screen and (max-width: 760px) {
+  .editorial-home #music .stage-afterbill #texas-flood { margin: 0; }
 }
