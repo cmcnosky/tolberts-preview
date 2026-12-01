@@ -89,11 +89,9 @@ button.today-artist{appearance:none;width:100%;border:0;background:transparent;c
 @media(prefers-reduced-motion:reduce){.show-expansion,.show-expansion.is-closing,.show-expansion[data-closing="true"]{animation:none}}
 
 /* The desktop sign normally spans the short bill and hero rows. While the bill
-   is open, give details their own full-width row so the sign keeps a useful,
-   stable crop instead of stretching to the panel's height. */
+   is open, give details their own full-width row so the photo stays with the headline. */
 @media(min-width:761px){
   .editorial-home .parlor-hero:has(>.today-stage .show-expansion){grid-template-areas:'bill bill' 'photo words'}
-  .editorial-home .parlor-hero:has(>.today-stage .show-expansion)>.parlor-collage{min-height:clamp(440px,42vw,640px)}
 }
 
 @media(max-width:1000px){
