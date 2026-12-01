@@ -66,15 +66,22 @@ test('a pending owner show takes precedence and owner cancellations suppress fal
   assert.doesNotMatch(trusted.html,/Velvet Love Box/);
 });
 
-test('parking notice sits with the parade show, remains findable afterward and expires at 6 am Central',async()=>{
+test('prominent top banner remains visible until 6 am Central without duplicate banners in cards',async()=>{
+  for (const route of ['index.html','music.html']) {
+    const page=read(route);
+    assert.equal((page.match(/id="show-parking-status"/g)||[]).length,1);
+    assert.match(page,/<main id="main"><aside id="show-parking-status"[^>]* hidden><div/);
+    assert.match(page,/Main Street closed to cars/);
+    assert.match(page,/Thu Dec 3, 6 pm to Tue Dec 8, 6 am Central/);
+    assert.match(page,/Northwest Highway to Dallas Road/);
+    assert.match(page,/Parking map/);
+  }
   const before=await render({at:'2026-12-03T18:00:00Z'});
-  assert.match(before.html,/Killing Pearce Parade Night Show[\s\S]*?show-parking-note/);
-  assert.match(before.html,/Northwest Highway to Dallas Road/);
-  assert.equal(before.parking.hidden,true);
-  const afterShow=await render({at:'2026-12-08T11:59:59Z'});
-  assert.equal(afterShow.parking.hidden,false);
-  assert.match(afterShow.parking.innerHTML,/See Grapevine parking options/);
+  assert.match(before.html,/Killing Pearce Parade Night Show[\s\S]*?show-parking-link/);
+  assert.doesNotMatch(before.html,/Main Street closed to cars/);
+  assert.equal(before.parking.hidden,false);
+  assert.equal((await render({at:'2026-12-08T11:59:59Z'})).parking.hidden,false);
   const expired=await render({at:'2026-12-08T12:00:00Z'});
   assert.equal(expired.parking.hidden,true);
-  assert.doesNotMatch(expired.html,/show-parking-note/);
+  assert.doesNotMatch(expired.html,/show-parking-link/);
 });
