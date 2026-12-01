@@ -194,23 +194,71 @@ button.today-artist{appearance:none;width:100%;border:0;background:transparent;c
 }
 .calendar-top-links { justify-content: space-between; margin-bottom: 8px; }
 .music-page .calendar-top-links .breadcrumb { margin: 0; }
+@font-face {
+  font-family: "GRL Barlow";
+  src: url("assets/grl-barlow-condensed-black.woff2") format("woff2");
+  font-weight: 900;
+  font-display: swap;
+}
 a.grl-link {
+  --grl-ink: #191719;
+  --grl-paper: #fcf6e8;
+  --grl-pink: #ff4387;
+  --grl-orange: #ff7541;
   display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 9px;
+  gap: 0;
   width: fit-content;
-  min-height: 44px;
-  padding: 6px 10px;
-  border: 1px solid #29271f;
-  background: #faf4e7;
-  color: #29271f;
+  max-width: 100%;
+  padding: 0;
+  border: 1px solid var(--grl-paper);
+  background: var(--grl-ink);
+  color: var(--grl-paper);
   text-decoration: none;
 }
-.grl-link img { display: block; width: 115px; height: auto; }
-.grl-link span { font: 700 19px/1 var(--sans, sans-serif); }
-a.grl-link:hover { background: #fff; box-shadow: inset 0 -2px #922e20; }
-a.grl-link:focus-visible { outline: 3px solid #e9b852; outline-offset: 3px; }
+.grl-tile {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  min-width: 4.6rem;
+  padding: .32rem .75rem .48rem .46rem;
+  background: var(--grl-pink);
+  color: var(--grl-ink);
+}
+.grl-monogram {
+  position: relative;
+  transform: rotate(-5deg);
+  border-bottom: .07em solid currentColor;
+  padding-right: .07em;
+  font: italic 900 2.65rem/.88 "GRL Barlow", "Barlow Condensed", sans-serif;
+  letter-spacing: -.055em;
+}
+.grl-star {
+  position: absolute;
+  top: -.08em;
+  right: -.63em;
+  font: 900 .72rem/1 Arial, sans-serif;
+  letter-spacing: 0;
+}
+.grl-wordmark {
+  padding: .47rem .25rem .47rem .70rem;
+  font: 900 1.375rem/.98 "GRL Barlow", "Barlow Condensed", sans-serif;
+  letter-spacing: .018em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.grl-wordmark strong { color: var(--grl-orange); font-weight: inherit; }
+.grl-arrow {
+  margin: 0 .65rem 0 .36rem;
+  color: var(--grl-pink);
+  font: 700 1.22rem/1 Arial, sans-serif;
+}
+a.grl-link:hover .grl-wordmark { text-decoration: underline; text-underline-offset: .10em; }
+a.grl-link:focus-visible {
+  outline: 3px solid var(--grl-paper);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--grl-ink);
+}
 @media screen and (max-width: 680px) {
   .editorial-home #music .section-heading:has(.music-destinations) {
     display: flex; flex-wrap: wrap; gap: 6px 16px;
