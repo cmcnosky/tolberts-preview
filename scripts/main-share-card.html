@@ -47,32 +47,30 @@
     }
     .storefront-panel {
       grid-row: span 2;
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) 48px;
       border-right: 9px solid #922e20;
-      box-shadow: inset -3px 0 #e9b852;
+      margin: 0;
     }
     .chili-panel {
       border-bottom: 9px solid #922e20;
       box-shadow: inset 0 -3px #e9b852;
     }
-    .location-rail {
-      position: absolute;
-      z-index: 2;
-      left: 50%;
-      top: 50%;
-      width: 258px;
-      height: 54px;
+    .storefront-panel img {
+      min-height: 0;
+      object-position: right center;
+      filter: none;
+    }
+    .storefront-panel figcaption {
       display: grid;
       place-items: center;
-      border: 3px solid #24211c;
-      outline: 3px solid #922e20;
+      padding: 0 12px;
       background: #e9b852;
       color: #24211c;
-      font: 800 34px/1 'Barlow Condensed', 'Arial Narrow', sans-serif;
-      letter-spacing: 2.5px;
+      font: 800 37px/1 'Barlow Condensed', 'Arial Narrow', sans-serif;
+      letter-spacing: .6px;
       white-space: nowrap;
-      transform: translate(-50%, -50%) rotate(-90deg);
     }
-    .storefront { object-position: 90% center; }
     .performance { object-view-box: inset(430px 490px 14px 0); }
     .chili { object-position: 50% 30%; }
   </style>
@@ -80,16 +78,16 @@
 <body>
   <main class="cover" aria-label="Tolbert’s Restaurant and Chili Parlor in Grapevine">
     <div class="gallery">
-      <div class="panel storefront-panel">
-        <img class="storefront" src="../assets/main-street-enhanced.webp" alt="The tall red Tolbert’s sign outside the restaurant at Main and Franklin">
-      </div>
+      <figure class="panel storefront-panel">
+        <img src="../assets/main-street-enhanced.webp" alt="Tolbert’s storefront sign beside the S. Main St. and E. Franklin St. street signs in Grapevine">
+        <figcaption>S. MAIN ST. &amp; E. FRANKLIN ST.</figcaption>
+      </figure>
       <div class="panel chili-panel">
         <img class="chili" src="../assets/bowl-of-red-enhanced.webp" alt="Tolbert’s Bowl of Red topped with melted cheddar, diced onion and a whole green pepper">
       </div>
       <div class="panel performance-panel">
         <img class="performance" src="../assets/texas-flood-enhanced-artwork.webp" alt="Tommy Katona playing guitar with the Texas Flood drummer behind him">
       </div>
-      <div class="location-rail" aria-hidden="true">MAIN &amp; FRANKLIN</div>
     </div>
   </main>
 </body>
