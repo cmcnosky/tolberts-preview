@@ -406,13 +406,13 @@ body.editorial-home{
     object-fit: cover; object-position: center;
   }
   /* Give the daylight portrait its native proportions from the roof lamp to the railing. */
-  .editorial-home .parlor-hero .sign-print img[src$="main-street-daylight-extended.webp"] {
+  .editorial-home .parlor-hero .sign-print img:is([src$="main-street-daylight-aligned.webp"], [src$="main-street-daylight-extended.webp"]) {
     height: auto;
     aspect-ratio: 1277 / 1555;
     object-fit: contain;
     align-self: center;
   }
-  .editorial-home .parlor-hero .sign-print:has(img[src$="main-street-daylight-extended.webp"]) {
+  .editorial-home .parlor-hero .sign-print:has(img:is([src$="main-street-daylight-aligned.webp"], [src$="main-street-daylight-extended.webp"])) {
     background: var(--ink);
   }
   .editorial-home .parlor-hero .sign-print figcaption {
