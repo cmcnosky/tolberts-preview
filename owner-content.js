@@ -23,8 +23,8 @@
   });
 
   const fields = Object.freeze([
-    field('home.heroHeadline', 'Homepage headline', '.hero-copy > h1', 'Hot chili.\nCold beer.\nLive music.', 'textarea', 100, {render: 'lines', maxLines: 3, emphasisLine: 2, section: 'Homepage'}),
-    field('home.heroIntro', 'Homepage introduction', '.hero-copy > p', 'On the corner of Main and Franklin in downtown Grapevine.', 'textarea', 240, {section: 'Homepage'}),
+    field('home.heroHeadline', 'Homepage headline', '.hero-copy > h1', 'Live music.\nOn Main Street.', 'textarea', 100, {render: 'lines', maxLines: 2, emphasisLine: 1, section: 'Homepage'}),
+    field('home.heroIntro', 'Homepage introduction', '.hero-copy > p', 'Catch a band in downtown Grapevine. Stay for a cold beer and a bowl of Tolbert’s chili.', 'textarea', 240, {section: 'Homepage'}),
     field('home.menuHeadline', 'Food-section headline', '#menu .section-heading h2', 'Menu', 'textarea', 70, {render: 'lines', maxLines: 2, emphasisLine: 1, section: 'Homepage food'}),
     field('home.menuIntro', 'Food-section introduction', '#menu .heading-aside > p', 'Order Frank’s chili by the cup, bowl or Super Bowl. North of the Border comes with pinto beans.', 'textarea', 300, {section: 'Homepage food'}),
     field('home.musicHeadline', 'Music-section headline', '#music .section-heading h2', 'Live music', 'textarea', 70, {render: 'lines', maxLines: 2, emphasisLine: 1, section: 'Homepage music'}),
