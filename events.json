@@ -1,66 +1,110 @@
 [
   {
-    "name": "Jason Elmore",
-    "genre": "Blues & Rock",
-    "date": "2026-11-16",
-    "start": "7:00 pm",
-    "end": "9:00 pm",
-    "image": "assets/artist-jason-elmore.webp"
-  },
-  {
-    "name": "Honcho",
-    "genre": "Classic Rock, Party Anthems, Country Hits",
-    "date": "2026-11-17",
+    "name": "Velvet Love Box",
+    "genre": "Variety Hits from all eras!",
+    "date": "2026-12-01",
     "start": "7:30 pm",
     "end": "9:45 pm",
-    "image": "assets/artist-honcho.webp"
+    "image": "assets/stage.webp",
+    "imageAlt": "Live music at Tolbert’s"
   },
   {
-    "name": "Mad World",
-    "genre": "A Tears For Fears Tribute",
-    "date": "2026-11-18",
+    "name": "Major Keys",
+    "genre": "Tribute To The Greats of Piano Rock!",
+    "date": "2026-12-02",
     "start": "8:00 pm",
     "end": "10:45 pm",
-    "image": "assets/artist-mad-world.webp"
+    "image": "assets/stage.webp",
+    "imageAlt": "Live music at Tolbert’s"
   },
   {
-    "name": "Ashmore",
-    "genre": "Classic & Southern Rock",
-    "date": "2026-11-19",
+    "name": "Killing Pearce Parade Night Show",
+    "genre": "Blues & Classic Rock",
+    "date": "2026-12-03",
     "start": "8:00 pm",
     "end": "10:45 pm",
-    "image": "assets/artist-ashmore.webp"
+    "image": "assets/stage.webp",
+    "imageAlt": "Live music at Tolbert’s"
   },
   {
-    "name": "The Alternatives",
-    "genre": "NINETIES AND ALTERNATIVE",
-    "date": "2026-11-20",
+    "name": "8tracks",
+    "genre": "Classic Rock, 70s and 80s",
+    "date": "2026-12-04",
     "start": "9:00 pm",
     "end": "11:59 pm",
-    "image": "assets/artist-the-alternatives.webp"
+    "image": "assets/stage.webp",
+    "imageAlt": "Live music at Tolbert’s"
   },
   {
-    "name": "Cherry Bomb",
-    "genre": "A Tribute to the Women of Rock",
-    "date": "2026-11-21",
+    "name": "Texas Flood",
+    "genre": "Tribute to SRV",
+    "date": "2026-12-05",
     "start": "9:00 pm",
     "end": "11:59 pm",
-    "image": "assets/artist-cherry-bomb.webp"
+    "image": "assets/stage.webp",
+    "imageAlt": "Live music at Tolbert’s"
   },
   {
-    "name": "The Country Dead",
-    "genre": "Grateful Dead: Gone Country",
-    "date": "2026-11-22",
-    "start": "2:30 pm",
-    "end": "5:30 pm",
-    "image": "assets/artist-the-country-dead.webp"
-  },
-  {
-    "name": "Jordan Whitmore",
-    "genre": "Texas Songwriter and Storyteller",
-    "date": "2026-11-22",
+    "name": "David Carr Jr.",
+    "genre": "Solo Saxophone",
+    "date": "2026-12-06",
     "start": "7:00 pm",
     "end": "9:00 pm",
-    "image": "assets/artist-jordan-whitmore.webp"
+    "image": "assets/stage.webp",
+    "imageAlt": "Live music at Tolbert’s"
+  },
+  {
+    "name": "Dj Mike Wilson Karaoke",
+    "genre": "Karaoke",
+    "date": "2026-12-07",
+    "start": "7:00 pm",
+    "end": "9:30 pm",
+    "image": "assets/stage.webp",
+    "imageAlt": "Live music at Tolbert’s"
+  },
+  {
+    "name": "Zoe Cimino Band",
+    "genre": "Classic Rock, Blues and Soul",
+    "date": "2026-12-08",
+    "start": "7:30 pm",
+    "end": "9:45 pm",
+    "image": "assets/stage.webp",
+    "imageAlt": "Live music at Tolbert’s"
+  },
+  {
+    "name": "Shaken Not Stirred",
+    "genre": "A Sexy and Jazzy James Bond Tribute",
+    "date": "2026-12-09",
+    "start": "8:00 pm",
+    "end": "10:45 pm",
+    "image": "assets/stage.webp",
+    "imageAlt": "Live music at Tolbert’s"
+  },
+  {
+    "name": "Rumble Kings",
+    "genre": "Rock & Roll",
+    "date": "2026-12-10",
+    "start": "8:00 pm",
+    "end": "10:45 pm",
+    "image": "assets/stage.webp",
+    "imageAlt": "Live music at Tolbert’s"
+  },
+  {
+    "name": "Fossil Rock",
+    "genre": "Classic Rock & 70s",
+    "date": "2026-12-11",
+    "start": "9:00 pm",
+    "end": "11:59 pm",
+    "image": "assets/stage.webp",
+    "imageAlt": "Live music at Tolbert’s"
+  },
+  {
+    "name": "Incognito",
+    "genre": "Variety hits from all eras!",
+    "date": "2026-12-12",
+    "start": "9:00 pm",
+    "end": "11:59 pm",
+    "image": "assets/stage.webp",
+    "imageAlt": "Live music at Tolbert’s"
   }
 ]

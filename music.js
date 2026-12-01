@@ -14,7 +14,8 @@
   const dialog = $('#show-dialog');
   const details = $('#show-details');
   const fullPage = document.body.dataset.musicPage === 'full';
-  const snapshotDate = new Date('2026-11-16T12:00:00Z');
+  // Date checked in America/Chicago against the official calendar.
+  const snapshotDate = new Date('2026-11-30T12:00:00Z');
   const snapshotLabel = month => snapshotDate.toLocaleDateString('en-US', {month, day: 'numeric', year: 'numeric', timeZone: 'UTC'});
   const savedChecked = snapshotLabel('long');
   const savedStamp = snapshotLabel('short');
@@ -34,7 +35,6 @@
     : 'https://www.google.com/maps/dir/?api=1&destination=Tolbert%27s+Restaurant+423+S+Main+St+Grapevine+TX+76051';
 
   let savedEvents = [];
-  let savedLoaded = false;
   let packagedFallbackLoaded = false;
   let events = [];
   let sharedScheduleActive = stateMode;
@@ -78,12 +78,13 @@
       const data = await response.json();
       if (!Array.isArray(data)) throw new Error('Invalid saved calendar');
       packagedFallbackLoaded = true;
-      savedLoaded = true;
       savedEvents = publishedFallbackMode
         ? MusicModel.excludeCancelledEvents(data, cancelledEvents)
         : data;
       events = savedEvents;
-      setSource(`Showing shows saved ${savedChecked} while we check for updates…`);
+      setSource(MusicModel.pendingEvents(events).length
+        ? `Showing shows saved ${savedChecked} while we check for updates…`
+        : 'Checking Tolbert’s calendar…');
       renderShows();
     } catch {
       setSource(publishedFallbackMode
@@ -257,12 +258,16 @@
     const visible = fullPage || expanded ? matching : matching.slice(0, 3);
     const available = MusicModel.pendingEvents(events, now);
     const hasFilters = filter !== 'all' || Boolean(query) || Boolean(selectedDate);
+    const emptyMessage = available.length ? 'No shows match these filters.'
+      : sharedScheduleActive || liveChecked ? 'No upcoming shows are listed.'
+      : liveResolved ? 'Upcoming show times could not be confirmed.'
+      : 'Checking upcoming show times…';
     if (resetButton) resetButton.hidden = !hasFilters;
 
     if (count) {
       count.textContent = matching.length
         ? `${visible.length} of ${matching.length} upcoming ${matching.length === 1 ? 'show' : 'shows'}`
-        : 'No shows match these filters';
+        : emptyMessage;
     }
 
     grid.innerHTML = visible.length ? visible.map(event => {
@@ -277,7 +282,7 @@
           ? '<span class="show-state">Later today</span>'
           : '';
       return `<article class="show-card"><div class="show-image"><img src="${esc(image)}" width="900" height="560" alt="${esc(imageAlt)}" loading="lazy"></div><time class="show-date" datetime="${esc(event.date)}"><span>${monthLabel(event.date)}</span><strong>${Number(event.date.slice(8))}</strong><span class="show-weekday">${new Intl.DateTimeFormat('en-US', {weekday: 'short', timeZone: 'UTC'}).format(new Date(`${event.date}T12:00:00Z`))}</span></time><div class="show-copy">${timing}<p class="genre">${esc(event.genre || 'Live music')}</p><h3>${esc(event.name)}</h3><p class="show-time">${esc(event.start)}–${esc(event.end)} Central</p></div><a class="show-detail" data-event="${esc(key)}" href="${esc(link)}" aria-label="Show details for ${esc(event.name)}">Details <span aria-hidden="true">↗</span></a></article>`;
-    }).join('') : `<div class="no-results"><p>${available.length ? 'No shows match these filters.' : 'No upcoming shows are listed.'}</p>${hasFilters ? '<button type="button" class="reset-shows" data-reset-shows>Clear filters</button>' : ''}<a class="text-link light" href="${officialCalendar}" target="_blank" rel="noopener">Official calendar ↗</a></div>`;
+    }).join('') : `<div class="no-results"><p>${emptyMessage}</p>${hasFilters ? '<button type="button" class="reset-shows" data-reset-shows>Clear filters</button>' : ''}<a class="text-link light" href="${officialCalendar}" target="_blank" rel="noopener">Official calendar ↗</a></div>`;
 
     if (showMore) {
       showMore.hidden = fullPage || matching.length <= 3;
@@ -499,14 +504,10 @@
       if (!liveChecked) events = savedEvents;
       if (liveChecked) {
         setSource('Could not refresh. Showing the last check from this visit.');
-      } else if (publishedFallbackMode && packagedFallbackLoaded) {
-        setSource(`Showing shows saved ${savedChecked}. Check the official calendar for changes.`);
-      } else if (publishedFallbackMode) {
-        setSource('No current shows are available here. Check the official calendar.');
-      } else if (savedLoaded) {
+      } else if (packagedFallbackLoaded && MusicModel.pendingEvents(events).length) {
         setSource(`Showing shows saved ${savedChecked}. Check the official calendar for changes.`);
       } else {
-        setSource('Show times are unavailable here. Check the official calendar.');
+        setSource('Show times could not be confirmed here. Check the official calendar.');
       }
     } finally {
       liveResolved = true;
@@ -600,7 +601,6 @@
 
   readUrlState();
   if (stateMode) {
-    savedLoaded = true;
     savedEvents = ownerPreviewEvents();
     events = savedEvents;
     publishedFallbackMode = publishedMode && !ownerViewMode && cancelledEvents !== null &&
