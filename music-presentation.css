@@ -153,3 +153,39 @@ button.today-artist{appearance:none;width:100%;border:0;background:transparent;c
 .parking-banner .parking-banner-map:hover{background:#fff7dd;color:#241909}
 .parking-banner .parking-banner-map:focus-visible{outline:3px solid #241909;outline-offset:3px}
 #show-grid .show-parking-link{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:underline;text-underline-offset:.18em;font-size:.875rem}
+
+/* The venue guide uses the same GRL masthead mark as its destination. */
+.music-destinations,
+.calendar-top-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+}
+.calendar-top-links { justify-content: space-between; margin-bottom: 8px; }
+.music-page .calendar-top-links .breadcrumb { margin: 0; }
+a.grl-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  width: fit-content;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid #29271f;
+  background: #faf4e7;
+  color: #29271f;
+  text-decoration: none;
+}
+.grl-link img { display: block; width: 115px; height: auto; }
+.grl-link span { font: 700 19px/1 var(--sans, sans-serif); }
+a.grl-link:hover { background: #fff; box-shadow: inset 0 -2px #922e20; }
+a.grl-link:focus-visible { outline: 3px solid #e9b852; outline-offset: 3px; }
+@media screen and (max-width: 680px) {
+  .editorial-home #music .section-heading:has(.music-destinations) {
+    display: flex; flex-wrap: wrap; gap: 6px 16px;
+  }
+  .editorial-home #music .heading-aside:has(.music-destinations) {
+    flex: 1 1 100%; min-width: 0; max-width: none;
+  }
+}
