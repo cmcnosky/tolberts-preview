@@ -145,13 +145,43 @@ button.today-artist{appearance:none;width:100%;border:0;background:transparent;c
 /* In-flow holiday traffic advisory placed above the guest content. */
 .parking-banner[hidden]{display:none}
 .parking-banner{background:#ffce68;color:#241909;border-block:2px solid #352305;scroll-margin-top:5rem;overflow-wrap:anywhere}
-.parking-banner-inner{display:flex;align-items:center;justify-content:space-between;gap:.65rem 1.4rem;flex-wrap:wrap;max-width:76rem;margin-inline:auto;padding:.65rem clamp(.8rem,3vw,2rem)}
-.parking-banner .parking-banner-title{margin:0;font-size:clamp(1.14rem,4.8vw,1.45rem);line-height:1.16;letter-spacing:normal}
+.parking-banner-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 6px var(--guest-gutter, clamp(16px, 4vw, 52px));
+}
+.parking-banner-inner > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 1rem;
+}
+.parking-banner .parking-banner-title{margin:0;font-size:clamp(1.06rem,1.3vw,1.25rem);line-height:1.16;letter-spacing:normal}
 .parking-banner .parking-banner-dates,.parking-banner .parking-banner-route{margin:.15rem 0 0;font-size:.9rem;line-height:1.32;color:inherit}
 .parking-banner .parking-banner-dates{font-weight:700}
 .parking-banner .parking-banner-map{display:inline-flex;align-items:center;gap:.4em;min-height:44px;border:2px solid #241909;background:#241909;color:#fff7dd;padding:.36rem .78rem;font-size:.9rem;font-weight:700;text-decoration:underline;text-underline-offset:.18em}
 .parking-banner .parking-banner-map:hover{background:#fff7dd;color:#241909}
 .parking-banner .parking-banner-map:focus-visible{outline:3px solid #241909;outline-offset:3px}
+@media screen and (max-width: 620px) {
+  .parking-banner-inner {
+    grid-template-areas: "title map" "dates dates" "route route";
+    gap: 0 8px;
+    padding-block: 2px 7px;
+  }
+  .parking-banner-inner > div { display: contents; }
+  .parking-banner .parking-banner-title { grid-area: title; }
+  .parking-banner .parking-banner-map {
+    grid-area: map;
+    padding: 4px 0 4px 6px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+  }
+  .parking-banner .parking-banner-dates { grid-area: dates; }
+  .parking-banner .parking-banner-route { grid-area: route; }
+}
 #show-grid .show-parking-link{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:underline;text-underline-offset:.18em;font-size:.875rem}
 
 /* The venue guide uses the same GRL masthead mark as its destination. */

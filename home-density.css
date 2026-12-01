@@ -1,0 +1,158 @@
+/* Keep the two social links next to their heading, including when custom
+   photographs are present on either side. */
+@media screen {
+  .editorial-home .social-strip > div {
+    flex-flow: row wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0 14px;
+    padding-block: 4px;
+  }
+  .editorial-home .social-strip #social-links {
+    justify-content: center;
+    gap: 4px;
+  }
+  .editorial-home .social-strip h3 {
+    margin: 0;
+    font-size: clamp(23px, 2.2vw, 32px);
+  }
+}
+
+@media (min-width: 1000px) {
+  .editorial-home #menu,
+  .editorial-home .music-section { padding-block: 42px 46px; }
+
+  .editorial-home .visit-section,
+  .editorial-home #story { padding-block: 44px; }
+
+  .editorial-home .visit-section { gap: clamp(34px, 4.5vw, 64px); }
+  .editorial-home #story { gap: clamp(34px, 4.5vw, 62px); }
+  .editorial-home #story .story-image > img { height: clamp(260px, 24vw, 330px); }
+
+  .editorial-home #groups { min-height: 310px; }
+  .editorial-home #groups .gather-content { min-height: 310px; padding-block: 38px; }
+  .editorial-home #groups > img { align-self: start; height: 310px; min-height: 0; }
+
+  .editorial-home .faq-section { padding-block: 38px; }
+  .editorial-home .faqs summary { padding-block: 13px; }
+}
+
+/* At tablet widths the old single-column music block made the photograph and
+   schedule consume two consecutive screens. They now share the available width. */
+@media (min-width: 761px) and (max-width: 999px) {
+  .editorial-home #menu,
+  .editorial-home .music-section { padding-block: 42px 46px; }
+
+  .editorial-home #music {
+    display: grid;
+    grid-template-columns: minmax(0, 1.06fr) minmax(270px, .94fr);
+    column-gap: clamp(24px, 3.5vw, 36px);
+    align-items: start;
+  }
+  .editorial-home #music .section-heading { grid-column: 1 / -1; grid-row: 1; }
+  .editorial-home #music .lineup-toolbar { grid-column: 1; grid-row: 2; }
+  .editorial-home #music #show-count { grid-column: 1; grid-row: 3; }
+  .editorial-home #music #show-grid {
+    grid-column: 1 / -1;
+    grid-row: 6;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .editorial-home #music #texas-flood {
+    grid-column: 2;
+    grid-row: 2 / span 4;
+    width: 100%;
+    margin: 0;
+  }
+  .editorial-home #music .lineup-bottom { grid-column: 1; grid-row: 4; }
+  .editorial-home #music .music-note {
+    grid-column: 1;
+    grid-row: 5;
+    align-self: end;
+    margin-top: 16px;
+  }
+
+  .editorial-home #music #show-grid .show-card {
+    grid-template-columns: 64px minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    gap: 4px 10px;
+    min-height: 0;
+    padding: 12px 10px;
+  }
+  .editorial-home #music #show-grid .show-image {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    align-self: center;
+    width: 64px;
+    height: 92px;
+  }
+  .editorial-home #music #show-grid .show-date {
+    grid-column: 2;
+    grid-row: 1;
+    display: flex;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 6px;
+    padding: 0;
+    border: 0;
+  }
+  .editorial-home #music #show-grid .show-date strong { font: 700 15px/1.4 var(--sans); }
+  .editorial-home #music #show-grid .show-copy { grid-column: 2; grid-row: 2; }
+  .editorial-home #music #show-grid .show-card h3 { margin-block: 2px 5px; font-size: clamp(22px, 2.7vw, 27px); }
+  .editorial-home #music #show-grid .show-detail {
+    grid-column: 2;
+    grid-row: 3;
+    justify-self: start;
+    align-self: end;
+  }
+  .editorial-home #music #show-grid .show-card:has(> .show-expansion) { grid-column: 1 / -1; }
+
+  .editorial-home .visit-section,
+  .editorial-home #story { padding-block: 44px; }
+  .editorial-home .faq-section { padding-block: 40px; }
+  .editorial-home #groups { min-height: 310px; }
+  .editorial-home #groups .gather-content { min-height: 310px; }
+  .editorial-home #groups > img { align-self: start; height: 310px; min-height: 0; }
+}
+
+@media (max-width: 760px) {
+  .editorial-home #menu { padding-block: 27px 31px; }
+  .editorial-home .music-section { padding-block: 29px 32px; }
+  .editorial-home .visit-section { padding-block: 29px 32px; gap: 19px; }
+  .editorial-home #story { padding-block: 29px; gap: 17px; }
+  .editorial-home .faq-section { padding-block: 28px 31px; gap: 7px; }
+
+  .editorial-home #menu { row-gap: 14px; }
+  .editorial-home #menu .food-pick { padding-block: 11px; }
+  .editorial-home #menu .food-feature img { height: 132px; }
+
+  .editorial-home #music .section-heading { margin-bottom: 14px; }
+  .editorial-home #music .lineup-toolbar { padding-top: 10px; }
+  .editorial-home #music #show-grid .show-card { padding-block: 10px; }
+  .editorial-home #music #texas-flood { margin-top: 13px; margin-bottom: 13px; }
+  .editorial-home #music .music-note { margin-top: 13px; padding-top: 13px; }
+
+  .editorial-home .visit-section .rail-access { margin-top: 13px; padding-top: 12px; }
+  .editorial-home .visit-section .rail-access p { margin-block: 7px; }
+  .editorial-home .hours-panel { padding: 16px 18px; }
+  .editorial-home .hours > div { padding-block: 6px; }
+
+  .editorial-home #story .story-image > img { height: 166px; }
+  .editorial-home #story .story-timeline { margin-block: 11px 8px; padding-top: 10px; }
+
+  .editorial-home #groups { min-height: 255px; }
+  .editorial-home #groups > img { align-self: start; height: 255px; min-height: 0; }
+  .editorial-home #groups .gather-content { min-height: 255px; padding-block: 22px; }
+
+  .editorial-home .faqs summary { min-height: 48px; padding-block: 10px; }
+}
+
+@media (min-width: 371px) and (max-width: 420px) {
+  .editorial-home .hours { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .editorial-home .hours > div {
+    display: block;
+    min-height: 0;
+    padding-block: 6px;
+  }
+  .editorial-home .hours dd { margin-top: 2px; }
+}

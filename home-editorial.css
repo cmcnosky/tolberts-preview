@@ -418,6 +418,7 @@ body.editorial-home{
 @media screen and (min-width: 1050px) {
   /* Give the two short house lines a common baseline on wider pages. */
   .editorial-home .parlor-hero h1 br:first-of-type { display: none; }
+  .editorial-home .parlor-hero h1 br:first-of-type + em::before { content: " "; }
 }
 @media screen and (max-width: 1000px) {
   .editorial-home .visit-summary.with-today > a { grid-template-columns: 1fr; row-gap: 1px; }
@@ -465,24 +466,52 @@ body.editorial-home{
 }
 @media screen and (max-width: 540px) {
   .editorial-home .parlor-hero {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'bill' 'words' 'photo';
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: "bill bill" "photo identity" "photo headline" "intro intro";
   }
-  .editorial-home .parlor-hero .hero-copy { padding: 14px var(--guest-gutter); }
-  .editorial-home .parlor-hero h1 { margin-block: 4px 6px; }
+  .editorial-home .parlor-hero .hero-copy { display: contents; }
+  .editorial-home .parlor-hero .hero-copy > .eyebrow {
+    grid-area: identity;
+    align-self: end;
+    margin: 12px 12px 0;
+    line-height: 1.15;
+  }
+  .editorial-home .parlor-hero h1 {
+    grid-area: headline;
+    align-self: start;
+    margin: 8px 12px 12px;
+    font-size: clamp(31px, 9.7vw, 50px);
+    line-height: .98;
+  }
+  .editorial-home .parlor-hero .hero-copy > p {
+    grid-area: intro;
+    max-width: none;
+    padding: 9px var(--guest-gutter);
+    margin: 0;
+    border-top: 1px solid #ffffff4d;
+  }
   .editorial-home .parlor-hero .sign-print {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto;
-    height: auto;
+    grid-template-rows: minmax(0, 1fr) auto;
+    height: 100%;
+    background: var(--ink);
   }
   .editorial-home .parlor-hero .sign-print img {
-    width: 100%; height: auto; aspect-ratio: auto;
+    align-self: center;
+    width: 100%;
+    height: auto;
+    aspect-ratio: auto;
   }
   .editorial-home .parlor-hero .sign-print figcaption {
-    writing-mode: horizontal-tb; justify-content: space-between;
-    gap: 10px; padding: 5px var(--guest-gutter);
+    writing-mode: horizontal-tb;
+    justify-content: center;
+    padding: 4px 2px;
+    gap: 0;
+    text-align: center;
+    flex-wrap: wrap;
   }
-  .editorial-home .parlor-hero .sign-print figcaption span + span { display: inline; }
+  .editorial-home .parlor-hero .sign-print figcaption span:first-child { font-size: 14px; }
+  .editorial-home .parlor-hero .sign-print figcaption span + span { display: none; }
 }
 @media screen and (min-width: 1100px) {
   .editorial-home .parlor-hero .today-stage {

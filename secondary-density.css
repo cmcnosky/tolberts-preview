@@ -1,0 +1,400 @@
+/* Keep the menu and calendar information-rich without paying for it in empty space. */
+@media screen {
+  :is(.menu-page,.music-page) footer {
+    padding-block: 30px 20px;
+  }
+
+  :is(.menu-page,.music-page) .footer-bottom {
+    margin-top: 20px;
+    padding-top: 12px;
+  }
+
+  .menu-page .takeout-links {
+    margin-top: .25rem;
+    padding: .75rem;
+  }
+
+  .menu-page .order-intro {
+    margin-bottom: .5rem;
+  }
+
+  .menu-page .takeout-links a {
+    min-height: 3.15rem;
+    padding-block: .4rem;
+  }
+
+  .menu-page .menu-page-layout {
+    padding-top: 20px;
+    padding-bottom: 34px;
+  }
+
+  .menu-page .menu-group {
+    padding-top: 18px;
+  }
+
+  .menu-page .menu-group + .menu-group {
+    margin-top: 18px;
+  }
+
+  .menu-page .menu-group > h2 {
+    padding-bottom: 8px;
+  }
+
+  .menu-page .menu-item {
+    padding-block: 14px;
+  }
+
+  .menu-page .menu-item p,
+  .menu-page .item-price {
+    margin-top: 6px;
+  }
+
+  .menu-page .menu-page-policy {
+    padding-block: 20px;
+    margin-bottom: 30px;
+  }
+
+  .menu-page .menu-page-policy h2 {
+    margin-bottom: 10px;
+  }
+
+  .menu-page .menu-page-policy p {
+    margin-top: 8px;
+  }
+
+  .music-page .music-page-head {
+    padding-block: 12px 15px;
+  }
+
+  .music-page .calendar-top-links {
+    margin-bottom: 2px;
+  }
+
+  .music-page .music-page-head .breadcrumb {
+    min-height: 44px;
+  }
+
+  .music-page .music-page-head h1 {
+    font-size: clamp(52px,4.5vw,64px);
+    margin: 2px 0 4px;
+  }
+
+  .music-page .music-section {
+    padding-top: 14px;
+    padding-bottom: 40px;
+  }
+
+  .music-page .music-finder {
+    padding-block: 10px;
+    margin-bottom: 7px;
+  }
+
+  .music-page .music-results-bar {
+    min-height: 32px;
+  }
+
+  .music-page #show-grid .show-card {
+    grid-template-columns: 56px 138px minmax(0,1fr) auto;
+    gap: 16px;
+    padding-block: 12px;
+  }
+
+  .music-page #show-grid .show-image {
+    width: 138px;
+    height: 118px;
+  }
+
+  .music-page .source-note {
+    margin-top: 12px;
+  }
+
+  .music-page .music-help {
+    margin-top: 30px;
+    padding-top: 25px;
+    gap: 6%;
+  }
+
+  .music-page .music-help h2 {
+    margin-bottom: 14px;
+  }
+
+  .music-page .music-help p {
+    margin-bottom: 12px;
+  }
+}
+
+@media screen and (min-width:761px) {
+  .music-page #show-grid .show-date strong {
+    font-size: 34px;
+  }
+
+  .menu-page .menu-page-heading {
+    padding-block: 12px 13px;
+  }
+
+  .menu-page .breadcrumb {
+    min-height: 44px;
+    margin-bottom: 2px;
+  }
+
+  .menu-page .menu-title-row {
+    padding-bottom: 6px;
+  }
+
+  .menu-page .menu-title-row h1 {
+    font-size: clamp(48px,4vw,58px);
+    margin-block: 2px 4px;
+  }
+
+  .menu-page .menu-date {
+    margin-top: 5px;
+  }
+}
+
+@media screen and (max-width:760px) {
+  :is(.menu-page,.music-page) footer {
+    padding-top: 26px;
+    padding-bottom: calc(70px + env(safe-area-inset-bottom));
+  }
+
+  :is(.menu-page,.music-page) .footer-main {
+    gap: 18px 20px;
+  }
+
+  :is(.menu-page,.music-page) .footer-main > div:first-child {
+    display: grid;
+    grid-template-columns: 112px minmax(0,1fr);
+    align-items: center;
+    gap: 14px;
+  }
+
+  :is(.menu-page,.music-page) .footer-wordmark {
+    min-height: 52px;
+  }
+
+  :is(.menu-page,.music-page) .footer-wordmark img {
+    width: 108px;
+    height: 50px;
+  }
+
+  :is(.menu-page,.music-page) .footer-main > div:first-child p {
+    margin-top: 0;
+  }
+
+  :is(.menu-page,.music-page) .footer-main > div:last-child {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 18px;
+  }
+
+  :is(.menu-page,.music-page) .footer-main > div:last-child .eyebrow {
+    flex-basis: 100%;
+  }
+
+  :is(.menu-page,.music-page) .footer-main > div:last-child > a {
+    min-height: 44px;
+  }
+
+  :is(.menu-page,.music-page) .footer-bottom {
+    margin-top: 14px;
+    padding-top: 8px;
+  }
+
+  .menu-page .menu-page-heading {
+    padding-block: 8px 10px;
+  }
+
+  .menu-page .menu-title-row {
+    padding-bottom: 6px;
+  }
+
+  .menu-page .menu-title-row h1 {
+    font-size: 40px;
+    margin: 0 0 2px;
+  }
+
+  .menu-page .menu-title-row > .text-link {
+    min-height: 44px;
+    margin-top: 0;
+  }
+
+  .menu-page .menu-date {
+    margin-block: 5px 6px;
+  }
+
+  .menu-page .menu-search-form > label {
+    margin-bottom: 3px;
+  }
+
+  .menu-page .takeout-links {
+    padding: .65rem;
+  }
+
+  .menu-page .order-intro {
+    gap: .15rem .65rem;
+    margin-bottom: .45rem;
+  }
+
+  .menu-page .menu-page-heading .order-intro h2 {
+    font-size: 1.45rem;
+  }
+
+  .menu-page .menu-page-heading .order-intro p {
+    font-size: .875rem;
+    line-height: 1.3;
+  }
+
+  .menu-page .takeout-links ul {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: .4rem;
+  }
+
+  .menu-page .takeout-links a {
+    min-height: 3rem;
+    padding-inline: .4rem;
+  }
+
+  .menu-page .takeout-links .order-logo {
+    height: 1.4rem;
+  }
+
+  .menu-page .order-direct img {
+    height: 1.35rem;
+  }
+
+  .menu-page .menu-page-layout {
+    padding-top: 8px;
+    padding-bottom: 20px;
+  }
+
+  .menu-page .menu-tools {
+    padding-block: 5px;
+  }
+
+  .menu-page .menu-group {
+    padding-top: 11px;
+  }
+
+  .menu-page .menu-group + .menu-group {
+    margin-top: 10px;
+  }
+
+  .menu-page .menu-item {
+    padding-block: 10px;
+  }
+
+  .menu-page .menu-page-policy {
+    padding: 16px 18px;
+    margin-bottom: 18px;
+  }
+
+  .music-page .music-page-head {
+    padding-block: 9px 11px;
+  }
+
+  .music-page .music-page-head .eyebrow {
+    display: none;
+  }
+
+  .music-page .calendar-top-links {
+    margin-bottom: 3px;
+  }
+
+  .music-page .calendar-top-links .grl-link {
+    min-height: 44px;
+    padding-block: 4px;
+  }
+
+  .music-page .calendar-top-links .grl-link img {
+    width: 104px;
+  }
+
+  .music-page .music-page-head h1 {
+    font-size: 44px;
+    margin: 1px 0 3px;
+  }
+
+  .music-page .music-section {
+    padding-top: 9px;
+    padding-bottom: 26px;
+  }
+
+  .music-page .music-finder {
+    gap: 8px;
+    padding-block: 8px;
+    margin-bottom: 5px;
+  }
+
+  .music-page .filter-group button {
+    min-height: 44px;
+  }
+
+  .music-page #show-grid .show-card {
+    grid-template-columns: 88px minmax(0,1fr);
+    gap: 5px 12px;
+    padding-block: 10px;
+  }
+
+  .music-page #show-grid .show-image {
+    width: 88px;
+    height: 116px;
+  }
+
+  .music-page #show-grid h3 {
+    font-size: 26px;
+  }
+
+  .music-page #show-grid .show-detail {
+    min-height: 44px;
+    margin-top: 1px;
+    padding-block: 8px;
+  }
+
+  .music-page .music-help {
+    gap: 14px;
+    margin-top: 22px;
+    padding-top: 19px;
+  }
+
+  .music-page .music-help h2 {
+    font-size: 38px;
+    margin-bottom: 10px;
+  }
+
+  .music-page .music-help > div:first-child {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 15px;
+  }
+
+  .music-page .music-help > div:first-child h2 {
+    flex-basis: 100%;
+  }
+
+  .music-page .music-help .button {
+    margin: 0;
+  }
+
+  .music-page .music-help p {
+    margin-bottom: 10px;
+  }
+}
+
+@media screen and (max-width:400px) {
+  .menu-page .takeout-links .order-logo {
+    max-width: 6.3rem;
+  }
+
+  .menu-page .order-caviar {
+    width: 1.45rem;
+    height: 1.45rem;
+    margin-right: .25rem;
+  }
+
+  .menu-page .caviar-name {
+    font-size: 1rem;
+  }
+}
