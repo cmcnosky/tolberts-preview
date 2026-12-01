@@ -1,4 +1,4 @@
-/* Shared API client for Tolbert's public preview and authenticated owner workspace. */
+/* Shared API client for Tolbert's public website and authenticated owner workspace. */
 (() => {
   'use strict';
 

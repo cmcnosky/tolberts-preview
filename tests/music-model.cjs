@@ -237,22 +237,27 @@ test('calendar output preserves DST-safe times, escaping, folding, and source di
   assert.match(text, /\r\nDTSTART:20261103T010000Z\r\n/);
   assert.match(text, /\r\nDTEND:20261103T030000Z\r\n/);
   assert.match(text.replace(/\r\n /g, ''), /SUMMARY:Artist\\, One\\; Two\\\\Three at Tolbert’s/);
-  assert.match(text.replace(/\r\n /g, ''), /From the restaurant’s live calendar\./);
+  assert.match(text.replace(/\r\n /g, ''), /From Tolbert’s current website calendar\./);
   assert.ok(text.endsWith('\r\n'));
   for (const line of text.split('\r\n').slice(0, -1)) assert.ok(Buffer.byteLength(line, 'utf8') <= 75);
 });
 
 test('calendar description does not add duplicate punctuation to an event genre', () => {
   const text = Music.buildIcs(show({genre: 'Variety hits!'}), {live: true});
-  assert.match(text.replace(/\r\n /g, ''), /DESCRIPTION:Variety hits! From the restaurant’s live calendar\./);
+  assert.match(text.replace(/\r\n /g, ''), /DESCRIPTION:Variety hits! From Tolbert’s current website calendar\./);
   assert.doesNotMatch(text.replace(/\r\n /g, ''), /Variety hits!\./);
   const fallback = Music.buildIcs(show({genre: '   '}), {live: true});
-  assert.match(fallback.replace(/\r\n /g, ''), /DESCRIPTION:Live music\. From the restaurant’s live calendar\./);
+  assert.match(fallback.replace(/\r\n /g, ''), /DESCRIPTION:Live music\. From Tolbert’s current website calendar\./);
 });
 
-test('saved calendar output states its dated fallback rather than implying a live check', () => {
+test('saved calendar output states its date without calling the website a preview', () => {
   const text = Music.buildIcs(show(), {live: false, now: new Date('2026-11-01T18:00:00Z')});
-  assert.match(text.replace(/\r\n /g, ''), /Saved schedule checked November 16\\, 2026\./);
+  const unfolded = text.replace(/\r\n /g, '');
+  const description = unfolded.match(/\r\nDESCRIPTION:([^\r\n]+)/)?.[1] || '';
+  assert.match(unfolded, /Website schedule saved November 16\\, 2026\./);
+  assert.doesNotMatch(description, /preview|tolbertsrestaurant\.com/i);
+  assert.doesNotMatch(unfolded, /PRODID:[^\r\n]*preview/i);
+  assert.doesNotMatch(unfolded, /\r\nURL:/);
 });
 
 test('calendar identity stays stable when the same show moves between saved and live sources', () => {
@@ -260,13 +265,16 @@ test('calendar identity stays stable when the same show moves between saved and 
   const live = Music.buildIcs(show({id: 5626}), {live: true});
   const uid = text => text.match(/\r\nUID:([^\r\n]+)/)[1];
   assert.equal(uid(saved), uid(live));
+  assert.match(uid(saved), /@tolberts-preview$/);
 });
 
-test('published edited shows identify the shared preview schedule without a stale checked date', () => {
+test('published edited shows identify Tolbert’s website schedule without preview language', () => {
   const text = Music.buildIcs(show({id: 'owner-created-show', name: 'Steven’s New Show'}), {published: true});
   const unfolded = text.replace(/\r\n /g, '');
-  assert.match(unfolded, /From the shared Tolbert’s preview schedule\./);
-  assert.doesNotMatch(unfolded, /Saved schedule checked November 16|From the restaurant’s live calendar|Owner preview from this browser/);
+  const description = unfolded.match(/\r\nDESCRIPTION:([^\r\n]+)/)?.[1] || '';
+  assert.match(unfolded, /From Tolbert’s published website schedule\./);
+  assert.doesNotMatch(description, /Website schedule saved November 16|From Tolbert’s current website calendar|Owner workspace draft|preview/i);
+  assert.doesNotMatch(unfolded, /PRODID:[^\r\n]*preview/i);
   assert.doesNotMatch(unfolded, /SUMMARY:DEMO:/);
 });
 
@@ -290,8 +298,8 @@ test('owner-preview calendar downloads have a demo title, distinct identity, and
   const unfolded = text.replace(/\r\n /g, '');
   assert.match(unfolded, /SUMMARY:DEMO: /);
   assert.match(unfolded, /UID:owner-demo-/);
-  assert.match(unfolded, /Owner preview from this browser\\; not the official calendar\./);
-  assert.doesNotMatch(unfolded, /Saved schedule checked|From the restaurant’s live calendar/);
+  assert.match(unfolded, /Owner workspace draft\\; not published to guests\./);
+  assert.doesNotMatch(unfolded, /Website schedule saved|From Tolbert’s current website calendar/);
   for (const line of text.split('\r\n').slice(0, -1)) assert.ok(Buffer.byteLength(line, 'utf8') <= 75);
 });
 

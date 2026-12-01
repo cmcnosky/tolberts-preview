@@ -545,6 +545,21 @@ test('public navigation contains no credential dialog, default password, or rese
   assert.doesNotMatch(owner, /reset-demo|tolberts-owner-demo-password|matchesPassword|hashDemoPassword/);
 });
 
+test('the signed-out login reads as Tolbert’s staff access, not a product demo', () => {
+  const loginStart = html.indexOf('<section class="login-view"');
+  const loginEnd = html.indexOf('<div class="owner-shell"', loginStart);
+  assert.ok(loginStart >= 0 && loginEnd > loginStart, 'the signed-out login is present');
+  const loginText = html.slice(loginStart, loginEnd).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  assert.match(loginText, /Account access.*Sign in.*Authorized staff only/i);
+  assert.doesNotMatch(loginText, /preview|demo|sample|prototype|old site|official website/i);
+  const descriptions = [...html.matchAll(/<(?:meta name="description"|meta property="og:description"|meta name="twitter:description") content="([^"]+)"/g)].map(match => match[1]);
+  assert.equal(descriptions.length, 3);
+  descriptions.forEach(description => {
+    assert.match(description, /Tolbert’s staff sign-in/);
+    assert.doesNotMatch(description, /preview|demo|sample|prototype|old site|official website/i);
+  });
+});
+
 test('password changes use the private server endpoint contract with a 12-character minimum', () => {
   assert.match(owner, /await API\.changePassword\(data\.current,data\.next\)/);
   assert.match(owner, /minlength="12"/);
@@ -554,8 +569,10 @@ test('password changes use the private server endpoint contract with a 12-charac
 });
 
 test('owner copy keeps operational simulations distinct from shared website publishing', () => {
-  assert.match(html, /Successful saves sync across devices/);
-  assert.match(html, /Purchase orders, payments, payroll, supplier connections, and staff notifications remain simulated/);
+  assert.match(html, /Successful website saves sync across devices and appear on the restaurant website/);
+  assert.match(html, /Supplier orders, payments, payroll, scheduling, and staff notices require connected services/);
+  assert.match(owner, /Successful saves update the public website and sync across devices/);
+  assert.match(owner, /Successful saves update the live music calendar on this website/);
   assert.match(owner, /No supplier receives it and no money is spent/);
   assert.match(tools, /It does not notify anyone/);
 });
@@ -580,6 +597,6 @@ test('owner music notice follows the guest fallback policy without hiding shared
   assert.equal(sandbox.sharedScheduleNeedsOfficialFallback([event({date: '2026-11-16', start: '19:00', end: '21:00'})], now), false, 'an upcoming scheduled show suppresses the notice');
   assert.equal(sandbox.sharedScheduleNeedsOfficialFallback([event({date: '2026-11-15', start: '23:00', end: '13:00'})], new Date('2026-11-16T18:00:00Z')), false, 'an overnight show remains pending until its inferred next-day end');
 
-  assert.match(owner, /Guests will check the restaurant’s live calendar instead until you save a new upcoming show/);
-  assert.match(owner, /list below remains the exact shared schedule for editing/);
+  assert.match(owner, /Add the next show before relying on the public calendar/);
+  assert.match(owner, /records below remain available for editing/);
 });

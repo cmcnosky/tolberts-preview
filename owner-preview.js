@@ -6,7 +6,17 @@
   const PREVIEW_PARAM = 'owner-preview';
   const GUEST_PAGES = new Set(['index.html', 'menu.html', 'music.html']);
   const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-  const active = new URL(location.href).searchParams.get(PREVIEW_PARAM) === '1';
+  const requestedUrl = new URL(location.href);
+  const previewRequested = requestedUrl.searchParams.get(PREVIEW_PARAM) === '1';
+  const active = previewRequested && Boolean(window.TolbertsAPI?.session?.());
+  if (previewRequested && !active) {
+    requestedUrl.searchParams.delete(PREVIEW_PARAM);
+    try {
+      window.history.replaceState(window.history.state, '', `${requestedUrl.pathname}${requestedUrl.search}${requestedUrl.hash}`);
+    } catch {
+      // Query cleanup is cosmetic. Anonymous visitors still remain outside owner view.
+    }
+  }
   const contentContract = window.OwnerContent || null;
 
   const text = (value, limit = 1000) => String(value ?? '').trim().slice(0, limit);

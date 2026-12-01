@@ -37,6 +37,11 @@ document.addEventListener('click', event => {
   if ([...earlyCategory.options].some(option => option.value === pendingChoice.category)) earlyCategory.value = pendingChoice.category;
 });
 await (window.OwnerPreview?.ready || Promise.resolve());
+const printMenu = $('#print-menu');
+if (printMenu) {
+  printMenu.addEventListener('click', () => window.print());
+  printMenu.hidden = false;
+}
 const search = $('#dish-search'), categorySelect = $('#category-select');
 const dishes = $$('.menu-item'), groups = $$('.menu-group');
 const categories = new Set(['All dishes', ...dishes.map(dish => dish.dataset.category)]);

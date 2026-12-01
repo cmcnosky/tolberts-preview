@@ -1,4 +1,11 @@
 @media screen {
+  #print-menu {
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid currentColor;
+    padding: .5rem 0;
+    cursor: pointer;
+  }
   .food-order-links {
     display: flex;
     flex-wrap: wrap;

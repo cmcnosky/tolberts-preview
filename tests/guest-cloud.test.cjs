@@ -173,6 +173,38 @@ test('normal and owner-view guest URLs use the same public state and never read 
   assert.match(source, /\.owner-shared-content h1[^`]+overflow-wrap:anywhere/);
 });
 
+test('owner view requires a stored owner session and strips an anonymous owner-view request', () => {
+  const preludeStart = source.indexOf('  const PREVIEW_PARAM');
+  const preludeEnd = source.indexOf('  const contentContract', preludeStart);
+  assert.ok(preludeStart >= 0 && preludeEnd > preludeStart, 'the owner-view gate is inspectable');
+  const prelude = source.slice(preludeStart, preludeEnd);
+  const run = session => {
+    const replacements = [];
+    const sandbox = {
+      URL,
+      location: {href: 'https://cmcnosky.github.io/tolberts-preview/index.html?owner-preview=1#music'},
+      window: {
+        TolbertsAPI: {session: () => session},
+        history: {
+          state: {key: 'state'},
+          replaceState(...args) { replacements.push(args); }
+        }
+      }
+    };
+    vm.runInNewContext(`${prelude}\nthis.result = {active, previewRequested};`, sandbox);
+    return {result: sandbox.result, replacements};
+  };
+
+  const anonymous = run(null);
+  assert.equal(anonymous.result.previewRequested, true);
+  assert.equal(anonymous.result.active, false);
+  assert.deepEqual(anonymous.replacements, [[{key: 'state'}, '', '/tolberts-preview/index.html#music']]);
+
+  const owner = run({token: 'stored-session'});
+  assert.equal(owner.result.active, true);
+  assert.deepEqual(owner.replacements, []);
+});
+
 test('published phone numbers reach both the dial action and visible menu call prompts', () => {
   const functions = source.slice(source.indexOf('  function phoneHref'), source.indexOf('  function addAnnouncement'));
   const makeLink = textContent => ({

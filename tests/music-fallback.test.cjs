@@ -5,10 +5,9 @@ const vm = require('node:vm');
 const path = require('node:path');
 const read = file => readFileSync(path.join(__dirname, '..', file), 'utf8');
 const snapshot = JSON.parse(read('events.json'));
-const official = 'https://tolbertsrestaurant.com/calendar/';
 const show = (name,date) => ({name,date,start:'7:30 pm',end:'9:45 pm',status:'Scheduled'});
 
-async function render({state, live, at = '2026-12-01T18:00:00Z'} = {}) {
+async function render({state, live, at = '2026-12-01T18:00:00Z', fullPage = false} = {}) {
   const now = +new Date(at);
   class FixedDate extends Date {
     constructor(...args) { super(...(args.length ? args : [now])); }
@@ -17,7 +16,7 @@ async function render({state, live, at = '2026-12-01T18:00:00Z'} = {}) {
   const selectors = ['show-query-status','show-parking-status','show-grid','show-count','lineup-source','next-show','next-show-label','next-show-name','next-show-time','today-stage-list'];
   const nodes = new Map(selectors.map(id => ['#'+id,{contains:()=>false}]));
   let fallbackCalls = 0, liveCalls = 0;
-  const date = FixedDate, location = {href:'https://example.com/index.html'}, document = {body:{dataset:{}},addEventListener(){}};
+  const date = FixedDate, location = {href:`https://example.com/${fullPage ? 'music.html' : 'index.html'}`}, document = {body:{dataset:fullPage ? {musicPage:'full'} : {}},addEventListener(){}};
   const OwnerPreview = state && {state,published:true,ready:Promise.resolve(),eventTime:t=>t,safeImage:v=>v};
   const sandbox = vm.createContext({
     Date: date, Intl, URL, URLSearchParams, location, document, window:{OwnerPreview,addEventListener(){}},
@@ -43,13 +42,33 @@ test('signed-out stale owner schedule uses dated fallback when the official feed
   assert.equal(r.liveCalls,1);
 });
 
-test('an expired package with no reachable feed sends visitors to the official calendar',async()=>{
+test('an expired package with no reachable feed keeps visitors on Tolbert’s website',async()=>{
   const r=await render({at:'2026-12-15T18:00:00Z'});
-  assert.equal(r.hero.href,official);
-  assert.ok(r.html.includes(official));
+  assert.equal(r.hero.href,'music.html');
+  assert.doesNotMatch(r.html,/tolbertsrestaurant\.com/);
+  assert.match(r.html,/Full music calendar/);
+  assert.match(r.html,/href="music\.html"/);
   assert.match(r.html,/Upcoming show times could not be confirmed/);
   assert.doesNotMatch(r.html,/No upcoming shows are listed/);
   assert.doesNotMatch(r.source,/Showing shows saved/);
+});
+
+test('the full calendar uses Tolbert’s phone when no current lineup can be confirmed',async()=>{
+  const r=await render({at:'2026-12-15T18:00:00Z',fullPage:true});
+  assert.match(r.html,/tel:\+18174214888/);
+  assert.match(r.html,/Call for the latest set time/);
+  assert.doesNotMatch(r.html,/tolbertsrestaurant\.com/);
+});
+
+test('guest music surfaces never refer visitors to the former calendar',()=>{
+  for (const route of ['index.html','home-editorial.html','home-classic.html','music.html']) {
+    const html=read(route);
+    assert.doesNotMatch(html,/tolbertsrestaurant\.com\/calendar/i,route);
+    assert.doesNotMatch(html,/official (?:concert )?calendar/i,route);
+  }
+  for (const script of ['music.js','music-model.js']) {
+    assert.doesNotMatch(read(script),/tolbertsrestaurant\.com\/calendar/i,script);
+  }
 });
 
 test('a pending owner show takes precedence and owner cancellations suppress fallback copies',async()=>{
@@ -92,7 +111,10 @@ test('show details are rendered as inline disclosures instead of a second window
   assert.doesNotMatch(r.html,/class="show-detail"[^>]*aria-controls=/, 'closed controls must not reference a missing region');
   assert.match(r.today,/class="today-artist"[^>]*data-event=/);
   assert.match(r.today,/View details ↓/);
-  assert.doesNotMatch(read('music.js'),/showModal|showDialogFor|#show-dialog/);
+  const musicSource=read('music.js');
+  assert.doesNotMatch(musicSource,/showModal|showDialogFor|#show-dialog/);
+  assert.match(musicSource,/preview: ownerViewMode/);
+  assert.match(musicSource,/url: previewLink\(MusicModel\.shareUrl\(event, location\.href\)\)/);
   for (const route of ['index.html','home-editorial.html','home-classic.html','music.html']) {
     assert.doesNotMatch(read(route),/<dialog[^>]+show-dialog/);
   }

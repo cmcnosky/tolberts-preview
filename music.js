@@ -22,12 +22,11 @@
   const dateSelect = $('#show-date');
   const resetButton = $('#reset-shows');
   const fullPage = document.body.dataset.musicPage === 'full';
-  // Date checked in America/Chicago against the official calendar.
+  // Date checked in America/Chicago against the restaurant's published schedule.
   const snapshotDate = new Date('2026-11-30T12:00:00Z');
   const snapshotLabel = month => snapshotDate.toLocaleDateString('en-US', {month, day: 'numeric', year: 'numeric', timeZone: 'UTC'});
   const savedChecked = snapshotLabel('long');
   const savedStamp = snapshotLabel('short');
-  const officialCalendar = 'https://tolbertsrestaurant.com/calendar/';
   const parkingNoticeLink = '<a class="show-parking-link" href="#show-parking-status">Parade parking &amp; road closure ↑</a>';
   function isParadeShow(event) {
     return event.date === '2026-12-03' && /^killing pearce\b/i.test(event.name.trim());
@@ -39,8 +38,15 @@
   const publishedMode = Boolean(stateMode && window.OwnerPreview?.published);
   const cancelledEvents = Array.isArray(previewState?.cancelledEvents) ? previewState.cancelledEvents : null;
   const previewLink = value => ownerViewMode ? window.OwnerPreview.guestUrl(value) : value;
+  const guestCalendar = () => previewLink('music.html');
   const previewPhone = previewState?.settings?.phone || '(817) 421-4888';
-  const previewPhoneHref = `tel:${previewPhone.replace(/[^\d+]/g, '') || '+18174214888'}`;
+  const previewPhoneDigits = previewPhone.replace(/\D/g, '');
+  const previewPhoneDial = /^\d{10}$/.test(previewPhoneDigits)
+    ? `+1${previewPhoneDigits}`
+    : /^1\d{10}$/.test(previewPhoneDigits) || previewPhone.trim().startsWith('+')
+      ? `+${previewPhoneDigits}`
+      : previewPhoneDigits;
+  const previewPhoneHref = `tel:${previewPhoneDial || '+18174214888'}`;
   const previewAddress = previewState?.settings?.address || '423 S. Main Street, Grapevine, Texas 76051';
   const detailAddress = stateMode ? previewAddress : '423 S. Main Street · Grapevine, Texas';
   const directions = stateMode
@@ -208,9 +214,9 @@
     const next = MusicModel.pendingEvents(events, now)[0];
     if (!next) {
       if (label) label.textContent = 'LATEST LINEUP';
-      if (name) name.textContent = 'See the official concert calendar';
-      else heroLink.textContent = 'See the official concert calendar →';
-      heroLink.href = officialCalendar;
+      if (name) name.textContent = 'View the music calendar';
+      else heroLink.textContent = 'View the music calendar →';
+      heroLink.href = guestCalendar();
       if (time) time.textContent = '';
       return;
     }
@@ -250,8 +256,8 @@
         ? 'Checking today’s artists and set times…'
         : liveChecked
           ? 'No show is listed for today. See another date.'
-          : 'Today’s schedule could not be confirmed. Check the official calendar.';
-      list.innerHTML = `<p class="today-empty">${esc(message)} <a href="${officialCalendar}" target="_blank" rel="noopener">Official calendar ↗</a></p>`;
+          : 'Today’s schedule could not be confirmed. Call Tolbert’s for the latest set time.';
+      list.innerHTML = `<p class="today-empty">${esc(message)} <a href="${esc(guestCalendar())}">Full music calendar →</a></p>`;
       return;
     }
     const signature = JSON.stringify(artists.map(event => [event, MusicModel.eventPhase(event, now)]));
@@ -310,6 +316,11 @@
           : emptyMessage;
     }
 
+    const unavailableAction = available.length || (!liveResolved && !sharedScheduleActive)
+      ? ''
+      : fullPage
+        ? `<a class="text-link light" href="${esc(previewPhoneHref)}">Call for the latest set time →</a>`
+        : `<a class="text-link light" href="${esc(guestCalendar())}">Full music calendar →</a>`;
     const gridMarkup = visible.length ? visible.map(event => {
       const key = MusicModel.eventKey(event);
       const link = previewLink(MusicModel.shareUrl(event, location.href));
@@ -322,7 +333,7 @@
           ? '<span class="show-state">Later today</span>'
           : '';
       return `<article class="show-card"><div class="show-image"><img src="${esc(image)}" width="900" height="560" alt="${esc(imageAlt)}" loading="lazy"></div><time class="show-date" datetime="${esc(event.date)}"><span>${monthLabel(event.date)}</span><strong>${Number(event.date.slice(8))}</strong><span class="show-weekday">${new Intl.DateTimeFormat('en-US', {weekday: 'short', timeZone: 'UTC'}).format(new Date(`${event.date}T12:00:00Z`))}</span></time><div class="show-copy">${timing}<p class="genre">${esc(event.genre || 'Live music')}</p><h3>${esc(event.name)}</h3><p class="show-time">${esc(event.start)}–${esc(event.end)} Central</p>${parkingActive && isParadeShow(event) ? parkingNoticeLink : ''}</div><a class="show-detail" data-event="${esc(key)}" href="${esc(link)}" aria-expanded="false" aria-label="Show details for ${esc(event.name)}">Details <span aria-hidden="true">↓</span></a></article>`;
-    }).join('') : `<div class="no-results"><p>${emptyMessage}</p>${hasFilters ? '<button type="button" class="reset-shows" data-reset-shows>Clear filters</button>' : ''}<a class="text-link light" href="${officialCalendar}" target="_blank" rel="noopener">Official calendar ↗</a></div>`;
+    }).join('') : `<div class="no-results"><p>${emptyMessage}</p>${hasFilters ? '<button type="button" class="reset-shows" data-reset-shows>Clear filters</button>' : ''}${unavailableAction}</div>`;
     const gridChanged = gridMarkup !== lastGridMarkup;
     if (gridChanged) {
       grid.innerHTML = gridMarkup;
@@ -393,7 +404,14 @@
   }
 
   function downloadCalendar(event) {
-    const calendarText = MusicModel.buildIcs(event, {live: Boolean(liveChecked) && !sharedScheduleActive, published: sharedScheduleActive && publishedMode, savedChecked, ...(stateMode ? {address: previewAddress, phone: previewPhone, url: MusicModel.shareUrl(event, location.href)} : {})});
+    const calendarText = MusicModel.buildIcs(event, {
+      preview: ownerViewMode,
+      live: Boolean(liveChecked) && !sharedScheduleActive,
+      published: sharedScheduleActive && publishedMode,
+      savedChecked,
+      url: previewLink(MusicModel.shareUrl(event, location.href)),
+      ...(stateMode ? {address: previewAddress, phone: previewPhone} : {})
+    });
     const blob = new Blob([calendarText], {type: 'text/calendar;charset=utf-8'});
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
@@ -668,7 +686,7 @@
     } else if (liveChecked) {
       setLinkStatus('That show was not found. Upcoming shows appear below.');
     } else {
-      setLinkStatus('That show could not be confirmed. Check the official calendar.');
+      setLinkStatus('That show could not be confirmed. Call Tolbert’s for the latest set time.');
     }
   }
 
@@ -695,9 +713,9 @@
       if (liveChecked) {
         setSource('Could not refresh. Showing the last check from this visit.');
       } else if (packagedFallbackLoaded && MusicModel.pendingEvents(events).length) {
-        setSource(`Showing shows saved ${savedChecked}. Check the official calendar for changes.`);
+        setSource(`Showing the schedule saved ${savedChecked}. Call Tolbert’s to confirm before you go.`);
       } else {
-        setSource('Show times could not be confirmed here. Check the official calendar.');
+        setSource('Show times could not be confirmed here. Call Tolbert’s for the latest set time.');
       }
     } finally {
       liveResolved = true;

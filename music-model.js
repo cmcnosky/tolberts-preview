@@ -267,12 +267,12 @@ const MusicModel = (() => {
     const end = eventEnd(event);
     const savedChecked = String(options.savedChecked || 'November 16, 2026').trim().slice(0, 80);
     const checked = options.preview
-      ? 'Owner preview from this browser; not the official calendar.'
+      ? 'Owner workspace draft; not published to guests.'
       : options.published
-      ? 'From the shared Tolbert’s preview schedule.'
+      ? 'From Tolbert’s published website schedule.'
       : options.live
-      ? 'From the restaurant’s live calendar.'
-      : `Saved schedule checked ${savedChecked}.`;
+      ? 'From Tolbert’s current website calendar.'
+      : `Website schedule saved ${savedChecked}.`;
     const uidPart = eventKey(event)
       .toLowerCase()
       .normalize('NFD')
@@ -283,11 +283,12 @@ const MusicModel = (() => {
     const genreSentence = /[.!?]$/.test(genre) ? genre : `${genre}.`;
     const address = String(options.address || '').trim() || 'Tolbert’s Restaurant, 423 S Main St, Grapevine, TX 76051';
     const phone = String(options.phone || '').trim() || '(817) 421-4888';
-    const url = String(options.url || '').trim() || 'https://tolbertsrestaurant.com/calendar/';
+    const url = String(options.url || '').trim();
+    const sourceAndContact = `${genreSentence} ${checked} Confirm details with Tolbert’s: ${phone}.${url ? ` ${url}` : ''}`;
     const lines = [
       'BEGIN:VCALENDAR',
       'VERSION:2.0',
-      'PRODID:-//Tolberts Website Preview//Live Music//EN',
+      'PRODID:-//Tolberts Website//Live Music//EN',
       'CALSCALE:GREGORIAN',
       'BEGIN:VEVENT',
       `UID:${options.preview ? 'owner-demo-' : ''}${uidPart}@tolberts-preview`,
@@ -296,8 +297,8 @@ const MusicModel = (() => {
       `DTEND:${stamp(end)}`,
       `SUMMARY:${icsText(`${options.preview ? 'DEMO: ' : ''}${event.name} at Tolbert’s`)}`,
       `LOCATION:${icsText(address)}`,
-      `DESCRIPTION:${icsText(`${genreSentence} ${checked} Confirm details with Tolbert’s: ${phone}. ${url}`)}`,
-      `URL:${icsText(url)}`,
+      `DESCRIPTION:${icsText(sourceAndContact)}`,
+      ...(url ? [`URL:${icsText(url)}`] : []),
       'END:VEVENT',
       'END:VCALENDAR'
     ];
