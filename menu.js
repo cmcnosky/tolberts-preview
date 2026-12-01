@@ -76,6 +76,7 @@ function renderMenu(update = true, push = false) {
   if (update) updateLocation(push);
 }
 function revealRequestedDish() {
+  if (location.hash === '#order-options') return;
   const query = normalize(search.value);
   if (!query) return;
   const visible = dishes.filter(dish => !dish.hidden);

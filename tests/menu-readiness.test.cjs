@@ -67,7 +67,11 @@ function menuHarness(url, {relatedMatch = false} = {}) {
     if (selector === '.menu-sidebar [data-category]' || selector === '[data-category]') return links;
     return [];
   };
-  const location = {get href() { return currentUrl.href; }, get search() { return currentUrl.search; }};
+  const location = {
+    get href() { return currentUrl.href; },
+    get search() { return currentUrl.search; },
+    get hash() { return currentUrl.hash; }
+  };
   const history = {
     pushState(_state, _title, next) { currentUrl = new URL(String(next)); },
     replaceState(_state, _title, next) { currentUrl = new URL(String(next)); }
@@ -125,6 +129,16 @@ test('an incoming dish link reveals the exact item even when a related dish also
   assert.equal(page.dishes[1].scrollCalls[0].behavior, 'auto');
   assert.equal(page.dishes[0].classList.contains('is-requested-dish'), false);
   assert.equal(page.dishes[2].classList.contains('is-requested-dish'), false, 'the exact dish name wins over a description-only match');
+});
+
+test('opening ordering options keeps the anchor in view with an active dish search', async () => {
+  const page = menuHarness('https://example.test/menu.html?q=Donkey%20Tails#order-options');
+  page.releaseReady();
+  await page.execution;
+  assert.equal(page.search.value, 'Donkey Tails');
+  assert.equal(page.dishes[1].scrollCalls.length, 0);
+  page.windowListeners.popstate();
+  assert.equal(page.dishes[1].scrollCalls.length, 0);
 });
 
 test('the mobile category control carries the guest to the changed results', async () => {

@@ -85,3 +85,15 @@ test('prominent top banner remains visible until 6 am Central without duplicate 
   assert.equal(expired.parking.hidden,true);
   assert.doesNotMatch(expired.html,/show-parking-link/);
 });
+
+test('show details are rendered as inline disclosures instead of a second window',async()=>{
+  const r=await render({state:{events:[show('Today act','2026-12-01')],cancelledEvents:[]}});
+  assert.match(r.html,/class="show-detail"[^>]*aria-expanded="false"/);
+  assert.doesNotMatch(r.html,/class="show-detail"[^>]*aria-controls=/, 'closed controls must not reference a missing region');
+  assert.match(r.today,/class="today-artist"[^>]*data-event=/);
+  assert.match(r.today,/View details ↓/);
+  assert.doesNotMatch(read('music.js'),/showModal|showDialogFor|#show-dialog/);
+  for (const route of ['index.html','home-editorial.html','home-classic.html','music.html']) {
+    assert.doesNotMatch(read(route),/<dialog[^>]+show-dialog/);
+  }
+});

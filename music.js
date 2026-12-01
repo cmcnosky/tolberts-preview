@@ -21,8 +21,6 @@
   const search = $('#show-search');
   const dateSelect = $('#show-date');
   const resetButton = $('#reset-shows');
-  const dialog = $('#show-dialog');
-  const details = $('#show-details');
   const fullPage = document.body.dataset.musicPage === 'full';
   // Date checked in America/Chicago against the official calendar.
   const snapshotDate = new Date('2026-11-30T12:00:00Z');
@@ -63,10 +61,18 @@
   let lastFetch = 0;
   let fetching = false;
   let lastOpenedKey = '';
-  let dialogWasPushed = false;
-  let suppressNextClose = false;
+  let detailsWerePushed = false;
   let pendingFocusKey = '';
-  let lastDialogSignature = '';
+  let pendingFocusSurface = '';
+  let pendingScrollPosition = null;
+  let pendingScrollRestoration = '';
+  let lastDetailSignature = '';
+  let expandedRegion = null;
+  let expandedOpener = null;
+  let expandedSurface = '';
+  let lastGridMarkup = '';
+  let linkedShowOutsideFilters = false;
+  let linkedShowNeedsExtraRow = false;
   let lastTodaySignature = '';
 
   function ownerPreviewEvents() {
@@ -168,6 +174,12 @@
       .toUpperCase();
   }
 
+  function detailRegionId(key) {
+    let hash = 5381;
+    for (const character of String(key)) hash = ((hash << 5) + hash) ^ character.codePointAt(0);
+    return `show-expansion-${(hash >>> 0).toString(36)}`;
+  }
+
   function renderDateOptions(now = Date.now()) {
     if (!dateSelect) return;
     const dates = [...new Set(MusicModel.pendingEvents(events, now).map(event => event.date).filter(MusicModel.validDate))];
@@ -246,13 +258,14 @@
     if (signature === lastTodaySignature) return;
     lastTodaySignature = signature;
     list.innerHTML = artists.map(event => {
+      const key = MusicModel.eventKey(event);
       const phase = MusicModel.eventPhase(event, now);
       const ended = phase === 'ended';
-      const state = ended ? 'Scheduled set ended' : phase === 'live' ? 'Scheduled now' : 'Later today · View details ↗';
+      const state = ended ? 'Scheduled set ended' : phase === 'live' ? 'Scheduled now · View details ↓' : 'Later today · View details ↓';
       const href = ended ? previewLink('music.html') : previewLink(MusicModel.shareUrl(event, location.href));
       const image = event.image || 'assets/stage.webp';
       const alt = event.image ? (event.imageAlt || `Promotional image for ${event.name}`) : 'The Tolbert’s stage';
-      return `<a class="today-artist" data-phase="${phase}" href="${esc(href)}" aria-label="${esc(event.name)}, ${esc(event.start)} to ${esc(event.end)} Central. ${ended ? 'Scheduled set ended. View upcoming shows.' : 'View show details.'}"><img class="today-artist-photo" src="${esc(image)}" alt="${esc(alt)}" width="80" height="80"><span class="today-artist-copy"><span class="today-card-label">Playing today</span><strong class="today-artist-name">${esc(event.name)}</strong><span class="today-artist-time">${esc(event.start)}–${esc(event.end)} <span>Central</span></span><span class="today-artist-state">${esc(state)}</span></span></a>`;
+      return `<a class="today-artist" data-event="${esc(key)}" data-phase="${phase}" href="${esc(href)}" aria-expanded="false" aria-label="${esc(event.name)}, ${esc(event.start)} to ${esc(event.end)} Central. ${ended ? 'Scheduled set ended. View upcoming shows.' : 'Show details.'}"><img class="today-artist-photo" src="${esc(image)}" alt="${esc(alt)}" width="80" height="80"><span class="today-artist-copy"><span class="today-card-label">Playing today</span><strong class="today-artist-name">${esc(event.name)}</strong><span class="today-artist-time">${esc(event.start)}–${esc(event.end)} <span>Central</span></span><span class="today-artist-state">${esc(state)}</span></span></a>`;
     }).join('');
     $$('.today-artist-photo', list).forEach((image, index) => setImageFallback(image, artists[index]));
   }
@@ -270,7 +283,14 @@
       date: selectedDate,
       now
     });
-    const visible = fullPage || expanded ? matching : matching.slice(0, 3);
+    const requestedKey = new URL(location.href).searchParams.get('show') || '';
+    const requestedEvent = requestedKey
+      ? events.find(event => MusicModel.eventKey(event) === requestedKey && MusicModel.isPending(event, now))
+      : null;
+    linkedShowOutsideFilters = Boolean(requestedEvent && !matching.includes(requestedEvent));
+    const matchingVisible = fullPage || expanded ? matching : matching.slice(0, 3);
+    linkedShowNeedsExtraRow = Boolean(requestedEvent && !matchingVisible.includes(requestedEvent));
+    const visible = linkedShowNeedsExtraRow ? [requestedEvent, ...matchingVisible] : matchingVisible;
     const available = MusicModel.pendingEvents(events, now);
     const parkingActive = now.getTime() < parkingNoticeUntil;
     const hasFilters = filter !== 'all' || Boolean(query) || Boolean(selectedDate);
@@ -281,12 +301,16 @@
     if (resetButton) resetButton.hidden = !hasFilters;
 
     if (count) {
-      count.textContent = matching.length
-        ? `${visible.length} of ${matching.length} upcoming ${matching.length === 1 ? 'show' : 'shows'}`
-        : emptyMessage;
+      count.textContent = linkedShowOutsideFilters
+        ? `Shared show · ${matching.length} ${matching.length === 1 ? 'show matches' : 'shows match'} your filters`
+        : linkedShowNeedsExtraRow
+          ? `Shared show · ${matchingVisible.length} of ${matching.length} other upcoming shows shown`
+        : matching.length
+          ? `${matchingVisible.length} of ${matching.length} upcoming ${matching.length === 1 ? 'show' : 'shows'}`
+          : emptyMessage;
     }
 
-    grid.innerHTML = visible.length ? visible.map(event => {
+    const gridMarkup = visible.length ? visible.map(event => {
       const key = MusicModel.eventKey(event);
       const link = previewLink(MusicModel.shareUrl(event, location.href));
       const image = event.image || 'assets/stage.webp';
@@ -297,8 +321,13 @@
         : event.date === today
           ? '<span class="show-state">Later today</span>'
           : '';
-      return `<article class="show-card"><div class="show-image"><img src="${esc(image)}" width="900" height="560" alt="${esc(imageAlt)}" loading="lazy"></div><time class="show-date" datetime="${esc(event.date)}"><span>${monthLabel(event.date)}</span><strong>${Number(event.date.slice(8))}</strong><span class="show-weekday">${new Intl.DateTimeFormat('en-US', {weekday: 'short', timeZone: 'UTC'}).format(new Date(`${event.date}T12:00:00Z`))}</span></time><div class="show-copy">${timing}<p class="genre">${esc(event.genre || 'Live music')}</p><h3>${esc(event.name)}</h3><p class="show-time">${esc(event.start)}–${esc(event.end)} Central</p>${parkingActive && isParadeShow(event) ? parkingNoticeLink : ''}</div><a class="show-detail" data-event="${esc(key)}" href="${esc(link)}" aria-label="Show details for ${esc(event.name)}">Details <span aria-hidden="true">↗</span></a></article>`;
+      return `<article class="show-card"><div class="show-image"><img src="${esc(image)}" width="900" height="560" alt="${esc(imageAlt)}" loading="lazy"></div><time class="show-date" datetime="${esc(event.date)}"><span>${monthLabel(event.date)}</span><strong>${Number(event.date.slice(8))}</strong><span class="show-weekday">${new Intl.DateTimeFormat('en-US', {weekday: 'short', timeZone: 'UTC'}).format(new Date(`${event.date}T12:00:00Z`))}</span></time><div class="show-copy">${timing}<p class="genre">${esc(event.genre || 'Live music')}</p><h3>${esc(event.name)}</h3><p class="show-time">${esc(event.start)}–${esc(event.end)} Central</p>${parkingActive && isParadeShow(event) ? parkingNoticeLink : ''}</div><a class="show-detail" data-event="${esc(key)}" href="${esc(link)}" aria-expanded="false" aria-label="Show details for ${esc(event.name)}">Details <span aria-hidden="true">↓</span></a></article>`;
     }).join('') : `<div class="no-results"><p>${emptyMessage}</p>${hasFilters ? '<button type="button" class="reset-shows" data-reset-shows>Clear filters</button>' : ''}<a class="text-link light" href="${officialCalendar}" target="_blank" rel="noopener">Official calendar ↗</a></div>`;
+    const gridChanged = gridMarkup !== lastGridMarkup;
+    if (gridChanged) {
+      grid.innerHTML = gridMarkup;
+      lastGridMarkup = gridMarkup;
+    }
 
     if (showMore) {
       showMore.hidden = fullPage || matching.length <= 3;
@@ -314,18 +343,9 @@
       button.setAttribute('aria-pressed', String(active));
     });
 
-    $$('.show-card', grid).forEach((card, index) => setImageFallback($('img', card), visible[index]));
-    if (fullPage) {
-      $$('.show-detail', grid).forEach(link => link.addEventListener('click', event => {
-        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
-        event.preventDefault();
-        const show = events.find(item => MusicModel.eventKey(item) === link.dataset.event);
-        if (show && MusicModel.isPending(show)) openShowFromPage(show, link);
-      }));
-    }
-
-    $('[data-reset-shows]', grid)?.addEventListener('click', resetFilters);
-    if (focusedEventKey) {
+    if (gridChanged) $$('.show-card', grid).forEach((card, index) => setImageFallback($('img', card), visible[index]));
+    if (gridChanged) $('[data-reset-shows]', grid)?.addEventListener('click', resetFilters);
+    if (gridChanged && focusedEventKey) {
       const replacement = $$('.show-detail', grid).find(link => link.dataset.event === focusedEventKey);
       if (replacement) replacement.focus({preventScroll: true});
       else if (count) {
@@ -358,7 +378,7 @@
     if (node) node.textContent = message;
   }
 
-  function dialogSignature(event) {
+  function detailSignature(event) {
     return JSON.stringify([
       MusicModel.eventKey(event),
       event.endDate || '',
@@ -400,11 +420,61 @@
     }
   }
 
-  function showDialogFor(event, opener = document.activeElement) {
-    if (!dialog || !details) return;
-    const focusedControl = dialog.open && details.contains(document.activeElement)
-      ? document.activeElement.id
-      : '';
+  function triggersFor(key) {
+    return $$('.show-detail, .today-artist').filter(link => link.dataset.event === key);
+  }
+
+  function triggerFor(key, preferredSurface = expandedSurface) {
+    const triggers = triggersFor(key);
+    if (preferredSurface === 'today') return triggers.find(link => link.classList.contains('today-artist')) || triggers[0];
+    if (preferredSurface === 'grid') return triggers.find(link => link.classList.contains('show-detail')) || triggers[0];
+    return triggers.find(link => link.classList.contains('show-detail')) || triggers[0];
+  }
+
+  function syncTriggerState(key = '', active = expandedOpener) {
+    $$('.show-detail, .today-artist').forEach(link => {
+      const selected = Boolean(key && link === active && link.dataset.event === key && expandedRegion?.isConnected);
+      const event = events.find(item => MusicModel.eventKey(item) === link.dataset.event);
+      link.setAttribute('aria-expanded', String(selected));
+      if (selected) link.setAttribute('aria-controls', expandedRegion.id);
+      else link.removeAttribute('aria-controls');
+      if (link.classList.contains('show-detail')) {
+        link.setAttribute('aria-label', `${selected ? 'Hide' : 'Show'} details for ${event?.name || 'this show'}`);
+        link.innerHTML = `${selected ? 'Hide details' : 'Details'} <span aria-hidden="true">${selected ? '↑' : '↓'}</span>`;
+      } else if (event) {
+        const phase = link.dataset.phase;
+        const state = phase === 'ended'
+          ? 'Scheduled set ended'
+          : selected
+            ? 'Hide details ↑'
+            : phase === 'live' ? 'Scheduled now · View details ↓' : 'Later today · View details ↓';
+        $('.today-artist-state', link).textContent = state;
+        link.setAttribute('aria-label', `${event.name}, ${event.start} to ${event.end} Central. ${phase === 'ended' ? 'Scheduled set ended. View upcoming shows.' : selected ? 'Hide show details.' : 'Show details.'}`);
+      }
+    });
+  }
+
+  function removeExpandedRegion() {
+    expandedRegion?.remove();
+    expandedRegion = null;
+    syncTriggerState();
+  }
+
+  function showInlineDetails(event, opener = document.activeElement, {moveFocus = false} = {}) {
+    const key = MusicModel.eventKey(event);
+    const regionId = detailRegionId(key);
+    const signature = detailSignature(event);
+    if (expandedRegion?.isConnected && expandedRegion.dataset.event === key && lastDetailSignature === signature) {
+      expandedOpener = opener?.isConnected ? opener : expandedOpener;
+      syncTriggerState(key);
+      if (moveFocus) {
+        expandedRegion.focus({preventScroll: true});
+        expandedRegion.scrollIntoView({block: 'nearest', behavior: 'auto'});
+      }
+      return;
+    }
+
+    removeExpandedRegion();
     const share = previewLink(MusicModel.shareUrl(event, location.href));
     const image = event.image || 'assets/stage.webp';
     const imageAlt = event.imageAlt || `${event.name} — promotional image`;
@@ -421,9 +491,19 @@
       : phase === 'upcoming' && event.date === MusicModel.chicagoDate(now)
         ? '<p class="detail-state">Later today</p>'
         : '';
-    details.innerHTML = `<div class="detail-layout">
+    const titleId = `${regionId}-title`;
+    const shareId = `${regionId}-share-url`;
+    const region = document.createElement('section');
+    region.className = 'show-expansion';
+    region.id = regionId;
+    region.dataset.event = key;
+    region.tabIndex = -1;
+    region.setAttribute('role', 'region');
+    region.setAttribute('aria-labelledby', titleId);
+    region.innerHTML = `<div class="show-expansion-bar"><span>Show details</span><button type="button" class="close-show-details" aria-label="Close show details">Close <span aria-hidden="true">×</span></button></div>
+      <div class="detail-layout">
         <figure class="detail-art"><a class="detail-image-link" href="${esc(image)}" target="_blank" rel="noopener" aria-label="Open full-size image for ${esc(event.name)}"><img class="detail-image" src="${esc(image)}" alt="${esc(imageAlt)}"><span>Full image ↗</span></a></figure>
-        <div class="detail-heading">${timing}<p class="detail-genre">${esc(event.genre || 'Live music')}</p><h2 id="show-title">${esc(event.name)}</h2>
+        <div class="detail-heading">${timing}<p class="detail-genre">${esc(event.genre || 'Live music')}</p><h2 id="${titleId}">${esc(event.name)}</h2>
           <div class="detail-meta"><strong>${esc(MusicModel.displayDate(event.date, {long: true, year: true}))}</strong><span>${esc(event.start)}–${esc(event.end)} <small>Central</small></span></div>
         </div>
         <div class="detail-information">
@@ -431,27 +511,66 @@
           <div class="detail-actions"><a class="detail-call" href="${esc(previewPhoneHref)}">Call for seating <span aria-hidden="true">↗</span></a><a href="${esc(previewLink('menu.html'))}">View menu</a><a href="${esc(directions)}" target="_blank" rel="noopener">Directions ↗</a></div>
           <p class="detail-note">For reservations and any cover charge, call the restaurant.</p>${artworkAdvisory}${now.getTime() < parkingNoticeUntil && isParadeShow(event) ? '<p class="detail-note"><a href="https://www.grapevinetexasusa.com/christmas-capital-of-texas/know-before-you-go/grapevine-christmas-parking/">Parade parking map ↗</a></p>' : ''}
           <div class="detail-utilities"><button id="save-show" type="button"><span aria-hidden="true">↓</span> Add to calendar</button><button id="copy-show-link" type="button"><span aria-hidden="true">↗</span> Copy show link</button></div>
-          <div class="show-share-fallback" hidden><label for="show-share-url">Select and copy this show link</label><input id="show-share-url" type="text" readonly value="${esc(share)}"></div>
+          <div class="show-share-fallback" hidden><label for="${shareId}">Select and copy this show link</label><input id="${shareId}" type="text" readonly value="${esc(share)}"></div>
           <p id="show-action-status" role="status"></p>${savedScheduleNote}
         </div>
       </div>`;
-    setImageFallback($('.detail-image', details), event);
-    $('#save-show', details).addEventListener('click', () => downloadCalendar(event));
-    $('#copy-show-link', details).addEventListener('click', () => copyShowLink($('#show-share-url', details)));
-    lastDialogSignature = dialogSignature(event);
-    if (!dialog.open) openDialog(dialog, opener);
-    else if (focusedControl) document.getElementById(focusedControl)?.focus();
+
+    const card = opener?.closest?.('.show-card');
+    const todayStage = opener?.closest?.('.today-stage') || $('#playing-today');
+    if (card) {
+      card.append(region);
+      expandedSurface = 'grid';
+    } else if (todayStage) {
+      const todayList = opener?.closest?.('.today-stage-list');
+      const multipleArtists = todayList && $$('.today-artist', todayList).length > 1;
+      if (multipleArtists) opener.after(region);
+      else todayStage.append(region);
+      expandedSurface = 'today';
+    } else {
+      grid.append(region);
+      expandedSurface = 'grid';
+    }
+    expandedRegion = region;
+    expandedOpener = opener?.isConnected ? opener : null;
+    lastDetailSignature = signature;
+    syncTriggerState(key);
+    setImageFallback($('.detail-image', region), event);
+    $('#save-show', region).addEventListener('click', () => downloadCalendar(event));
+    $('#copy-show-link', region).addEventListener('click', () => copyShowLink($(`#${shareId}`, region)));
+    $('.close-show-details', region).addEventListener('click', () => requestCloseDetails({returnFocus: true}));
+    if (moveFocus) {
+      region.focus({preventScroll: true});
+      region.scrollIntoView({block: 'nearest', behavior: 'auto'});
+    }
   }
 
   function openShowFromPage(event, opener) {
     const url = new URL(location.href);
     const key = MusicModel.eventKey(event);
+    const currentKey = url.searchParams.get('show') || '';
+    if (currentKey === key && expandedRegion?.isConnected) {
+      if (expandedOpener === opener) {
+        requestCloseDetails({returnFocus: true});
+        return;
+      }
+      removeExpandedRegion();
+      lastDetailSignature = '';
+      expandedSurface = opener?.classList.contains('today-artist') ? 'today' : 'grid';
+      showInlineDetails(event, opener);
+      return;
+    }
     url.searchParams.set('show', key);
-    history.pushState({tolbertsShow: true}, '', url);
+    if (currentKey) {
+      history.replaceState(history.state || {}, '', url);
+    } else {
+      history.pushState({tolbertsShow: true}, '', url);
+      detailsWerePushed = true;
+    }
     lastOpenedKey = key;
-    dialogWasPushed = true;
+    expandedSurface = opener?.classList.contains('today-artist') ? 'today' : 'grid';
     setLinkStatus('');
-    showDialogFor(event, opener);
+    showInlineDetails(event, opener);
   }
 
   function replaceWithoutShow() {
@@ -460,33 +579,87 @@
     history.replaceState({}, '', url);
   }
 
+  function backWithoutScrollJump(position = {x: window.scrollX || 0, y: window.scrollY || 0}) {
+    pendingScrollPosition = position;
+    if ('scrollRestoration' in history) {
+      pendingScrollRestoration = history.scrollRestoration;
+      history.scrollRestoration = 'manual';
+    }
+    history.back();
+  }
+
+  function restoreScrollPosition() {
+    if (!pendingScrollPosition) return;
+    const position = pendingScrollPosition;
+    pendingScrollPosition = null;
+    const restore = () => window.scrollTo(position.x, position.y);
+    restore();
+    window.requestAnimationFrame?.(restore);
+    if (pendingScrollRestoration) {
+      history.scrollRestoration = pendingScrollRestoration;
+      pendingScrollRestoration = '';
+    }
+  }
+
+  function requestCloseDetails({returnFocus = false, useHistory = detailsWerePushed} = {}) {
+    const closingKey = new URL(location.href).searchParams.get('show') || lastOpenedKey;
+    const closingSurface = expandedSurface;
+    const closingScrollPosition = {x: window.scrollX || 0, y: window.scrollY || 0};
+    const opener = expandedOpener?.isConnected ? expandedOpener : triggerFor(closingKey);
+    removeExpandedRegion();
+    lastOpenedKey = '';
+    lastDetailSignature = '';
+    expandedOpener = null;
+    expandedSurface = '';
+    setLinkStatus('');
+    if (new URL(location.href).searchParams.has('show')) {
+      if (useHistory && history.state?.tolbertsShow) {
+        pendingFocusKey = returnFocus ? closingKey : '';
+        pendingFocusSurface = returnFocus ? closingSurface : '';
+        detailsWerePushed = false;
+        backWithoutScrollJump(closingScrollPosition);
+        return;
+      }
+      replaceWithoutShow();
+      renderShows();
+    }
+    if (returnFocus) (opener?.isConnected ? opener : triggerFor(closingKey))?.focus({preventScroll: true});
+  }
+
   function resolveRequestedShow() {
     const requested = new URL(location.href).searchParams.get('show') || '';
     if (!requested) {
+      removeExpandedRegion();
       lastOpenedKey = '';
-      lastDialogSignature = '';
+      lastDetailSignature = '';
       setLinkStatus('');
       return;
     }
     const matching = events.find(event => MusicModel.eventKey(event) === requested);
     if (matching && MusicModel.isPending(matching)) {
-      setLinkStatus('');
-      const signature = dialogSignature(matching);
-      if (lastOpenedKey === requested && dialog?.open && lastDialogSignature === signature) return;
+      setLinkStatus(linkedShowOutsideFilters ? 'Showing the shared show with your filters still applied.' : '');
+      const signature = detailSignature(matching);
+      if (lastOpenedKey === requested && expandedRegion?.isConnected && lastDetailSignature === signature) {
+        expandedOpener = triggerFor(requested) || expandedOpener;
+        syncTriggerState(requested, expandedOpener);
+        return;
+      }
+      const wasNewRequest = lastOpenedKey !== requested;
       lastOpenedKey = requested;
-      dialogWasPushed = Boolean(history.state?.tolbertsShow);
-      const linkedOpener = $$('.show-detail', grid).find(link => link.dataset.event === requested);
-      showDialogFor(matching, linkedOpener || document.activeElement);
+      detailsWerePushed = Boolean(history.state?.tolbertsShow);
+      const linkedOpener = triggerFor(requested);
+      if (!linkedOpener) {
+        setLinkStatus('Open the full calendar to see that show’s details.');
+        return;
+      }
+      showInlineDetails(matching, linkedOpener, {moveFocus: wasNewRequest && !detailsWerePushed});
       return;
     }
     if (!liveResolved) {
       setLinkStatus('Checking that show…');
       return;
     }
-    if (dialog?.open) {
-      suppressNextClose = true;
-      dialog.close();
-    }
+    removeExpandedRegion();
     lastOpenedKey = requested;
     if (matching) {
       setLinkStatus('That show has ended. Upcoming shows appear below.');
@@ -561,21 +734,25 @@
     renderShows();
   });
 
-  dialog?.addEventListener('close', () => {
-    if (suppressNextClose) {
-      suppressNextClose = false;
-      dialogWasPushed = false;
+  document.addEventListener('click', event => {
+    const trigger = event.target.closest?.('.show-detail, .today-artist');
+    if (trigger) {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+      const show = events.find(item => MusicModel.eventKey(item) === trigger.dataset.event);
+      if (!show || !MusicModel.isPending(show)) return;
+      event.preventDefault();
+      openShowFromPage(show, trigger);
       return;
     }
-    const closingKey = new URL(location.href).searchParams.get('show') || lastOpenedKey;
-    lastOpenedKey = '';
-    if (!new URL(location.href).searchParams.has('show')) return;
-    if (dialogWasPushed) {
-      pendingFocusKey = closingKey;
-      dialogWasPushed = false;
-      history.back();
-    } else {
-      replaceWithoutShow();
+    if (!event.isTrusted || !expandedRegion?.isConnected || expandedRegion.contains(event.target)) return;
+    const followedControl = event.target.closest?.('a, button, input, select, textarea, summary, label');
+    requestCloseDetails({useHistory: !followedControl});
+  });
+
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && expandedRegion?.isConnected) {
+      event.preventDefault();
+      requestCloseDetails({returnFocus: true});
     }
   });
 
@@ -583,17 +760,24 @@
     const closingKey = lastOpenedKey;
     readUrlState();
     const requested = new URL(location.href).searchParams.get('show');
-    if (!requested && dialog?.open) {
-      pendingFocusKey = closingKey;
-      suppressNextClose = true;
-      dialog.close();
+    if (!requested && expandedRegion?.isConnected) {
+      if (closingKey) pendingFocusKey ||= closingKey;
+      if (closingKey) pendingFocusSurface ||= expandedSurface;
+      removeExpandedRegion();
+      lastOpenedKey = '';
+      lastDetailSignature = '';
+      expandedOpener = null;
+      expandedSurface = '';
     }
+    detailsWerePushed = Boolean(requested && history.state?.tolbertsShow);
     renderShows();
     if (pendingFocusKey && !requested) {
-      const replacement = $$('.show-detail', grid).find(link => link.dataset.event === pendingFocusKey);
-      replacement?.focus();
+      const replacement = triggerFor(pendingFocusKey, pendingFocusSurface);
+      replacement?.focus({preventScroll: true});
       pendingFocusKey = '';
+      pendingFocusSurface = '';
     }
+    restoreScrollPosition();
   });
 
   function refreshTimeSensitiveContent() {
