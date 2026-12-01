@@ -20,6 +20,12 @@
   const savedChecked = snapshotLabel('long');
   const savedStamp = snapshotLabel('short');
   const officialCalendar = 'https://tolbertsrestaurant.com/calendar/';
+  const parkingNoticeUntil = Date.parse('2026-12-08T12:00:00Z'); // 6 am Central
+  const parkingNotice = '<p class="show-parking-note"><strong>Parade of Lights parking:</strong> Historic Main Street closes to cars from Northwest Highway to Dallas Road, Thu Dec 3 at 6 pm through Tue Dec 8 at 6 am Central. <a href="https://www.grapevinetexasusa.com/christmas-capital-of-texas/know-before-you-go/grapevine-christmas-parking/">See Grapevine parking options</a>.</p>';
+  function isParadeShow(event) {
+    return event.date === '2026-12-03' && /^killing pearce\b/i.test(event.name.trim());
+  }
+
   const previewState = window.OwnerPreview?.state || null;
   const stateMode = Boolean(previewState && Array.isArray(previewState.events));
   const ownerViewMode = Boolean(stateMode && window.OwnerPreview?.active);
@@ -257,6 +263,14 @@
     });
     const visible = fullPage || expanded ? matching : matching.slice(0, 3);
     const available = MusicModel.pendingEvents(events, now);
+    const parkingActive = now.getTime() < parkingNoticeUntil;
+    const parkingStatus = $('#show-parking-status');
+    if (parkingStatus) {
+      const parkingBesideShow = parkingActive && visible.some(isParadeShow);
+      const markup = parkingActive && !parkingBesideShow ? parkingNotice : '';
+      if (parkingStatus.innerHTML !== markup) parkingStatus.innerHTML = markup;
+      parkingStatus.hidden = !markup;
+    }
     const hasFilters = filter !== 'all' || Boolean(query) || Boolean(selectedDate);
     const emptyMessage = available.length ? 'No shows match these filters.'
       : sharedScheduleActive || liveChecked ? 'No upcoming shows are listed.'
@@ -281,7 +295,7 @@
         : event.date === today
           ? '<span class="show-state">Later today</span>'
           : '';
-      return `<article class="show-card"><div class="show-image"><img src="${esc(image)}" width="900" height="560" alt="${esc(imageAlt)}" loading="lazy"></div><time class="show-date" datetime="${esc(event.date)}"><span>${monthLabel(event.date)}</span><strong>${Number(event.date.slice(8))}</strong><span class="show-weekday">${new Intl.DateTimeFormat('en-US', {weekday: 'short', timeZone: 'UTC'}).format(new Date(`${event.date}T12:00:00Z`))}</span></time><div class="show-copy">${timing}<p class="genre">${esc(event.genre || 'Live music')}</p><h3>${esc(event.name)}</h3><p class="show-time">${esc(event.start)}–${esc(event.end)} Central</p></div><a class="show-detail" data-event="${esc(key)}" href="${esc(link)}" aria-label="Show details for ${esc(event.name)}">Details <span aria-hidden="true">↗</span></a></article>`;
+      return `<article class="show-card"><div class="show-image"><img src="${esc(image)}" width="900" height="560" alt="${esc(imageAlt)}" loading="lazy"></div><time class="show-date" datetime="${esc(event.date)}"><span>${monthLabel(event.date)}</span><strong>${Number(event.date.slice(8))}</strong><span class="show-weekday">${new Intl.DateTimeFormat('en-US', {weekday: 'short', timeZone: 'UTC'}).format(new Date(`${event.date}T12:00:00Z`))}</span></time><div class="show-copy">${timing}<p class="genre">${esc(event.genre || 'Live music')}</p><h3>${esc(event.name)}</h3><p class="show-time">${esc(event.start)}–${esc(event.end)} Central</p>${parkingActive && isParadeShow(event) ? parkingNotice : ''}</div><a class="show-detail" data-event="${esc(key)}" href="${esc(link)}" aria-label="Show details for ${esc(event.name)}">Details <span aria-hidden="true">↗</span></a></article>`;
     }).join('') : `<div class="no-results"><p>${emptyMessage}</p>${hasFilters ? '<button type="button" class="reset-shows" data-reset-shows>Clear filters</button>' : ''}<a class="text-link light" href="${officialCalendar}" target="_blank" rel="noopener">Official calendar ↗</a></div>`;
 
     if (showMore) {
@@ -351,6 +365,7 @@
       event.image || '',
       event.imageAlt || '',
       MusicModel.eventPhase(event),
+      isParadeShow(event) && Date.now() < parkingNoticeUntil,
       sharedScheduleActive ? 'published' : liveChecked ? 'live' : 'saved'
     ]);
   }
@@ -412,7 +427,7 @@
         <div class="detail-information">
           <p class="detail-place"><strong>Tolbert’s Restaurant &amp; Chili Parlor</strong><span>${esc(detailAddress)}</span></p>
           <div class="detail-actions"><a class="detail-call" href="${esc(previewPhoneHref)}">Call for seating <span aria-hidden="true">↗</span></a><a href="${esc(previewLink('menu.html'))}">View menu</a><a href="${esc(directions)}" target="_blank" rel="noopener">Directions ↗</a></div>
-          <p class="detail-note">For reservations and any cover charge, call the restaurant.</p>${artworkAdvisory}
+          <p class="detail-note">For reservations and any cover charge, call the restaurant.</p>${artworkAdvisory}${now.getTime() < parkingNoticeUntil && isParadeShow(event) ? parkingNotice : ''}
           <div class="detail-utilities"><button id="save-show" type="button"><span aria-hidden="true">↓</span> Add to calendar</button><button id="copy-show-link" type="button"><span aria-hidden="true">↗</span> Copy show link</button></div>
           <div class="show-share-fallback" hidden><label for="show-share-url">Select and copy this show link</label><input id="show-share-url" type="text" readonly value="${esc(share)}"></div>
           <p id="show-action-status" role="status"></p>${savedScheduleNote}
@@ -595,6 +610,8 @@
   }
 
   setInterval(refreshTimeSensitiveContent, 60000);
+  const untilParkingExpiry = parkingNoticeUntil - Date.now();
+  if (untilParkingExpiry > 0 && untilParkingExpiry < 2147483647) setTimeout(renderShows, untilParkingExpiry);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) refreshTimeSensitiveContent();
   });

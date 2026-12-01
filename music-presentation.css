@@ -101,3 +101,9 @@
   #show-dialog .detail-image{height:165px}
   #show-dialog #show-title{font-size:30px}
 }
+
+/* Temporary Main Street driving advisory; follows the matching show without obscuring its artwork. */
+.show-parking-note{border-inline-start:2px solid currentColor;padding-inline-start:.75rem;margin:.75rem 0 0;font-size:.875rem;line-height:1.55;overflow-wrap:anywhere}
+#show-parking-status .show-parking-note{margin:0 0 1rem}
+.show-parking-note a{color:inherit;text-decoration:underline;text-underline-offset:.18em}
+#show-dialog .show-parking-note{margin:0 0 1rem}
