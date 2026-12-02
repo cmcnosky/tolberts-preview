@@ -75,18 +75,18 @@ body .tol-footer .tol-footer-meta .cleargrain-credit img { width:18px; height:18
   body.editorial-home #visit #hours { box-shadow:none; }
 }
 
-/* The same house mark, cut out of hot color against hand-hammered iron. */
+/* The same house mark, cut out of hot color against blackened, hand-forged iron. */
 body:is(.editorial-home,.menu-page,.music-page) .header {
-  background-color:#242322;
+  background-color:#141211;
   background-image:
     url("assets/forged-iron-grain.svg"),
-    radial-gradient(ellipse at 20% 18%,#53504a 0%,#373532 35%,#242424 75%,#19191a 100%);
+    radial-gradient(ellipse at 12% 16%,#3c2c25 0%,#28231f 28%,#161513 69%,#100f0e 100%);
   background-size:224px 144px,cover;
   background-repeat:repeat,no-repeat;
   background-blend-mode:soft-light,normal;
-  border-top:1px solid #6d655b;
-  border-bottom:2px solid #a24f2d;
-  box-shadow:inset 0 1px #eecf9f21,inset 0 -4px #0e0c0d85,0 3px 10px #140e0d55;
+  border-top:1px solid #554338;
+  border-bottom:2px solid #633822;
+  box-shadow:inset 0 2px #d7a07820,inset 0 -5px #060505bd,0 3px 10px #130b085e;
 }
 .header .brand .tol-forged-mark {
   position:relative;
@@ -101,7 +101,7 @@ body:is(.editorial-home,.menu-page,.music-page) .header {
 }
 @supports ((mask-image:url("assets/logo-white.png")) or (-webkit-mask-image:url("assets/logo-white.png"))) {
   .header .brand .tol-forged-mark {
-    filter:drop-shadow(0 0 2px #ff7a28cc) drop-shadow(0 0 7px #f1311166);
+    filter:drop-shadow(0 2px 1px #090403e6) drop-shadow(0 0 1px #ff581abf) drop-shadow(0 0 4px #ff310f57);
   }
   .header .brand .tol-forged-mark img { opacity:0; }
   .header .brand .tol-forged-mark::after {
@@ -109,8 +109,10 @@ body:is(.editorial-home,.menu-page,.music-page) .header {
     position:absolute;
     inset:0;
     background:
-      radial-gradient(ellipse at 34% 25%,#fff7cb 0%,#ffdd8c 19%,#ff9c45 47%,transparent 68%),
-      linear-gradient(161deg,#ffde96 4%,#ffaf50 32%,#ff712f 57%,#f04022 90%);
+      url("assets/forge-scale.svg") center / contain no-repeat,
+      radial-gradient(ellipse at 36% 57%,#fff0a9 0%,#ffbc50 15%,#ff8b2e 29%,transparent 61%),
+      radial-gradient(ellipse at 80% 36%,#ff941f 0%,#f95215 27%,transparent 56%),
+      linear-gradient(171deg,#79210e 0%,#dc3c0c 23%,#ff8223 49%,#ee4d12 68%,#771a0d 100%);
     -webkit-mask:url("assets/logo-white.png") center / contain no-repeat;
     mask:url("assets/logo-white.png") center / contain no-repeat;
     pointer-events:none;
