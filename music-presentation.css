@@ -203,57 +203,69 @@ button.today-artist{appearance:none;width:100%;border:0;background:transparent;c
 a.grl-link {
   --grl-ink: #191719;
   --grl-paper: #fcf6e8;
+  --grl-scarlet: #a83230;
   --grl-pink: #ff4387;
-  --grl-orange: #ff7541;
+  --grl-gold: #ffd36a;
+  --grl-lilac: #c6abff;
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
-  gap: 0;
   width: fit-content;
   max-width: 100%;
+  min-height: 48px;
   padding: 0;
-  border: 1px solid var(--grl-paper);
-  background: var(--grl-ink);
-  color: var(--grl-paper);
+  border: 2px solid var(--grl-ink);
+  background: var(--grl-paper);
+  color: var(--grl-ink);
+  box-shadow: 2px 2px 0 var(--grl-scarlet);
   text-decoration: none;
 }
 .grl-tile {
   display: grid;
   place-items: center;
   align-self: stretch;
-  min-width: 4.6rem;
-  padding: .32rem .75rem .48rem .46rem;
-  background: var(--grl-pink);
-  color: var(--grl-ink);
+  min-width: 3.45rem;
+  padding: .28rem .42rem .38rem;
+  border-right: 2px solid var(--grl-ink);
+  background: var(--grl-scarlet);
+  color: var(--grl-paper);
 }
 .grl-monogram {
   position: relative;
   transform: rotate(-5deg);
-  border-bottom: .07em solid currentColor;
-  padding-right: .07em;
-  font: italic 900 2.65rem/.88 "GRL Barlow", "Barlow Condensed", sans-serif;
-  letter-spacing: -.055em;
+  border-bottom: .08em solid var(--grl-pink);
+  padding-right: .10em;
+  font: italic 900 1.95rem/.9 "GRL Barlow", "Barlow Condensed", Impact, sans-serif;
+  letter-spacing: -.04em;
 }
 .grl-star {
   position: absolute;
-  top: -.08em;
-  right: -.63em;
-  font: 900 .72rem/1 Arial, sans-serif;
-  letter-spacing: 0;
+  top: -.15em;
+  right: -.5em;
+  color: var(--grl-gold);
+  font: 900 .65rem/1 Arial, sans-serif;
 }
 .grl-wordmark {
-  padding: .47rem .25rem .47rem .70rem;
-  font: 900 1.375rem/.98 "GRL Barlow", "Barlow Condensed", sans-serif;
-  letter-spacing: .018em;
+  padding: .38rem .55rem;
+  font: 900 1.2rem/.92 "GRL Barlow", "Barlow Condensed", Impact, sans-serif;
+  letter-spacing: .015em;
   text-transform: uppercase;
   white-space: nowrap;
 }
-.grl-wordmark strong { color: var(--grl-orange); font-weight: inherit; }
+.grl-wordmark strong { color: var(--grl-scarlet); font-weight: inherit; }
 .grl-arrow {
-  margin: 0 .65rem 0 .36rem;
-  color: var(--grl-pink);
-  font: 700 1.22rem/1 Arial, sans-serif;
+  display: grid;
+  align-self: stretch;
+  place-items: center;
+  min-width: 1.7rem;
+  padding-inline: .14rem;
+  border-left: 2px solid var(--grl-ink);
+  background: var(--grl-lilac);
+  color: var(--grl-ink);
+  font: 700 1rem/1 Arial, sans-serif;
 }
 a.grl-link:hover .grl-wordmark { text-decoration: underline; text-underline-offset: .10em; }
+a.grl-link:hover .grl-arrow { background: var(--grl-gold); }
 a.grl-link:focus-visible {
   outline: 3px solid var(--grl-paper);
   outline-offset: 2px;
