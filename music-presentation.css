@@ -201,66 +201,57 @@ button.today-artist{appearance:none;width:100%;border:0;background:transparent;c
   font-display: swap;
 }
 a.grl-link {
-  --grl-ink: #191719;
-  --grl-paper: #fcf6e8;
-  --grl-scarlet: #a83230;
-  --grl-pink: #ff4387;
-  --grl-gold: #ffd36a;
-  --grl-lilac: #c6abff;
+  --grl-ink: #291718;
+  --grl-paper: #fff2d5;
+  --grl-amber: #e7a16f;
+  --grl-gold: #ffc658;
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   width: fit-content;
   max-width: 100%;
-  min-height: 48px;
+  min-height: 52px;
   padding: 0;
   border: 2px solid var(--grl-ink);
-  background: var(--grl-paper);
-  color: var(--grl-ink);
-  box-shadow: 2px 2px 0 var(--grl-scarlet);
+  background: linear-gradient(115deg,#74331c,#542219 58%,#2b1718);
+  color: var(--grl-paper);
+  box-shadow: 2px 2px 0 #b26137;
   text-decoration: none;
 }
 .grl-tile {
-  display: grid;
-  place-items: center;
-  align-self: stretch;
-  min-width: 3.45rem;
-  padding: .28rem .42rem .38rem;
-  border-right: 2px solid var(--grl-ink);
-  background: var(--grl-scarlet);
-  color: var(--grl-paper);
-}
-.grl-monogram {
   position: relative;
-  transform: rotate(-5deg);
-  border-bottom: .08em solid var(--grl-pink);
-  padding-right: .10em;
-  font: italic 900 1.95rem/.9 "GRL Barlow", "Barlow Condensed", Impact, sans-serif;
-  letter-spacing: -.04em;
+  align-self: stretch;
+  width: 3.5rem;
+  flex: 0 0 3.5rem;
+  overflow: hidden;
+  border-right: 1px solid var(--grl-amber);
+  background: var(--grl-ink);
 }
-.grl-star {
+.grl-tile img {
   position: absolute;
-  top: -.15em;
-  right: -.5em;
-  color: var(--grl-gold);
-  font: 900 .65rem/1 Arial, sans-serif;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 41%;
 }
 .grl-wordmark {
-  padding: .38rem .55rem;
+  padding: .38rem .63rem;
+  color: var(--grl-paper);
   font: 900 1.2rem/.92 "GRL Barlow", "Barlow Condensed", Impact, sans-serif;
   letter-spacing: .015em;
   text-transform: uppercase;
   white-space: nowrap;
 }
-.grl-wordmark strong { color: var(--grl-scarlet); font-weight: inherit; }
+.grl-wordmark strong { color: var(--grl-gold); font-weight: inherit; }
 .grl-arrow {
   display: grid;
   align-self: stretch;
   place-items: center;
   min-width: 1.7rem;
-  padding-inline: .14rem;
-  border-left: 2px solid var(--grl-ink);
-  background: var(--grl-lilac);
+  padding-inline: .17rem;
+  border-left: 1px solid var(--grl-amber);
+  background: var(--grl-amber);
   color: var(--grl-ink);
   font: 700 1rem/1 Arial, sans-serif;
 }
