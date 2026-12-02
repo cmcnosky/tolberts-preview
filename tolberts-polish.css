@@ -74,3 +74,45 @@ body .tol-footer .tol-footer-meta .cleargrain-credit img { width:18px; height:18
   body .tol-footer .tol-footer-meta > a { padding-block:.45rem; }
   body.editorial-home #visit #hours { box-shadow:none; }
 }
+
+/* The same house mark, cut out of hot color against brushed dark steel. */
+body:is(.editorial-home,.menu-page,.music-page) .header {
+  background:
+    repeating-linear-gradient(0deg,#070b102d 0 1px,transparent 1px 3px,#f2f6ff0d 3px 4px,transparent 4px 6px),
+    linear-gradient(103deg,#1d232a 0%,#46515a 26%,#303941 48%,#252e36 64%,#1b2228 100%);
+  border-top:1px solid #646e76;
+  border-bottom:2px solid #b4502b;
+  box-shadow:inset 0 1px #f1f4fa2e,inset 0 -3px #090d134f,0 3px 10px #0c101441;
+}
+.header .brand .tol-forged-mark {
+  position:relative;
+  display:grid;
+  align-items:center;
+  flex:none;
+}
+.header .brand .tol-forged-mark img {
+  display:block;
+  margin:0;
+  filter:none;
+}
+@supports ((mask-image:url("assets/logo-white.png")) or (-webkit-mask-image:url("assets/logo-white.png"))) {
+  .header .brand .tol-forged-mark {
+    filter:drop-shadow(0 0 2px #ff7a28cc) drop-shadow(0 0 7px #f1311166);
+  }
+  .header .brand .tol-forged-mark img { opacity:0; }
+  .header .brand .tol-forged-mark::after {
+    content:"";
+    position:absolute;
+    inset:0;
+    background:
+      radial-gradient(ellipse at 34% 25%,#fff7cb 0%,#ffdd8c 19%,#ff9c45 47%,transparent 68%),
+      linear-gradient(161deg,#ffde96 4%,#ffaf50 32%,#ff712f 57%,#f04022 90%);
+    -webkit-mask:url("assets/logo-white.png") center / contain no-repeat;
+    mask:url("assets/logo-white.png") center / contain no-repeat;
+    pointer-events:none;
+  }
+}
+@media (forced-colors:active) {
+  .header .brand .tol-forged-mark img { opacity:1; }
+  .header .brand .tol-forged-mark::after { display:none; }
+}
