@@ -678,3 +678,10 @@ body.editorial-home{
     margin-inline: calc(-1 * var(--stage-gutter));
   }
 }
+
+/* Keep both Tolbert’s signs in frame rather than cropping to fill a slot. */
+.editorial-home .parlor-hero .sign-print img[src$="main-street-sunny.webp"] {
+  display: block; width: 100%; height: auto; max-height: none;
+  aspect-ratio: 1122 / 1402; object-fit: contain; object-position: center; align-self: center;
+}
+.editorial-home .parlor-hero .sign-print:has(img[src$="main-street-sunny.webp"]) { background: var(--ink); }
