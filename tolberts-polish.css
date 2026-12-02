@@ -75,14 +75,18 @@ body .tol-footer .tol-footer-meta .cleargrain-credit img { width:18px; height:18
   body.editorial-home #visit #hours { box-shadow:none; }
 }
 
-/* The same house mark, cut out of hot color against brushed dark steel. */
+/* The same house mark, cut out of hot color against hand-hammered iron. */
 body:is(.editorial-home,.menu-page,.music-page) .header {
-  background:
-    repeating-linear-gradient(0deg,#070b102d 0 1px,transparent 1px 3px,#f2f6ff0d 3px 4px,transparent 4px 6px),
-    linear-gradient(103deg,#1d232a 0%,#46515a 26%,#303941 48%,#252e36 64%,#1b2228 100%);
-  border-top:1px solid #646e76;
-  border-bottom:2px solid #b4502b;
-  box-shadow:inset 0 1px #f1f4fa2e,inset 0 -3px #090d134f,0 3px 10px #0c101441;
+  background-color:#242322;
+  background-image:
+    url("assets/forged-iron-grain.svg"),
+    radial-gradient(ellipse at 20% 18%,#53504a 0%,#373532 35%,#242424 75%,#19191a 100%);
+  background-size:224px 144px,cover;
+  background-repeat:repeat,no-repeat;
+  background-blend-mode:soft-light,normal;
+  border-top:1px solid #6d655b;
+  border-bottom:2px solid #a24f2d;
+  box-shadow:inset 0 1px #eecf9f21,inset 0 -4px #0e0c0d85,0 3px 10px #140e0d55;
 }
 .header .brand .tol-forged-mark {
   position:relative;
