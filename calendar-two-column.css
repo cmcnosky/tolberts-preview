@@ -1,0 +1,123 @@
+/* The full calendar becomes a compact event bill on wider screens. */
+@media screen and (min-width: 900px) {
+  .music-page #show-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 10px;
+  }
+
+  .music-page #show-grid .show-card {
+    grid-template-columns: 50px 128px minmax(0, 1fr);
+    grid-template-rows: minmax(76px, auto) auto;
+    align-self: start;
+    gap: 8px 14px;
+    min-width: 0;
+    height: auto;
+    padding: 12px;
+  }
+
+  .music-page #show-grid .show-card:nth-child(even) {
+    background: #203c32;
+  }
+
+  .music-page #show-grid .show-image {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    width: 128px;
+    height: 128px;
+    align-self: start;
+  }
+
+  .music-page #show-grid .show-image img {
+    object-fit: contain;
+    object-position: center;
+  }
+
+  .music-page #show-grid .show-date {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .music-page #show-grid .show-copy {
+    grid-column: 3;
+    grid-row: 1;
+    align-self: start;
+  }
+
+  .music-page #show-grid h3 {
+    font-size: clamp(1.75rem, 2.3vw, 2.15rem);
+  }
+
+  .music-page #show-grid .show-time {
+    margin-top: 5px;
+  }
+
+  .music-page #show-grid .genre {
+    margin-bottom: 4px;
+  }
+
+  .music-page #show-grid .show-detail {
+    grid-column: 3;
+    grid-row: 2;
+    align-self: end;
+    justify-self: start;
+    margin-top: 2px;
+  }
+
+  /* The open card uses the full result width so its neighbor does not stretch. */
+  .music-page #show-grid .show-card:has(> .show-expansion) {
+    grid-column: 1 / -1;
+    grid-template-columns: 56px 176px minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+  }
+
+  .music-page #show-grid .show-card:has(> .show-expansion) .show-image {
+    grid-column: 2;
+    grid-row: 1;
+    width: 176px;
+    height: 132px;
+  }
+
+  .music-page #show-grid .show-card:has(> .show-expansion) .show-date {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .music-page #show-grid .show-card:has(> .show-expansion) .show-copy {
+    grid-column: 3;
+    grid-row: 1;
+    align-self: center;
+  }
+
+  .music-page #show-grid .show-card:has(> .show-expansion) .show-detail {
+    grid-column: 4;
+    grid-row: 1;
+    align-self: center;
+  }
+
+  .music-page #show-grid .show-card > .show-expansion {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+@media screen and (min-width: 900px) and (max-width: 1120px) {
+  .music-page #show-grid .show-card {
+    grid-template-columns: 44px 104px minmax(0, 1fr);
+    gap: 7px 11px;
+  }
+
+  .music-page #show-grid .show-image {
+    width: 104px;
+    height: 112px;
+  }
+
+  .music-page #show-grid h3 {
+    font-size: 1.7rem;
+  }
+}

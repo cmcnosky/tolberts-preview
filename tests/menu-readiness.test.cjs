@@ -5,6 +5,22 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const source = fs.readFileSync(path.join(__dirname, '..', 'menu.js'), 'utf8');
+const menuMarkup = fs.readFileSync(path.join(__dirname, '..', 'menu.html'), 'utf8');
+
+test('ordering disclosure follows the site mobile breakpoint and handles repeat deep-link clicks', () => {
+  assert.match(source, /matchMedia\?\.\('\(max-width: 760px\)'\)/);
+  assert.match(source, /target\.search === location\.search && target\.hash === '#order-options'/);
+  assert.match(source, /orderOptions\.open = true/);
+});
+
+test('all branded ordering services remain visible without JavaScript', () => {
+  const disclosure = menuMarkup.match(/<details\b[^>]*\bid="order-options"[^>]*\bopen\b[^>]*>([\s\S]*?)<\/details>/);
+  assert.ok(disclosure, 'ordering services use an open-by-default details element');
+  assert.equal((disclosure[1].match(/<li><a\b/g) || []).length, 6);
+  for (const service of ['Order direct', 'DoorDash', 'Uber Eats', 'Favor', 'Postmates', 'Caviar']) {
+    assert.match(disclosure[1], new RegExp(service));
+  }
+});
 
 function element(properties = {}) {
   const listeners = new Map();
@@ -86,36 +102,61 @@ function menuHarness(url, {relatedMatch = false} = {}) {
   return {search, category, form, dishes, menuCount, location, windowListeners, releaseReady, execution, setUrl(next) { currentUrl = new URL(next); }};
 }
 
-test('menu keeps input and category choices made while shared content is loading', async () => {
+test('a submitted search made while shared content loads searches the whole menu', async () => {
   const page = menuHarness('https://example.test/menu.html?q=chili');
   assert.equal(page.search.value, 'chili', 'the URL query is available before shared content finishes');
+  assert.equal(page.category.value, 'All dishes', 'a URL search visibly ignores a stale category while shared content loads');
+  page.category.value = 'Chili';
+  page.category.dispatch('change');
+  assert.equal(page.search.value, '', 'choosing a category visibly clears the pending search');
   page.search.value = 'Donkey';
   page.search.dispatch('input');
-  page.category.value = 'Starters';
-  page.category.dispatch('change');
+  assert.equal(page.category.value, 'All dishes', 'typing a fresh search visibly resets the pending category');
   assert.equal(page.form.dispatch('submit').defaultPrevented, true, 'the unbound search form cannot navigate during readiness');
   page.releaseReady();
   await page.execution;
   assert.equal(page.search.value, 'Donkey');
-  assert.equal(page.category.value, 'Starters');
+  assert.equal(page.category.value, 'All dishes');
   assert.deepEqual(page.dishes.map(dish => dish.hidden), [true, false]);
-  assert.equal(page.menuCount.textContent, '1 entry · Starters');
+  assert.equal(page.menuCount.textContent, '1 entry');
   assert.equal(new URL(page.location.href).searchParams.get('q'), 'Donkey');
-  assert.equal(new URL(page.location.href).searchParams.get('category'), 'Starters');
+  assert.equal(new URL(page.location.href).searchParams.get('category'), null);
 });
 
-test('menu still initializes from the URL and popstate after shared content loads', async () => {
+test('URL searches and popstate searches ignore stale category parameters', async () => {
   const page = menuHarness('https://example.test/menu.html?q=Bowl&category=Chili');
   page.releaseReady();
   await page.execution;
   assert.equal(page.search.value, 'Bowl');
-  assert.equal(page.category.value, 'Chili');
+  assert.equal(page.category.value, 'All dishes');
   assert.deepEqual(page.dishes.map(dish => dish.hidden), [false, true]);
+  assert.equal(new URL(page.location.href).searchParams.get('category'), null);
   page.setUrl('https://example.test/menu.html?q=Donkey&category=Starters');
   page.windowListeners.popstate();
   assert.equal(page.search.value, 'Donkey');
-  assert.equal(page.category.value, 'Starters');
+  assert.equal(page.category.value, 'All dishes');
   assert.deepEqual(page.dishes.map(dish => dish.hidden), [true, false]);
+  assert.equal(new URL(page.location.href).searchParams.get('category'), null);
+});
+
+test('typing a search clears the active category and category navigation clears the search', async () => {
+  const page = menuHarness('https://example.test/menu.html?category=Chili');
+  page.releaseReady();
+  await page.execution;
+  assert.equal(page.category.value, 'Chili');
+  page.search.value = 'Donkey';
+  page.search.dispatch('input');
+  assert.equal(page.category.value, 'All dishes');
+  assert.deepEqual(page.dishes.map(dish => dish.hidden), [true, false]);
+  assert.equal(new URL(page.location.href).searchParams.get('q'), 'Donkey');
+  assert.equal(new URL(page.location.href).searchParams.get('category'), null);
+  page.category.value = 'Chili';
+  page.category.dispatch('change');
+  assert.equal(page.search.value, '');
+  assert.equal(page.category.value, 'Chili');
+  assert.deepEqual(page.dishes.map(dish => dish.hidden), [false, true]);
+  assert.equal(new URL(page.location.href).searchParams.get('q'), null);
+  assert.equal(new URL(page.location.href).searchParams.get('category'), 'Chili');
 });
 
 test('an incoming dish link reveals the exact item even when a related dish also matches', async () => {

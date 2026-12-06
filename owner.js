@@ -575,14 +575,17 @@
   function renderWebsite() {
     const catalog=window.OwnerContent;
     if(!catalog)return heading('Website content.','The content editor could not load. Refresh this page.');
-    const groups=[...new Set(catalog.fields.map(f=>f.group || 'Website text'))];
+    const editableFields=catalog.fields.filter(f=>!f.ownerHidden);
+    const editableImages=catalog.images.filter(image=>!image.ownerHidden);
+    const groups=[...new Set(editableFields.map(f=>f.group || 'Website text'))];
     return heading('Website.','Edit the text, links, and photographs that appear on the public website.',preview())+
       `<p class="notice">Successful saves update the public website and sync across devices.</p>`+
-      `<div class="card-grid">${groups.map(group=>panel(esc(group),`<p>${catalog.fields.filter(f=>(f.group || 'Website text')===group).map(f=>esc(f.label)).join(' · ')}</p>${button('Edit text','edit-content',group,'secondary',`Edit ${group} website text`)}`)).join('')}</div>`+
-      `<section class="website-photo-section"><h2>Website photographs</h2><div class="card-grid">${catalog.images.map(image=>`<article class="item-card"><img class="editor-photo" src="${esc(safeImage(state.settings.images?.[image.key] || image.defaultValue))}" alt="${esc(image.label)}"><h3>${esc(image.label)}</h3>${button('Change photograph','edit-photo',image.key,'secondary',`Change photograph: ${image.label}`)}</article>`).join('')}</div></section>`;
+      `<div class="card-grid">${groups.map(group=>panel(esc(group),`<p>${editableFields.filter(f=>(f.group || 'Website text')===group).map(f=>esc(f.label)).join(' · ')}</p>${button('Edit text','edit-content',group,'secondary',`Edit ${group} website text`)}`)).join('')}</div>`+
+      `<section class="website-photo-section"><h2>Website photographs</h2><div class="card-grid">${editableImages.map(image=>`<article class="item-card"><img class="editor-photo" src="${esc(safeImage(state.settings.images?.[image.key] || image.defaultValue))}" alt="${esc(image.label)}"><h3>${esc(image.label)}</h3>${button('Change photograph','edit-photo',image.key,'secondary',`Change photograph: ${image.label}`)}</article>`).join('')}</div></section>`;
   }
   function editContent(group) {
-    const fields=window.OwnerContent.fields.filter(f=>(f.group || 'Website text')===group);
+    const fields=window.OwnerContent.fields.filter(f=>!f.ownerHidden && (f.group || 'Website text')===group);
+    if(!fields.length)return;
     openEditor(group,`<div class="field-grid">${fields.map(f=>{
       const value=state.settings.content?.[f.key] ?? f.defaultValue ?? '';
       return f.type==='textarea'?area(f.key,esc(f.label),value):field(f.key,esc(f.label),value,['url','email'].includes(f.type)?f.type:'text',`maxlength="${f.maxLength || 500}"`);
@@ -604,7 +607,7 @@
     });
   }
   function editPhoto(key) {
-    const item=window.OwnerContent.images.find(image=>image.key===key);if(!item)return;
+    const item=window.OwnerContent.images.find(image=>image.key===key && !image.ownerHidden);if(!item)return;
     const editState=state;
     const alt=window.OwnerContent.fields.find(f=>f.key===item.altKey);
     openEditor(item.label,`<img class="editor-photo" src="${esc(safeImage(state.settings.images?.[key] || item.defaultValue))}" alt="${esc(item.label)}"><div class="field-grid">${field('upload','Choose a photograph','','file','accept="image/png,image/jpeg,image/webp"')}${alt?field('alt','Describe the photograph',state.settings.content?.[alt.key] ?? alt.defaultValue,'text','maxlength="240"'):''}${check('restore','Restore the original photograph',false)}<p class="muted full">PNG, JPEG, or WebP up to 15 MB. The image is resized for storage. Review its presentation on the website.</p></div>`,async data=>{

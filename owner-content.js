@@ -12,19 +12,20 @@
     group: options.group || options.section || 'Website text',
     ...options
   });
-  const image = (key, label, selector, defaultValue, altKey, captionKey = '') => Object.freeze({
+  const image = (key, label, selector, defaultValue, altKey, captionKey = '', options = {}) => Object.freeze({
     key,
     label,
     selector,
     defaultValue,
     altKey,
     captionKey,
-    group: 'Website photos'
+    group: 'Website photos',
+    ...options
   });
 
   const fields = Object.freeze([
-    field('home.heroHeadline', 'Homepage headline', '.hero-copy > h1', 'Live music.\nOn Main Street.', 'textarea', 100, {render: 'lines', maxLines: 2, emphasisLine: 1, section: 'Homepage'}),
-    field('home.heroIntro', 'Homepage introduction', '.hero-copy > p', 'Catch a band in downtown Grapevine. Stay for a cold beer and a bowl of Tolbert’s chili.', 'textarea', 240, {section: 'Homepage'}),
+    field('home.heroHeadline', 'Previous homepage headline', '.hero-copy > h1', 'Live music.\nOn Main Street.', 'textarea', 100, {render: 'lines', maxLines: 2, emphasisLine: 1, section: 'Previous homepage', ownerHidden: true}),
+    field('home.heroIntro', 'Previous homepage introduction', '.hero-copy > p', 'Catch a band in downtown Grapevine. Stay for a cold beer and a bowl of Tolbert’s chili.', 'textarea', 240, {section: 'Previous homepage', ownerHidden: true}),
     field('home.menuHeadline', 'Food-section headline', '#menu .section-heading h2', 'Menu', 'textarea', 70, {render: 'lines', maxLines: 2, emphasisLine: 1, section: 'Homepage food'}),
     field('home.menuIntro', 'Food-section introduction', '#menu .heading-aside > p', 'Order Frank’s chili by the cup, bowl or Super Bowl. North of the Border comes with pinto beans.', 'textarea', 300, {section: 'Homepage food'}),
     field('home.musicHeadline', 'Music-section headline', '#music .section-heading h2', 'Live music', 'textarea', 70, {render: 'lines', maxLines: 2, emphasisLine: 1, section: 'Homepage music'}),
@@ -61,8 +62,8 @@
     field('home.storyPhotoAlt', 'Story photograph description', '.story-image img', 'Tolbert’s wooden bar, Texas flags and brick walls', 'textarea', 240, {target: 'alt', section: 'Photographs'}),
     field('home.storyPhotoCaption', 'Story photograph caption', '.story-image .photo-note', '', 'text', 100, {section: 'Photographs'}),
     field('home.privateEventPhotoAlt', 'Groups-and-events photograph description', '#groups > img', 'Tolbert’s dining room with tables, the bar and the live-music stage visible at the back', 'textarea', 240, {target: 'alt', section: 'Photographs'}),
-    field('home.socialStageAlt', 'Social-strip stage photograph description', '.social-strip > img:first-child', 'Musicians performing on the Tolbert’s stage', 'textarea', 240, {target: 'alt', section: 'Photographs'}),
-    field('home.socialDiningAlt', 'Social-strip dining photograph description', '.social-strip > img:last-child', 'The warm dining room at Tolbert’s on Main Street', 'textarea', 240, {target: 'alt', section: 'Photographs'})
+    field('home.socialStageAlt', 'Previous social-strip stage photograph description', '.social-strip > img:first-child', 'Musicians performing on the Tolbert’s stage', 'textarea', 240, {target: 'alt', section: 'Previous homepage', ownerHidden: true}),
+    field('home.socialDiningAlt', 'Previous social-strip dining photograph description', '.social-strip > img:last-child', 'The warm dining room at Tolbert’s on Main Street', 'textarea', 240, {target: 'alt', section: 'Previous homepage', ownerHidden: true})
   ]);
 
   const images = Object.freeze([
@@ -71,8 +72,8 @@
     image('home.menuPhoto', 'Food photograph', '.food-feature img', 'assets/bowl-of-red-enhanced.webp', 'home.menuPhotoAlt', 'home.menuPhotoCaption'),
     image('home.storyPhoto', 'Story photograph', '.story-image img', 'assets/bar.webp', 'home.storyPhotoAlt', 'home.storyPhotoCaption'),
     image('home.privateEventPhoto', 'Groups-and-events photograph', '#groups > img', 'assets/tolberts-dining-room-stage.jpg', 'home.privateEventPhotoAlt'),
-    image('home.socialStagePhoto', 'Social-strip stage photograph', '.social-strip > img:first-child', 'assets/stage.webp', 'home.socialStageAlt'),
-    image('home.socialDiningPhoto', 'Social-strip dining photograph', '.social-strip > img:last-child', 'assets/dining-room.webp', 'home.socialDiningAlt')
+    image('home.socialStagePhoto', 'Previous social-strip stage photograph', '.social-strip > img:first-child', 'assets/stage.webp', 'home.socialStageAlt', '', {ownerHidden: true}),
+    image('home.socialDiningPhoto', 'Previous social-strip dining photograph', '.social-strip > img:last-child', 'assets/dining-room.webp', 'home.socialDiningAlt', '', {ownerHidden: true})
   ]);
 
   const fieldByKey = new Map(fields.map(item => [item.key, item]));

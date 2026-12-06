@@ -29,25 +29,48 @@
   scroll-margin-top: .25rem;
 }
 .takeout-links:focus-visible { outline: 2px solid #dcae55; outline-offset: 2px; }
+.order-options-toggle {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  list-style: none;
+  cursor: pointer;
+}
+.order-options-toggle::-webkit-details-marker { display: none; }
 .order-intro {
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
   gap: .25rem 1rem;
-  margin-bottom: .8rem;
+  min-width: 0;
 }
-body.menu-page .menu-page-heading .order-intro h2 {
+body.menu-page .menu-page-heading .order-options-title {
   margin: 0;
   color: #233e32;
   font: 700 clamp(1.6rem, 3vw, 2.25rem)/1.05 var(--cond, sans-serif);
   text-transform: uppercase;
   letter-spacing: .015em;
 }
-body.menu-page .menu-page-heading .order-intro p {
+body.menu-page .menu-page-heading .order-options-description {
   margin: 0;
   color: #504a3c;
   font: 500 1rem/1.4 var(--sans, sans-serif);
 }
+.order-options-affordance {
+  display: none;
+  flex: 0 0 auto;
+  margin-left: auto;
+  color: #fff7e4;
+  background: #263f34;
+  border: 1px solid #263f34;
+  padding: .65rem .75rem;
+  font: 700 .875rem/1 var(--sans, sans-serif);
+  text-align: center;
+}
+.order-options-affordance .when-open { display: none; }
+.takeout-links[open] .order-options-affordance .when-closed { display: none; }
+.takeout-links[open] .order-options-affordance .when-open { display: inline; }
+.order-options-content { margin-top: .8rem; }
 .takeout-links ul {
   list-style: none;
   display: grid;
@@ -100,9 +123,19 @@ body.menu-page .menu-page-heading .order-intro p {
 @media (max-width: 63rem) {
   .takeout-links ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
-@media (max-width: 35rem) {
+@media (max-width: 760px) {
+  .order-options-toggle { min-height: 3.75rem; }
+  .order-intro { display: grid; gap: .1rem; }
+  body.menu-page .menu-page-heading .order-options-title { font-size: 1.45rem; }
+  body.menu-page .menu-page-heading .order-options-description { font-size: .875rem; line-height: 1.25; }
+  .order-options-affordance { display: inline-block; }
+  .order-options-content { margin-top: .65rem; }
   .takeout-links ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .takeout-links a { min-height: 3.4rem; }
+}
+@media (min-width: 761px) {
+  .order-options-toggle { cursor: default; }
+  .takeout-links:not([open]) > .order-options-content { display: block; }
 }
 @media print {
   .takeout-links { display: none; }

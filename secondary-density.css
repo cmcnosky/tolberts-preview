@@ -15,7 +15,7 @@
   }
 
   .menu-page .order-intro {
-    margin-bottom: .5rem;
+    margin-bottom: 0;
   }
 
   .menu-page .takeout-links a {
@@ -234,14 +234,14 @@
 
   .menu-page .order-intro {
     gap: .15rem .65rem;
-    margin-bottom: .45rem;
+    margin-bottom: 0;
   }
 
-  .menu-page .menu-page-heading .order-intro h2 {
+  .menu-page .menu-page-heading .order-options-title {
     font-size: 1.45rem;
   }
 
-  .menu-page .menu-page-heading .order-intro p {
+  .menu-page .menu-page-heading .order-options-description {
     font-size: .875rem;
     line-height: 1.3;
   }

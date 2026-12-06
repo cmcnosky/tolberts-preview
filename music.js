@@ -81,6 +81,30 @@
   let linkedShowNeedsExtraRow = false;
   let lastTodaySignature = '';
 
+  // These short-lived calendar snapshots were verified byte-for-byte against
+  // the listed official Tolbert's CMS images on December 6, 2026. Keeping the
+  // bundled copy avoids a visible blank repaint when the saved schedule is
+  // replaced by the live schedule; a changed URL still uses the live artwork.
+  const verifiedBundledArtwork = new Map([
+    ['2026-12-06|David Carr Jr.|https://tolbertscms.com/wp-content/uploads/2022/01/DavidCarrJr.jpg', 'assets/calendar-david-carr-jr.jpg'],
+    ['2026-12-07|Dj Mike Wilson Karaoke|https://tolbertscms.com/wp-content/uploads/2022/12/karaoke.jpg', 'assets/calendar-dj-mike-wilson-karaoke.jpg'],
+    ['2026-12-08|Zoe Cimino Band|https://tolbertscms.com/wp-content/uploads/2025/08/ZoeCiminoBand.webp', 'assets/calendar-zoe-cimino-band.webp'],
+    ['2026-12-09|Shaken Not Stirred|https://tolbertscms.com/wp-content/uploads/2026/06/ShakedNotStirred.jpg', 'assets/calendar-shaken-not-stirred.jpg'],
+    ['2026-12-10|Rumble Kings|https://tolbertscms.com/wp-content/uploads/2024/02/rumblekings.jpg', 'assets/calendar-rumble-kings.jpg'],
+    ['2026-12-11|Fossil Rock|https://tolbertscms.com/wp-content/uploads/2024/09/FossilRock.jpg', 'assets/calendar-fossil-rock.jpg'],
+    ['2026-12-12|Incognito|https://tolbertscms.com/wp-content/uploads/2024/10/Incognito.jpg', 'assets/calendar-incognito.jpg']
+  ]);
+
+  function keepVerifiedBundledArtwork(liveEvents) {
+    return liveEvents.map(event => {
+      const bundled = verifiedBundledArtwork.get(`${event.date}|${event.name}|${event.image}`);
+      const saved = bundled && savedEvents.find(item =>
+        item.date === event.date && item.name === event.name && item.image === bundled
+      );
+      return saved ? {...event, image: bundled, imageAlt: saved.imageAlt || event.imageAlt} : event;
+    });
+  }
+
   function ownerPreviewEvents() {
     if (!stateMode) return [];
     return previewState.events
@@ -241,16 +265,76 @@
     if (time) time.textContent = `${MusicModel.displayDate(next.date, {long: true})} · ${next.start}–${next.end} Central`;
   }
 
+  function compactSetTime(start, end) {
+    const shorten = value => String(value || '').replace(':00', '').replace(/\s+/g, ' ').trim();
+    const from = shorten(start);
+    const to = shorten(end);
+    const fromPeriod = /\s+(am|pm)$/i.exec(from)?.[1] || '';
+    const toPeriod = /\s+(am|pm)$/i.exec(to)?.[1] || '';
+    return fromPeriod && fromPeriod.toLowerCase() === toPeriod.toLowerCase()
+      ? `${from.replace(/\s+(?:am|pm)$/i, '')}–${to}`
+      : `${from}–${to}`;
+  }
+
+  function frontEventAction(event, phase) {
+    const key = MusicModel.eventKey(event);
+    const href = previewLink(MusicModel.shareUrl(event, location.href));
+    return `<a class="today-artist today-artist-action" data-event="${esc(key)}" data-phase="${phase}" href="${esc(href)}" aria-expanded="false" aria-label="Show details for ${esc(event.name)}">Show details <span aria-hidden="true">↓</span></a>`;
+  }
+
+  function renderFrontUpcoming(now = new Date()) {
+    const section = $('.front-coming');
+    const list = $('#front-upcoming');
+    if (!section || !list) return;
+    const today = MusicModel.chicagoDate(now);
+    const scheduleVerified = sharedScheduleActive || Boolean(liveChecked);
+    const activeToday = MusicModel.todayEvents(events, now).filter(event => MusicModel.isPending(event, now));
+    const promoted = activeToday.length ? null : MusicModel.pendingEvents(events, now)[0];
+    const promotedKey = promoted ? MusicModel.eventKey(promoted) : '';
+    const upcoming = scheduleVerified
+      ? MusicModel.pendingEvents(events, now)
+          .filter(event => event.date > today)
+          .filter(event => MusicModel.eventKey(event) !== promotedKey)
+          .filter((event, index, items) => items.findIndex(candidate => MusicModel.eventKey(candidate) === MusicModel.eventKey(event)) === index)
+          .slice(0, 2)
+      : [];
+    section.hidden = upcoming.length === 0;
+    if (!upcoming.length) {
+      list.replaceChildren();
+      return;
+    }
+    list.innerHTML = upcoming.map(event => {
+      const key = MusicModel.eventKey(event);
+      const href = previewLink(MusicModel.shareUrl(event, location.href));
+      return `<a class="front-upcoming-event" data-event="${esc(key)}" href="${esc(href)}" aria-expanded="false" aria-label="Show details for ${esc(event.name)}"><time datetime="${esc(event.date)}">${esc(MusicModel.displayDate(event.date))}</time><strong>${esc(event.name)}</strong><span>${esc(compactSetTime(event.start, event.end))}</span></a>`;
+    }).join('');
+  }
+
   function renderTodayStage(now = new Date()) {
     const list = $('#today-stage-list');
     if (!list) return;
     const today = MusicModel.chicagoDate(now);
-    const artists = MusicModel.todayEvents(events, now);
+    const frontMode = Boolean(list.closest?.('[data-front-bill]'));
+    const listedTodayArtists = MusicModel.todayEvents(events, now);
+    const todayArtists = frontMode
+      ? listedTodayArtists.filter(event => MusicModel.isPending(event, now))
+      : listedTodayArtists;
+    const nextArtist = frontMode && !todayArtists.length ? MusicModel.pendingEvents(events, now)[0] : null;
+    const artists = nextArtist ? [nextArtist] : todayArtists;
     const dateLabel = $('#today-stage-date');
+    const heading = $('#today-stage-heading');
     const status = $('#today-stage-source');
     if (dateLabel) {
-      dateLabel.textContent = MusicModel.displayDate(today);
-      dateLabel.title = MusicModel.displayDate(today, {long: true, year: true});
+      const displayedDate = nextArtist?.date || today;
+      dateLabel.textContent = MusicModel.displayDate(displayedDate);
+      dateLabel.title = MusicModel.displayDate(displayedDate, {long: true, year: true});
+    }
+    if (heading && frontMode) {
+      heading.textContent = nextArtist
+        ? 'Next at Tolbert’s'
+        : artists.length
+          ? 'Tonight at Tolbert’s'
+          : 'Live music at Tolbert’s';
     }
     const sourceText = source?.textContent || 'Times are Central. Call to confirm.';
     if (status) {
@@ -276,7 +360,7 @@
     const signature = JSON.stringify(artists.map(event => [event, MusicModel.eventPhase(event, now)]));
     if (signature === lastTodaySignature) return;
     lastTodaySignature = signature;
-    list.innerHTML = artists.map(event => {
+    list.innerHTML = artists.map((event, index) => {
       const key = MusicModel.eventKey(event);
       const phase = MusicModel.eventPhase(event, now);
       const ended = phase === 'ended';
@@ -284,6 +368,10 @@
       const href = ended ? previewLink('music.html') : previewLink(MusicModel.shareUrl(event, location.href));
       const image = event.image || 'assets/stage.webp';
       const alt = event.image ? (event.imageAlt || `Promotional image for ${event.name}`) : 'The Tolbert’s stage';
+      if (frontMode) {
+        const calendar = index === 0 ? `<a class="front-calendar-action" href="${esc(guestCalendar())}">Full calendar <span aria-hidden="true">↗</span></a>` : '';
+        return `<article class="front-act" data-event="${esc(key)}"><img class="today-artist-photo" src="${esc(image)}" alt="${esc(alt)}" width="900" height="900"><div class="today-artist-copy"><h2 class="today-artist-name">${esc(event.name)}</h2><span class="today-artist-time" aria-label="${esc(event.start)} to ${esc(event.end)} Central"><span aria-hidden="true">${esc(compactSetTime(event.start, event.end))}</span></span><span class="today-artist-genre">${esc(event.genre || 'Live music')}</span><div class="front-bill-actions">${frontEventAction(event, phase)}${calendar}</div></div></article>`;
+      }
       return `<a class="today-artist" data-event="${esc(key)}" data-phase="${phase}" href="${esc(href)}" aria-expanded="false" aria-label="${esc(event.name)}, ${esc(event.start)} to ${esc(event.end)} Central. ${ended ? 'Scheduled set ended. View upcoming shows.' : 'Show details.'}"><img class="today-artist-photo" src="${esc(image)}" alt="${esc(alt)}" width="80" height="80"><span class="today-artist-copy"><span class="today-card-label">Playing today</span><strong class="today-artist-name">${esc(event.name)}</strong><span class="today-artist-time">${esc(event.start)}–${esc(event.end)} <span>Central</span></span><span class="today-artist-state">${esc(state)}</span></span></a>`;
     }).join('');
     $$('.today-artist-photo', list).forEach((image, index) => setImageFallback(image, artists[index]));
@@ -383,6 +471,7 @@
 
     updateHero(now);
     renderTodayStage(now);
+    renderFrontUpcoming(now);
     resolveRequestedShow();
   }
 
@@ -455,18 +544,19 @@
   }
 
   function triggersFor(key) {
-    return $$('.show-detail, .today-artist').filter(link => link.dataset.event === key);
+    return $$('.show-detail, .today-artist, .front-upcoming-event').filter(link => link.dataset.event === key);
   }
 
   function triggerFor(key, preferredSurface = expandedSurface) {
     const triggers = triggersFor(key);
     if (preferredSurface === 'today') return triggers.find(link => link.classList.contains('today-artist')) || triggers[0];
+    if (preferredSurface === 'upcoming') return triggers.find(link => link.classList.contains('front-upcoming-event')) || triggers[0];
     if (preferredSurface === 'grid') return triggers.find(link => link.classList.contains('show-detail')) || triggers[0];
     return triggers.find(link => link.classList.contains('show-detail')) || triggers[0];
   }
 
   function syncTriggerState(key = '', active = expandedOpener) {
-    $$('.show-detail, .today-artist').forEach(link => {
+    $$('.show-detail, .today-artist, .front-upcoming-event').forEach(link => {
       const selected = Boolean(key && link === active && link.dataset.event === key && expandedRegion?.isConnected);
       const event = events.find(item => MusicModel.eventKey(item) === link.dataset.event);
       link.setAttribute('aria-expanded', String(selected));
@@ -475,6 +565,11 @@
       if (link.classList.contains('show-detail')) {
         link.setAttribute('aria-label', `${selected ? 'Hide' : 'Show'} details for ${event?.name || 'this show'}`);
         link.innerHTML = `${selected ? 'Hide details' : 'Details'} <span aria-hidden="true">${selected ? '↑' : '↓'}</span>`;
+      } else if (link.classList.contains('front-upcoming-event')) {
+        link.setAttribute('aria-label', `${selected ? 'Hide' : 'Show'} details for ${event?.name || 'this show'}`);
+      } else if (link.classList.contains('today-artist-action')) {
+        link.setAttribute('aria-label', `${selected ? 'Hide' : 'Show'} details for ${event?.name || 'this show'}`);
+        link.innerHTML = `${selected ? 'Hide details' : 'Show details'} <span aria-hidden="true">${selected ? '↑' : '↓'}</span>`;
       } else if (event) {
         const phase = link.dataset.phase;
         const state = phase === 'ended'
@@ -551,10 +646,20 @@
       </div>`;
 
     const card = opener?.closest?.('.show-card');
+    const frontAct = opener?.closest?.('.front-act');
+    const frontComing = opener?.closest?.('.front-coming');
     const todayStage = opener?.closest?.('.today-stage') || $('#playing-today');
     if (card) {
+      const drawer = card.closest('details.front-lineup');
+      if (drawer) drawer.open = true;
       card.append(region);
       expandedSurface = 'grid';
+    } else if (frontAct) {
+      frontAct.after(region);
+      expandedSurface = 'today';
+    } else if (frontComing) {
+      frontComing.append(region);
+      expandedSurface = 'upcoming';
     } else if (todayStage) {
       const todayList = opener?.closest?.('.today-stage-list');
       const multipleArtists = todayList && $$('.today-artist', todayList).length > 1;
@@ -711,7 +816,7 @@
     fetching = true;
     lastFetch = Date.now();
     try {
-      const liveEvents = await CalendarData.fetchEvents(savedEvents);
+      const liveEvents = keepVerifiedBundledArtwork(await CalendarData.fetchEvents(savedEvents));
       events = publishedFallbackMode
         ? MusicModel.excludeCancelledEvents(liveEvents, cancelledEvents)
         : liveEvents;
@@ -769,7 +874,7 @@
   });
 
   document.addEventListener('click', event => {
-    const trigger = event.target.closest?.('.show-detail, .today-artist');
+    const trigger = event.target.closest?.('.show-detail, .today-artist, .front-upcoming-event');
     if (trigger) {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
       const show = events.find(item => MusicModel.eventKey(item) === trigger.dataset.event);

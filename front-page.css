@@ -1,0 +1,346 @@
+/* The front page pairs today's bill with the Main Street portrait and the kitchen. */
+.front-page {
+  --front-cream: #f5ebd5;
+  --front-red: #862f23;
+  --front-gold: #f2c464;
+}
+.front-spread {
+  display: grid;
+  grid-template-areas: "sign stage" "sign food";
+  grid-template-columns: min(34%, 462px) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  border-bottom: 3px solid var(--ink);
+}
+.front-spread > * { min-width: 0; }
+.front-page .front-sign {
+  grid-area: sign;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 25px;
+  align-items: center;
+  position: static;
+  inset: auto;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  background: var(--ink);
+  border: 0;
+  border-right: 2px solid var(--ink);
+}
+.front-page .front-sign > img {
+  position: static;
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  aspect-ratio: auto;
+  filter: none;
+}
+.front-page .front-sign figcaption {
+  position: static;
+  align-self: stretch;
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+  flex-direction: row;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 10px 2px;
+  background: var(--front-gold);
+  color: var(--ink);
+}
+.front-page .front-sign figcaption span:first-child,
+.front-page .front-sign figcaption span:last-child {
+  font: 700 .85rem/1.1 var(--cond);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.front-page .front-stage {
+  grid-area: stage;
+  display: block;
+  padding: clamp(18px, 2.3vw, 33px) clamp(22px, 3.5vw, 55px);
+  background: var(--front-red);
+  color: var(--front-cream);
+  border: 0;
+  border-bottom: 3px solid var(--ink);
+}
+.front-byline {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid #cf8c65;
+  padding-bottom: 10px;
+}
+.front-page .front-byline .today-stage-label {
+  margin: 0;
+  color: var(--front-gold);
+  font: 700 1.125rem/1.2 var(--cond);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+}
+.front-page .front-stage #today-stage-date {
+  margin: 0;
+  color: inherit;
+  text-align: right;
+  font: 600 .95rem/1.4 var(--sans);
+}
+.front-stage .today-stage-list { display: grid; gap: 12px; margin-top: 16px; }
+.front-act {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(28%, 168px);
+  gap: 12px 20px;
+  align-items: center;
+}
+.front-act + .front-act { padding-top: 14px; border-top: 1px solid #cf8c65; }
+.front-act .today-artist-copy { grid-column: 1; grid-row: 1; min-width: 0; }
+.front-stage .front-act .today-artist-photo {
+  display: block;
+  grid-column: 2;
+  grid-row: 1;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  background: #27211d;
+  border: 2px solid var(--front-cream);
+}
+.front-page .front-act .today-artist-name {
+  display: block;
+  font: 400 clamp(3rem, 5.9vw, 5.5rem)/1.04 var(--serif);
+  color: var(--front-cream);
+  text-wrap: balance;
+  text-transform: none;
+  letter-spacing: -.04em;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+.front-page .front-act .today-artist-name::after { content: none; }
+.front-page .front-act .today-artist-time {
+  display: block;
+  font: 700 clamp(1.22rem, 2vw, 1.8rem)/1.3 var(--sans);
+  color: var(--front-cream);
+  margin: .35em 0 0;
+}
+.front-act .today-artist-genre { display: block; font: 400 1.075rem/1.4 var(--sans); color: var(--front-cream); }
+.front-bill-actions { display: flex; gap: 0 20px; align-items: baseline; flex-wrap: wrap; margin-top: 8px; }
+.front-page .front-bill-actions a, .front-page .front-action {
+  display: inline-flex;
+  align-items: center;
+  gap: .36em;
+  width: fit-content;
+  min-height: 40px;
+  flex: 0 1 auto;
+  margin: 0;
+  padding: 0;
+  font: 700 1.07rem/1.35 var(--cond);
+  color: inherit;
+  text-transform: none;
+  text-decoration: underline;
+  text-underline-offset: .23em;
+  letter-spacing: .02em;
+}
+.front-page .front-stage .show-expansion {
+  grid-column: 1 / -1;
+  background: var(--front-cream);
+  color: var(--ink);
+}
+.front-stage .today-empty { color: var(--front-cream); }
+.front-stage .today-empty a { color: inherit; }
+.front-page .front-stage .today-stage-source { color: var(--front-cream); font-size: .9rem; margin: 8px 0 0; }
+.front-page .front-stage :is(a,button):focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.front-page .front-dish {
+  grid-area: food;
+  align-self: stretch;
+  position: static;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 38%;
+  gap: 20px;
+  align-items: center;
+  align-content: center;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  min-height: 0;
+  margin: 0;
+  padding: 16px clamp(22px, 3.5vw, 55px);
+  outline: 0;
+  border: 0;
+  background: var(--front-cream);
+  color: var(--ink);
+}
+.front-page .front-dish .food-tag {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--front-red);
+  font: 700 .94rem/1.25 var(--cond);
+  letter-spacing: .065em;
+  text-transform: uppercase;
+}
+.front-page .front-food-name {
+  margin: 4px 0 6px;
+  font: 400 clamp(2.3rem, 4.3vw, 4.25rem)/1.02 var(--serif);
+  letter-spacing: -.04em;
+  text-transform: none;
+  overflow-wrap: anywhere;
+}
+.front-food-price { margin: 0; color: var(--ink); font-size: 1.1rem; line-height: 1.4; }
+.front-page .front-dish .front-food-photo {
+  position: static;
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 176px;
+  object-fit: cover;
+  border: 1px solid #6d5542;
+}
+.front-coming {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px 28px;
+  padding: 14px max(18px, calc((100% - 1240px)/2));
+  background: var(--green);
+  color: var(--cream);
+  border-bottom: 1px solid #75887c;
+}
+.front-coming[hidden], .front-dish[hidden] { display: none; }
+.front-page .front-coming h2 {
+  flex: none;
+  font: 400 2rem/1.12 var(--serif);
+  letter-spacing: -.035em;
+  text-transform: none;
+  margin: 0;
+}
+#front-upcoming { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 28px; min-width: 0; }
+#front-upcoming a { color: inherit; text-underline-offset: .2em; }
+.front-coming > .show-expansion { flex: 1 1 100%; min-width: 0; max-width: 100%; color: var(--ink); }
+#front-upcoming .front-upcoming-event {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 .45em;
+  padding: 5px 0;
+  line-height: 1.35;
+  text-decoration: none;
+}
+.front-upcoming-event time { color: var(--front-gold); font-weight: 700; }
+.front-upcoming-event strong { font-weight: 600; text-decoration: underline; text-underline-offset: .18em; }
+.front-upcoming-event > span::before { content: "· "; }
+.front-upcoming-event:is(:hover,:focus-visible) strong { text-decoration-thickness: 2px; }
+.front-page #music .front-lineup {
+  order: 3;
+  grid-column: 1/-1;
+  min-width: 0;
+  border-block: 1px solid #a79c7e;
+}
+.front-lineup > summary {
+  padding: 12px 0;
+  font: 700 1.18rem/1.3 var(--cond);
+  color: var(--gold);
+  cursor: pointer;
+}
+.front-page #music .front-lineup .lineup-toolbar { margin-top: 0; }
+/* The food photograph now leads the page. Give the remaining menu its full measure. */
+.front-page #menu { display: block; }
+.front-page #menu .section-heading { margin: 0 0 12px; }
+.front-page #menu .front-menu-list { display: contents; }
+@media (min-width: 761px) {
+  .front-page #menu .section-heading { display: flex; align-items: baseline; gap: 24px; }
+  .front-page #menu .heading-aside { flex: 1; max-width: none; }
+  .front-page #menu .front-menu-list .food-picks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(22px, 4vw, 58px);
+  }
+  .front-page #menu .food-pick { align-items: start; }
+  .front-menu-list .menu-footnote { grid-column: 1/-1; }
+}
+.front-road-details { font-size: .9rem; }
+.front-road-details summary { cursor: pointer; text-decoration: underline; text-underline-offset: .18em; }
+.front-page .front-road-details p { margin: .25em 0 0; }
+@media (max-width: 760px) {
+  .front-spread {
+    grid-template-areas: "stage stage" "sign food";
+    grid-template-columns: 43% minmax(0, 1fr);
+    grid-template-rows: auto auto;
+  }
+  .front-page .front-stage { padding: 14px 15px 12px; }
+  .front-byline { padding-bottom: 7px; }
+  .front-page .front-byline .today-stage-label { font-size: 1rem; }
+  .front-page .front-stage #today-stage-date { font-size: .875rem; }
+  .front-stage .today-stage-list { margin-top: 10px; }
+  .front-act { grid-template-columns: minmax(0,1fr) min(26%, 145px); gap: 8px; }
+  .front-page .front-act .today-artist-name { font-size: clamp(2.1rem, 10.7vw, 3.5rem); }
+  .front-page .front-act .today-artist-time { margin-top: 4px; }
+  .front-act .today-artist-genre { font-size: 1rem; }
+  .front-bill-actions { margin-top: 2px; gap: 0 15px; }
+  .front-page .front-sign { display: flex; flex-direction: column; justify-content: center; }
+  .front-page .front-sign { background: var(--front-gold); }
+  .front-page .front-sign > img { flex: 0 0 auto; width: 100%; height: auto; }
+  .front-page .front-sign figcaption {
+    align-self: stretch;
+    writing-mode: horizontal-tb;
+    gap: 0;
+    padding: 4px;
+    text-align: center;
+  }
+  .front-page .front-sign figcaption { white-space: normal; }
+  .front-page .front-sign figcaption span:first-child { font-size: .77rem; letter-spacing: .025em; }
+  .front-sign figcaption span + span { display: none; }
+  .front-page .front-dish {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 0;
+  }
+  .front-dish-copy { flex: 1; align-content: center; padding: 8px 12px 3px; }
+  .front-page .front-dish .front-food-photo {
+    order: -1;
+    flex: none;
+    height: clamp(85px, calc(51vw - 105px), 285px);
+    max-height: none;
+    border: 0;
+    border-bottom: 1px solid #b9a88f;
+  }
+  .front-page .front-dish .food-tag { font-size: .8rem; line-height: 1.15; }
+  .front-page .front-food-name { font-size: clamp(1.65rem, 7.6vw, 2.5rem); margin: 3px 0; }
+  .front-food-price { font-size: .94rem; }
+  .front-page .front-action { min-height: 38px; }
+  .front-coming { align-items: stretch; flex-direction: column; gap: 3px; padding: 12px 15px; }
+  .front-page .front-coming h2 { font-size: 1.65rem; }
+  #front-upcoming { display: grid; width: 100%; gap: 2px; }
+  .front-page .front-stage .show-expansion { margin-top: 5px; }
+  .front-spread:has(.front-dish[hidden]) { grid-template-areas: "stage stage" "sign sign"; }
+  .front-spread:has(.front-dish[hidden]) .front-sign { display: grid; grid-template-columns: minmax(0, 1fr) 28px; background: var(--ink); }
+  .front-spread:has(.front-dish[hidden]) .front-sign img { max-height: 42vh; }
+  .front-spread:has(.front-dish[hidden]) .front-sign figcaption { writing-mode: vertical-rl; }
+}
+@media (max-width: 540px) {
+  #front-upcoming .front-upcoming-event {
+    display: grid;
+    grid-template-columns: 6.1em minmax(0, 1fr);
+    column-gap: .3em;
+    padding-block: 6px;
+  }
+  .front-upcoming-event + .front-upcoming-event { border-top: 1px solid #586e5e; }
+  .front-upcoming-event time { grid-column: 1; }
+  .front-upcoming-event strong, .front-upcoming-event > span { grid-column: 2; }
+  .front-upcoming-event > span::before { content: none; }
+}
+@media (max-width: 620px) {
+  .front-page .parking-banner-inner {
+    grid-template-areas: "title map" "dates more" "route route";
+    grid-template-columns: minmax(0,1fr) auto;
+    padding: 4px 16px 6px;
+    align-items: center;
+  }
+  .front-page .parking-banner .parking-banner-map { min-height: 32px; }
+  .front-page .parking-banner .parking-banner-title { font-size: .98rem; }
+  .front-page .parking-banner .parking-banner-dates { font-size: .82rem; }
+  .front-road-details { grid-area: more; }
+  .front-road-details[open] { grid-area: route; }
+}

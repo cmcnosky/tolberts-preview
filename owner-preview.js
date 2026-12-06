@@ -391,8 +391,40 @@
 
   function renderHomeMenu() {
     const slots = [...document.querySelectorAll('.food-pick')];
-    if (!slots.length || !api.state) return;
+    if (!api.state) return;
     const available = api.state.menu.filter(item => item.available);
+    const configuredFeaturedItem = api.state.menu.find(item => item.id === 'menu-1') ||
+      api.state.menu.find(item => /(?:original.*bowl|bowl of red)/i.test(item.name)) || null;
+    const featuredItem = configuredFeaturedItem?.available ? configuredFeaturedItem : null;
+    const featuredSection = document.querySelector('.front-dish');
+    const featuredName = document.querySelector('.front-food-name');
+    const featuredPrice = document.querySelector('.front-food-price');
+    const featuredPhoto = document.querySelector('.front-food-photo');
+    if (featuredSection) featuredSection.hidden = !featuredItem;
+    if (featuredItem) {
+      if (featuredName) {
+        const canonicalName = featuredItem.name
+          .replace(/[“”]/g, '"')
+          .replace(/[‘’]/g, "'")
+          .trim();
+        featuredName.textContent = /^The Original Texas ["']?Bowl of Red["']?$/i.test(canonicalName)
+          ? 'Bowl of Red'
+          : featuredItem.name;
+      }
+      if (featuredPrice) {
+        const prices = featuredItem.price.split('/').map(value => value.trim()).filter(Boolean);
+        const shown = prices.length > 1 ? prices.slice(0, 2) : prices;
+        featuredPrice.textContent = shown.map(value => {
+          const numericUsd = /^([A-Za-z][A-Za-z &'-]*\s+)?(\d{1,4}(?:\.\d{2})?)$/.exec(value);
+          return numericUsd ? `${numericUsd[1] || ''}$${numericUsd[2]}` : value;
+        }).join(' · ') || 'Ask for current pricing';
+      }
+      if (featuredPhoto && featuredItem.image) {
+        featuredPhoto.src = safeImage(featuredItem.image);
+        featuredPhoto.alt = featuredItem.imageAlt || `${featuredItem.name} — menu photograph`;
+      }
+    }
+    if (!slots.length) return;
     const preferredIds = ['menu-1', 'menu-7', 'menu-26', 'menu-2'];
     const featured = [];
     preferredIds.forEach(id => {
@@ -579,14 +611,15 @@
     });
     contentContract.images.forEach(definition => {
       if (!Object.prototype.hasOwnProperty.call(images, definition.key)) return;
-      const node = document.querySelector(definition.selector);
-      if (!(node instanceof HTMLImageElement)) return;
       const value = safeImage(contentContract.normalizeImageValue(definition.key, images[definition.key]));
-      node.addEventListener('error', () => {
-        if (node.getAttribute('src') !== definition.defaultValue) node.src = definition.defaultValue;
-      }, {once: true});
-      node.src = value;
-      node.style.objectFit = 'contain';
+      document.querySelectorAll(definition.selector).forEach(node => {
+        if (!(node instanceof HTMLImageElement)) return;
+        node.addEventListener('error', () => {
+          if (node.getAttribute('src') !== definition.defaultValue) node.src = definition.defaultValue;
+        }, {once: true});
+        node.src = value;
+        node.style.objectFit = 'contain';
+      });
     });
   }
 
@@ -604,11 +637,11 @@
   function applyState() {
     if (!api.state) return;
     renderMenuPage();
-    renderHomeMenu();
     renderHours();
     updateSettings();
     addAnnouncement();
     applyContentOverrides();
+    renderHomeMenu();
     if (active) decorateLinks();
   }
 
