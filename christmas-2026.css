@@ -1,32 +1,44 @@
-/* A few warm bulbs at the edge of the existing header, not over the logo or photos. */
+/* Painted Christmas bulbs, with no overlays on the logo or photography. */
 .tolbert-christmas .header {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='104' height='10' viewBox='0 0 104 10'%3E%3Cpath d='M0 5Q13 9 26 5T52 5T78 5T104 5' fill='none' stroke='%23cfad74' stroke-opacity='.45'/%3E%3Cellipse cx='13' cy='6.8' rx='2.8' ry='2' fill='%23e4b96f'/%3E%3Cellipse cx='39' cy='3.2' rx='2.5' ry='1.8' fill='%23c47056'/%3E%3Cellipse cx='65' cy='6.8' rx='2.8' ry='2' fill='%23f4dfae'/%3E%3Cellipse cx='91' cy='3.2' rx='2.5' ry='1.8' fill='%23a4b98c'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20144%2021%22%20width%3D%22144%22%20height%3D%2221%22%3E%3Cpath%20d%3D%22M0%203Q18%2010%2036%203T72%203T108%203T144%203%22%20fill%3D%22none%22%20stroke%3D%22%23aabc95%22%20stroke-width%3D%221.3%22%2F%3E%3Cg%20transform%3D%22translate(18%205)%22%3E%3Cpath%20d%3D%22M-2%200h4v3c5%203%203%208-2%2012-5-4-7-9-2-12Z%22%20fill%3D%22%23f2c46d%22%20stroke%3D%22%23f3c68b%22%20stroke-width%3D%22.55%22%2F%3E%3Cpath%20d%3D%22M-2%205q-2%203%200%205%22%20fill%3D%22none%22%20stroke%3D%22%23fff3d3%22%20stroke-opacity%3D%22.85%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(54%202)%22%3E%3Cpath%20d%3D%22M-2%200h4v3c5%203%203%208-2%2012-5-4-7-9-2-12Z%22%20fill%3D%22%23d95646%22%20stroke%3D%22%23f3c68b%22%20stroke-width%3D%22.55%22%2F%3E%3Cpath%20d%3D%22M-2%205q-2%203%200%205%22%20fill%3D%22none%22%20stroke%3D%22%23fff3d3%22%20stroke-opacity%3D%22.85%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(90%205)%22%3E%3Cpath%20d%3D%22M-2%200h4v3c5%203%203%208-2%2012-5-4-7-9-2-12Z%22%20fill%3D%22%23fff0bd%22%20stroke%3D%22%23f3c68b%22%20stroke-width%3D%22.55%22%2F%3E%3Cpath%20d%3D%22M-2%205q-2%203%200%205%22%20fill%3D%22none%22%20stroke%3D%22%23fff3d3%22%20stroke-opacity%3D%22.85%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(126%202)%22%3E%3Cpath%20d%3D%22M-2%200h4v3c5%203%203%208-2%2012-5-4-7-9-2-12Z%22%20fill%3D%22%238db172%22%20stroke%3D%22%23f3c68b%22%20stroke-width%3D%22.55%22%2F%3E%3Cpath%20d%3D%22M-2%205q-2%203%200%205%22%20fill%3D%22none%22%20stroke%3D%22%23fff3d3%22%20stroke-opacity%3D%22.85%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
   background-repeat: repeat-x;
   background-position: center bottom;
+  background-size: 144px 21px;
+  border-bottom-color: #ba965d;
+}
+.tolbert-christmas .front-page .front-stage {
+  background: linear-gradient(105deg, #702822, #7f2e25);
 }
 .christmas-jump[hidden],
 .christmas-guide[hidden],
 .christmas-guide [hidden] { display: none !important; }
 .christmas-jump {
-  background: #f5ebd5;
-  border-bottom: 1px solid #c9b896;
-  color: #2b4939;
+  background: #234635;
+  border-bottom: 2px solid #a57e49;
+  color: #fff1d3;
 }
 .christmas-jump a {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: .55em;
-  min-height: 44px;
-  padding: 6px 12px;
+  gap: .65em;
+  min-height: 48px;
+  padding: 7px 12px;
   text-align: center;
   color: inherit;
-  font: 700 1rem/1.35 var(--cond, sans-serif);
+  font: 700 1.14rem/1.28 var(--cond, sans-serif);
   letter-spacing: .02em;
   text-decoration: underline;
   text-underline-offset: .2em;
 }
-.christmas-jump a span { color: #8f362a; }
+.christmas-jump a span { flex: none; color: #f6ce81; }
+.christmas-jump a span:first-child {
+  width: 30px;
+  height: 22px;
+  font-size: 0;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2022%22%20width%3D%2232%22%20height%3D%2222%22%3E%3Cpath%20d%3D%22M15%2013Q10%203%201%204l4%204-2%203%205%201-1%203%208%201M17%2013Q20%203%2031%204l-5%204%203%203-6%201%202%203-8%201%22%20fill%3D%22%2374956a%22%20stroke%3D%22%23ced4a6%22%20stroke-width%3D%22.6%22%2F%3E%3Cpath%20d%3D%22M15%2014l-9-6m11%206%2010-6%22%20stroke%3D%22%23c9cf9f%22%20fill%3D%22none%22%20stroke-width%3D%22.65%22%2F%3E%3Cg%20fill%3D%22%23d45545%22%20stroke%3D%22%23ff956e%22%20stroke-width%3D%22.55%22%3E%3Ccircle%20cx%3D%2213%22%20cy%3D%2215%22%20r%3D%222.7%22%2F%3E%3Ccircle%20cx%3D%2219%22%20cy%3D%2215%22%20r%3D%222.7%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2219%22%20r%3D%222.5%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") no-repeat center / contain;
+}
+.christmas-jump a:focus-visible { outline: 2px solid #fff1d3; outline-offset: -4px; }
 .christmas-guide {
   --holiday-ink: #243b30;
   --holiday-paper: #f8f0de;
@@ -38,7 +50,7 @@
 }
 .christmas-guide h2 {
   margin: 0;
-  color: inherit;
+  color: #752e25;
   font: 400 clamp(2rem, 4vw, 3.25rem)/1.03 var(--serif, Georgia, serif);
   letter-spacing: -.03em;
   text-transform: none;
@@ -75,14 +87,20 @@
 .christmas-guide .christmas-list p { margin: 0 0 .35em; }
 .christmas-guide .christmas-walk p:last-child { margin: .65em 0 0; }
 .christmas-guide a { color: var(--holiday-ink); font-weight: 700; text-decoration: underline; text-underline-offset: .18em; }
-.christmas-guide a:focus-visible, .christmas-jump a:focus-visible { outline: 2px solid #8f362a; outline-offset: -2px; }
+.christmas-guide a:focus-visible { outline: 2px solid #8f362a; outline-offset: -2px; }
 .christmas-arrival { margin-top: 16px; }
 .christmas-arrival p { margin: 0 0 .4rem; }
 .christmas-arrival .christmas-links { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
 @media (max-width: 680px) {
+  .tolbert-christmas .header { background-size: 114px 17px; }
+  .christmas-jump a { font-size: 1.05rem; gap: .45em; }
+  .christmas-jump a span:first-child { width: 25px; }
   .christmas-list, .christmas-list:has(> li[hidden]) { grid-template-columns: 1fr; }
   .christmas-list li { border-right: 0; border-bottom: 1px solid #cdbf9e; }
   .christmas-list li:last-child, .christmas-list li:not([hidden]):not(:has(~ li:not([hidden]))) { border-bottom: 0; }
+}
+@media (forced-colors: active) {
+  .tolbert-christmas .header, .christmas-jump a span:first-child { background-image: none; }
 }
 @media print {
   .christmas-jump { display: none !important; }
