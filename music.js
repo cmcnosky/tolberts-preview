@@ -282,6 +282,42 @@
     return `<a class="today-artist today-artist-action" data-event="${esc(key)}" data-phase="${phase}" href="${esc(href)}" aria-expanded="false" aria-label="Show details for ${esc(event.name)}">Show details <span aria-hidden="true">↓</span></a>`;
   }
 
+  const todaySetEnd = $('#today-set-end');
+  const visitDate = $('#visit-date');
+  const visitDateSetEnd = $('#visit-date-set-end');
+
+  function scheduledEndLabel(date) {
+    if (!MusicModel.validDate(date)) return '';
+    const day = new Date(date + 'T12:00:00Z');
+    if (window.OwnerPreview?.getTodaySchedule?.(day)?.closed) return '';
+
+    let lastSet = null;
+    let lastEnd = 0;
+    for (const event of events) {
+      if (event.date !== date || MusicModel.eventPhase(event) === 'invalid') continue;
+      const end = MusicModel.eventEnd(event).getTime();
+      if (end > lastEnd) {
+        lastEnd = end;
+        lastSet = event;
+      }
+    }
+    if (!lastSet) return '';
+    const activity = /karaoke/i.test(lastSet.genre) ? 'Karaoke' : 'Music';
+    const sourceNote = sharedScheduleActive || liveChecked ? '' : ' (saved lineup)';
+    return `${activity} scheduled until ${lastSet.end}${sourceNote}`;
+  }
+
+  function updateSetEndTimes(now = new Date()) {
+    if (todaySetEnd) todaySetEnd.textContent = scheduledEndLabel(MusicModel.chicagoDate(now)) || 'All hours ↓';
+    if (visitDate && visitDateSetEnd) {
+      const label = visitDate.validity.valid ? scheduledEndLabel(visitDate.value) : '';
+      visitDateSetEnd.textContent = label;
+      visitDateSetEnd.hidden = !label;
+    }
+  }
+  visitDate?.addEventListener('input', () => updateSetEndTimes());
+  visitDate?.closest('details')?.addEventListener('toggle', () => updateSetEndTimes());
+
   function renderFrontUpcoming(now = new Date()) {
     const section = $('.front-coming');
     const list = $('#front-upcoming');
@@ -470,6 +506,7 @@
     }
 
     updateHero(now);
+    updateSetEndTimes(now);
     renderTodayStage(now);
     renderFrontUpcoming(now);
     resolveRequestedShow();
