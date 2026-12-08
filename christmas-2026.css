@@ -1,0 +1,90 @@
+/* A few warm bulbs at the edge of the existing header, not over the logo or photos. */
+.tolbert-christmas .header {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='104' height='10' viewBox='0 0 104 10'%3E%3Cpath d='M0 5Q13 9 26 5T52 5T78 5T104 5' fill='none' stroke='%23cfad74' stroke-opacity='.45'/%3E%3Cellipse cx='13' cy='6.8' rx='2.8' ry='2' fill='%23e4b96f'/%3E%3Cellipse cx='39' cy='3.2' rx='2.5' ry='1.8' fill='%23c47056'/%3E%3Cellipse cx='65' cy='6.8' rx='2.8' ry='2' fill='%23f4dfae'/%3E%3Cellipse cx='91' cy='3.2' rx='2.5' ry='1.8' fill='%23a4b98c'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-position: center bottom;
+}
+.christmas-jump[hidden],
+.christmas-guide[hidden],
+.christmas-guide [hidden] { display: none !important; }
+.christmas-jump {
+  background: #f5ebd5;
+  border-bottom: 1px solid #c9b896;
+  color: #2b4939;
+}
+.christmas-jump a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55em;
+  min-height: 44px;
+  padding: 6px 12px;
+  text-align: center;
+  color: inherit;
+  font: 700 1rem/1.35 var(--cond, sans-serif);
+  letter-spacing: .02em;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.christmas-jump a span { color: #8f362a; }
+.christmas-guide {
+  --holiday-ink: #243b30;
+  --holiday-paper: #f8f0de;
+  scroll-margin-block-start: 18px;
+  background: #e8e9db;
+  color: var(--holiday-ink);
+  padding: clamp(24px, 4.4vw, 56px) max(18px, calc((100% - 1240px) / 2));
+  border-block: 1px solid #a9ad94;
+}
+.christmas-guide h2 {
+  margin: 0;
+  color: inherit;
+  font: 400 clamp(2rem, 4vw, 3.25rem)/1.03 var(--serif, Georgia, serif);
+  letter-spacing: -.03em;
+  text-transform: none;
+}
+.christmas-guide .christmas-intro { margin: .5rem 0 1.1rem; }
+.christmas-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid #c0ac83;
+  border-radius: 4px;
+  background: var(--holiday-paper);
+}
+.christmas-list:has(> li[hidden]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.christmas-list:has(> li[hidden] ~ li[hidden]) { grid-template-columns: minmax(0, 1fr); }
+.christmas-list li { min-width: 0; padding: 15px clamp(14px, 2.4vw, 28px); border-right: 1px solid #cdbf9e; }
+.christmas-list li:last-child, .christmas-list li:not([hidden]):not(:has(~ li:not([hidden]))) { border-right: 0; }
+.christmas-list .christmas-walk {
+  grid-column: 1 / -1;
+  border-right: 0;
+  border-bottom: 1px solid #cdbf9e;
+}
+.christmas-guide h3 {
+  margin: 0 0 .28em;
+  color: #7e342a;
+  font: 700 1.24rem/1.15 var(--cond, sans-serif);
+  letter-spacing: .018em;
+  text-transform: none;
+}
+.christmas-guide p { line-height: 1.46; }
+.christmas-guide .christmas-list p { margin: 0 0 .35em; }
+.christmas-guide .christmas-walk p:last-child { margin: .65em 0 0; }
+.christmas-guide a { color: var(--holiday-ink); font-weight: 700; text-decoration: underline; text-underline-offset: .18em; }
+.christmas-guide a:focus-visible, .christmas-jump a:focus-visible { outline: 2px solid #8f362a; outline-offset: -2px; }
+.christmas-arrival { margin-top: 16px; }
+.christmas-arrival p { margin: 0 0 .4rem; }
+.christmas-arrival .christmas-links { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
+@media (max-width: 680px) {
+  .christmas-list, .christmas-list:has(> li[hidden]) { grid-template-columns: 1fr; }
+  .christmas-list li { border-right: 0; border-bottom: 1px solid #cdbf9e; }
+  .christmas-list li:last-child, .christmas-list li:not([hidden]):not(:has(~ li:not([hidden]))) { border-bottom: 0; }
+}
+@media print {
+  .christmas-jump { display: none !important; }
+  .christmas-guide { break-inside: avoid; background: #fff; }
+}
