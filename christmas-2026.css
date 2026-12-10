@@ -31,13 +31,17 @@
   text-decoration: underline;
   text-underline-offset: .2em;
 }
-.christmas-jump a span { flex: none; color: #f6ce81; }
-.christmas-jump a span:first-child {
+.christmas-jump-icon, .christmas-jump-arrow { flex: none; color: #f6ce81; }
+.christmas-jump-icon {
   width: 30px;
   height: 22px;
   font-size: 0;
   background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2022%22%20width%3D%2232%22%20height%3D%2222%22%3E%3Cpath%20d%3D%22M15%2013Q10%203%201%204l4%204-2%203%205%201-1%203%208%201M17%2013Q20%203%2031%204l-5%204%203%203-6%201%202%203-8%201%22%20fill%3D%22%2374956a%22%20stroke%3D%22%23ced4a6%22%20stroke-width%3D%22.6%22%2F%3E%3Cpath%20d%3D%22M15%2014l-9-6m11%206%2010-6%22%20stroke%3D%22%23c9cf9f%22%20fill%3D%22none%22%20stroke-width%3D%22.65%22%2F%3E%3Cg%20fill%3D%22%23d45545%22%20stroke%3D%22%23ff956e%22%20stroke-width%3D%22.55%22%3E%3Ccircle%20cx%3D%2213%22%20cy%3D%2215%22%20r%3D%222.7%22%2F%3E%3Ccircle%20cx%3D%2219%22%20cy%3D%2215%22%20r%3D%222.7%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2219%22%20r%3D%222.5%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") no-repeat center / contain;
 }
+.christmas-jump-copy { display: grid; flex: 0 1 auto; gap: 1px; min-width: 0; color: inherit; text-align: left; }
+.christmas-jump-copy strong { font: inherit; }
+.christmas-jump-copy small { font: 500 .875rem/1.25 var(--sans, sans-serif); letter-spacing: 0; text-decoration: none; }
+.christmas-jump-arrow { font-size: 1.35em; }
 .christmas-jump a:focus-visible { outline: 2px solid #fff1d3; outline-offset: -4px; }
 .christmas-guide {
   --holiday-ink: #243b30;
@@ -94,13 +98,14 @@
 @media (max-width: 680px) {
   .tolbert-christmas .header { background-size: 114px 17px; }
   .christmas-jump a { font-size: 1.05rem; gap: .45em; }
-  .christmas-jump a span:first-child { width: 25px; }
+  .christmas-jump-icon { width: 25px; }
+  .christmas-jump-copy small { font-size: .875rem; }
   .christmas-list, .christmas-list:has(> li[hidden]) { grid-template-columns: 1fr; }
   .christmas-list li { border-right: 0; border-bottom: 1px solid #cdbf9e; }
   .christmas-list li:last-child, .christmas-list li:not([hidden]):not(:has(~ li:not([hidden]))) { border-bottom: 0; }
 }
 @media (forced-colors: active) {
-  .tolbert-christmas .header, .christmas-jump a span:first-child { background-image: none; }
+  .tolbert-christmas .header, .christmas-jump-icon { background-image: none; }
 }
 @media print {
   .christmas-jump { display: none !important; }

@@ -407,92 +407,8 @@
   }
 }
 
-/* Wide screens can show three substantial concert bills at once. */
-@media (min-width: 1000px) {
-  .editorial-home #music #show-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
-    align-items: stretch;
-  }
-  .editorial-home #music #show-grid .show-card {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto 1fr auto;
-    gap: 0;
-    min-height: 0;
-    padding: 0;
-    align-items: stretch;
-    align-self: stretch;
-  }
-  .editorial-home #music #show-grid .show-image {
-    grid-column: 1;
-    grid-row: 1;
-    width: 100%;
-    height: clamp(185px, 16vw, 225px);
-    border-bottom: 1px solid var(--music-rule-soft);
-  }
-  .editorial-home #music #show-grid .show-date {
-    grid-column: 1;
-    grid-row: 2;
-    display: flex;
-    flex-direction: row;
-    align-items: baseline;
-    gap: 7px;
-    padding: 9px 13px;
-    border: 0;
-    border-bottom: 1px solid var(--music-rule-soft);
-  }
-  .editorial-home #music #show-grid .show-date strong { font-size: 25px; line-height: 1; }
-  .editorial-home #music #show-grid .show-copy {
-    grid-column: 1;
-    grid-row: 3;
-    padding: 13px;
-  }
-  .editorial-home #music #show-grid .show-card h3 {
-    margin-block: 4px 8px;
-    font-size: clamp(27px, 2.2vw, 34px);
-    line-height: 1.05;
-  }
-  .editorial-home #music #show-grid .show-detail {
-    grid-column: 1;
-    grid-row: 4;
-    align-self: end;
-    justify-self: start;
-    margin: 0 13px 13px;
-  }
-  .editorial-home #music #show-grid .show-card:has(> .show-expansion) {
-    grid-column: 1 / -1;
-    grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
-    grid-template-rows: auto 1fr auto auto;
-  }
-  .editorial-home #music #show-grid .show-card:has(> .show-expansion) .show-image {
-    grid-column: 1;
-    grid-row: 1 / span 3;
-    height: 220px;
-    border-right: 1px solid var(--music-rule-soft);
-    border-bottom: 0;
-  }
-  .editorial-home #music #show-grid .show-card:has(> .show-expansion) .show-date {
-    grid-column: 2;
-    grid-row: 1;
-  }
-  .editorial-home #music #show-grid .show-card:has(> .show-expansion) .show-copy {
-    grid-column: 2;
-    grid-row: 2;
-  }
-  .editorial-home #music #show-grid .show-card:has(> .show-expansion) .show-detail {
-    grid-column: 2;
-    grid-row: 3;
-  }
-  .editorial-home #music #show-grid .show-card > .show-expansion {
-    grid-column: 1 / -1;
-    grid-row: 4;
-  }
-}
-
-/* A tablet gets full-width show rows instead of three squeezed columns. */
-@media (min-width: 761px) and (max-width: 999px) {
+/* One row per show, with the date, full artwork, set information and Details. */
+@media (min-width: 761px) {
   .editorial-home #music #show-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -500,7 +416,8 @@
   }
   .editorial-home #music #show-grid .show-card {
     display: grid;
-    grid-template-columns: 68px 170px minmax(0, 1fr) auto;
+    --lineup-art-width: clamp(170px, 16vw, 212px);
+    grid-template-columns: 68px var(--lineup-art-width) minmax(0, 1fr) auto;
     grid-template-rows: auto auto;
     gap: 0 16px;
     min-height: 150px;
@@ -521,8 +438,9 @@
   .editorial-home #music #show-grid .show-image {
     grid-column: 2;
     grid-row: 1;
-    width: 170px;
-    height: 126px;
+    width: var(--lineup-art-width);
+    height: auto;
+    aspect-ratio: 170 / 126;
     border: 1px solid var(--music-rule-soft);
   }
   .editorial-home #music #show-grid .show-copy {
@@ -541,6 +459,7 @@
     align-self: center;
     justify-self: end;
     margin: 0;
+    min-inline-size: 10em;
   }
   .editorial-home #music #show-grid .show-card > .show-expansion {
     grid-column: 1 / -1;

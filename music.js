@@ -265,15 +265,24 @@
     if (time) time.textContent = `${MusicModel.displayDate(next.date, {long: true})} · ${next.start}–${next.end} Central`;
   }
 
+  function shortClockTime(value) {
+    return String(value || '').replace(':00', '').replace(/\s+/g, ' ').trim();
+  }
+
   function compactSetTime(start, end) {
-    const shorten = value => String(value || '').replace(':00', '').replace(/\s+/g, ' ').trim();
-    const from = shorten(start);
-    const to = shorten(end);
+    const from = shortClockTime(start);
+    const to = shortClockTime(end);
     const fromPeriod = /\s+(am|pm)$/i.exec(from)?.[1] || '';
     const toPeriod = /\s+(am|pm)$/i.exec(to)?.[1] || '';
     return fromPeriod && fromPeriod.toLowerCase() === toPeriod.toLowerCase()
       ? `${from.replace(/\s+(?:am|pm)$/i, '')}–${to}`
       : `${from}–${to}`;
+  }
+
+  function upcomingAriaLabel(event, expanded = false) {
+    const longDate = MusicModel.displayDate(event.date, {long: true, year: true});
+    const genre = event.genre ? `, ${event.genre}` : '';
+    return `${expanded ? 'Hide' : 'Show'} details for ${event.name} at Tolbert’s on ${longDate}, from ${event.start} to ${event.end} Central${genre}`;
   }
 
   function frontEventAction(event, phase) {
@@ -342,7 +351,12 @@
     list.innerHTML = upcoming.map(event => {
       const key = MusicModel.eventKey(event);
       const href = previewLink(MusicModel.shareUrl(event, location.href));
-      return `<a class="front-upcoming-event" data-event="${esc(key)}" href="${esc(href)}" aria-expanded="false" aria-label="Show details for ${esc(event.name)}"><time datetime="${esc(event.date)}">${esc(MusicModel.displayDate(event.date))}</time><strong>${esc(event.name)}</strong><span>${esc(compactSetTime(event.start, event.end))}</span></a>`;
+      const shortDate = MusicModel.displayDate(event.date);
+      const setTime = `${shortClockTime(event.start)} to ${shortClockTime(event.end)}`;
+      const genre = event.genre
+        ? `<span class="front-upcoming-genre">${esc(event.genre)}</span>`
+        : '';
+      return `<a class="front-upcoming-event" data-event="${esc(key)}" href="${esc(href)}" aria-expanded="false" aria-label="${esc(upcomingAriaLabel(event))}"><time datetime="${esc(event.date)}">${esc(shortDate)}</time><strong>${esc(event.name)}</strong><span class="front-upcoming-time">Plays ${esc(setTime)} Central</span>${genre}<span class="front-upcoming-action" aria-hidden="true">Show details ↓</span></a>`;
     }).join('');
   }
 
@@ -603,7 +617,11 @@
         link.setAttribute('aria-label', `${selected ? 'Hide' : 'Show'} details for ${event?.name || 'this show'}`);
         link.innerHTML = `${selected ? 'Hide details' : 'Details'} <span aria-hidden="true">${selected ? '↑' : '↓'}</span>`;
       } else if (link.classList.contains('front-upcoming-event')) {
-        link.setAttribute('aria-label', `${selected ? 'Hide' : 'Show'} details for ${event?.name || 'this show'}`);
+        link.setAttribute('aria-label', event
+          ? upcomingAriaLabel(event, selected)
+          : `${selected ? 'Hide' : 'Show'} details for this show`);
+        const action = $('.front-upcoming-action', link);
+        if (action) action.textContent = selected ? 'Hide details ↑' : 'Show details ↓';
       } else if (link.classList.contains('today-artist-action')) {
         link.setAttribute('aria-label', `${selected ? 'Hide' : 'Show'} details for ${event?.name || 'this show'}`);
         link.innerHTML = `${selected ? 'Hide details' : 'Show details'} <span aria-hidden="true">${selected ? '↑' : '↓'}</span>`;

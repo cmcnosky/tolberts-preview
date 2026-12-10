@@ -197,10 +197,10 @@
   border: 1px solid #6d5542;
 }
 .front-coming {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 10px 28px;
+  display: grid;
+  grid-template-columns: minmax(290px, .8fr) minmax(0, 1.9fr);
+  align-items: stretch;
+  gap: 0 clamp(24px, 4vw, 64px);
   padding: 14px max(18px, calc((100% - 1240px)/2));
   background: var(--green);
   color: var(--cream);
@@ -208,33 +208,62 @@
 }
 .front-coming[hidden], .front-dish[hidden] { display: none; }
 .front-page .front-coming h2 {
-  flex: none;
-  font: 400 2rem/1.12 var(--serif);
+  align-self: center;
+  max-width: none;
+  font: 400 clamp(1.75rem, 2.2vw, 2.15rem)/1.04 var(--serif);
+  text-wrap: balance;
   letter-spacing: -.035em;
   text-transform: none;
   margin: 0;
 }
-#front-upcoming { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 28px; min-width: 0; }
+#front-upcoming {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-width: 0;
+  border-left: 1px solid #75887c;
+}
 #front-upcoming a { color: inherit; text-underline-offset: .2em; }
-.front-coming > .show-expansion { flex: 1 1 100%; min-width: 0; max-width: 100%; color: var(--ink); }
+.front-coming > .show-expansion { grid-column: 1 / -1; min-width: 0; max-width: 100%; color: var(--ink); }
 #front-upcoming .front-upcoming-event {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 .45em;
-  padding: 5px 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 3px 16px;
+  align-content: center;
+  min-width: 0;
+  padding: 7px clamp(15px, 2.2vw, 28px);
+  border-right: 1px solid #75887c;
   line-height: 1.35;
   text-decoration: none;
 }
-.front-upcoming-event time { color: var(--front-gold); font-weight: 700; }
-.front-upcoming-event strong { font-weight: 600; text-decoration: underline; text-underline-offset: .18em; }
-.front-upcoming-event > span::before { content: "· "; }
+.front-upcoming-event :is(time,strong,.front-upcoming-time,.front-upcoming-genre) { grid-column: 1; min-width: 0; }
+.front-upcoming-event time { color: var(--front-gold); font: 700 .96rem/1.25 var(--sans); }
+.front-upcoming-event strong { font: 600 1.2rem/1.18 var(--sans); text-decoration: underline; text-underline-offset: .18em; }
+.front-upcoming-event .front-upcoming-time { color: var(--cream); font-size: .98rem; }
+.front-upcoming-event .front-upcoming-genre { color: var(--front-gold); font: 700 .88rem/1.2 var(--cond); letter-spacing: .035em; text-transform: uppercase; }
+.front-upcoming-action {
+  grid-column: 2;
+  grid-row: 1 / -1;
+  align-self: center;
+  color: var(--front-gold);
+  font: 700 .88rem/1.2 var(--cond);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  white-space: nowrap;
+}
 .front-upcoming-event:is(:hover,:focus-visible) strong { text-decoration-thickness: 2px; }
 .front-page #music .front-lineup {
   order: 3;
   grid-column: 1/-1;
   min-width: 0;
   border-block: 1px solid #a79c7e;
+}
+.front-page .front-lineup .lineup-heading {
+  margin: 0;
+  padding: 12px 0;
+  font: 700 1.18rem/1.3 var(--cond);
+  color: var(--gold);
+  text-transform: none;
+  letter-spacing: normal;
 }
 .front-page #music .front-lineup .lineup-toolbar { margin-top: 0; }
 /* The food photograph now leads the page. Give the remaining menu its full measure. */
@@ -304,9 +333,11 @@
   .front-page .front-food-name { font-size: clamp(1.65rem, 7.6vw, 2.5rem); margin: 3px 0; }
   .front-food-price { font-size: .94rem; }
   .front-page .front-action { min-height: 38px; }
-  .front-coming { align-items: stretch; flex-direction: column; gap: 3px; padding: 12px 15px; }
-  .front-page .front-coming h2 { font-size: 1.65rem; }
-  #front-upcoming { display: grid; width: 100%; gap: 2px; }
+  .front-coming { grid-template-columns: minmax(0, 1fr); gap: 9px; padding: 12px 15px; }
+  .front-page .front-coming h2 { max-width: none; font-size: 1.75rem; }
+  #front-upcoming { width: 100%; grid-template-columns: minmax(0, 1fr); border: 1px solid #75887c; }
+  #front-upcoming .front-upcoming-event { border-right: 0; }
+  .front-upcoming-event + .front-upcoming-event { border-top: 1px solid #75887c; }
   .front-page .front-stage .show-expansion { margin-top: 5px; }
   .front-spread:has(.front-dish[hidden]) { grid-template-areas: "stage stage" "sign sign"; }
   .front-spread:has(.front-dish[hidden]) .front-sign { display: grid; grid-template-columns: minmax(0, 1fr) 28px; background: var(--ink); }
@@ -314,16 +345,9 @@
   .front-spread:has(.front-dish[hidden]) .front-sign figcaption { writing-mode: vertical-rl; }
 }
 @media (max-width: 540px) {
-  #front-upcoming .front-upcoming-event {
-    display: grid;
-    grid-template-columns: 6.1em minmax(0, 1fr);
-    column-gap: .3em;
-    padding-block: 6px;
-  }
-  .front-upcoming-event + .front-upcoming-event { border-top: 1px solid #586e5e; }
-  .front-upcoming-event time { grid-column: 1; }
-  .front-upcoming-event strong, .front-upcoming-event > span { grid-column: 2; }
-  .front-upcoming-event > span::before { content: none; }
+  #front-upcoming .front-upcoming-event { grid-template-columns: minmax(0, 1fr) auto; padding: 9px 11px; }
+  .front-upcoming-event strong { font-size: 1.1rem; }
+  .front-upcoming-action { font-size: .82rem; }
 }
 @media (max-width: 620px) {
   .front-page .parking-banner-inner {
