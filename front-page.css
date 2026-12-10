@@ -236,12 +236,6 @@
   min-width: 0;
   border-block: 1px solid #a79c7e;
 }
-.front-lineup > summary {
-  padding: 12px 0;
-  font: 700 1.18rem/1.3 var(--cond);
-  color: var(--gold);
-  cursor: pointer;
-}
 .front-page #music .front-lineup .lineup-toolbar { margin-top: 0; }
 /* The food photograph now leads the page. Give the remaining menu its full measure. */
 .front-page #menu { display: block; }

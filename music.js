@@ -687,8 +687,6 @@
     const frontComing = opener?.closest?.('.front-coming');
     const todayStage = opener?.closest?.('.today-stage') || $('#playing-today');
     if (card) {
-      const drawer = card.closest('details.front-lineup');
-      if (drawer) drawer.open = true;
       card.append(region);
       expandedSurface = 'grid';
     } else if (frontAct) {
