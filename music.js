@@ -11,6 +11,25 @@
   if (untilParkingExpiry > 0 && untilParkingExpiry < 2147483647) setTimeout(syncParkingBanner, untilParkingExpiry);
   document.addEventListener('visibilitychange', syncParkingBanner);
 
+  // The live bill above this anchor can grow after the browser's first jump.
+  const lineupAnchor = location.hash === '#lineup' ? $('#lineup') : null;
+  let alignInitialLineup;
+  if (lineupAnchor && !new URL(location.href).searchParams.has('show') &&
+      window.performance?.getEntriesByType('navigation')[0]?.type === 'navigate') {
+    const intent = new AbortController();
+    for (const type of ['wheel', 'pointerdown', 'touchstart', 'keydown', 'hashchange', 'pagehide']) {
+      window.addEventListener(type, () => intent.abort(), {passive: true, signal: intent.signal});
+    }
+    alignInitialLineup = async () => {
+      alignInitialLineup = null;
+      await document.fonts.ready;
+      if (!intent.signal.aborted && location.hash === '#lineup') {
+        lineupAnchor.scrollIntoView({block: 'start', behavior: 'instant'});
+      }
+      intent.abort();
+    };
+  }
+
   await (window.OwnerPreview?.ready || Promise.resolve());
   const grid = $('#show-grid');
   if (!grid || typeof MusicModel === 'undefined') return;
@@ -524,6 +543,7 @@
     renderTodayStage(now);
     renderFrontUpcoming(now);
     resolveRequestedShow();
+    if (liveResolved) alignInitialLineup?.();
   }
 
   function resetFilters() {
