@@ -55,8 +55,8 @@
     field('home.mainStreetAlt', 'Main Street photograph description', '.sign-print img', 'Tolbert’s red vertical sign against a blue sky, with the Main and Franklin street signs at right and the front windows and railing below the awning', 'textarea', 240, {target: 'alt', section: 'Photographs'}),
     field('home.mainStreetCaptionTop', 'Main Street photograph caption, first line', '.sign-print figcaption span:first-child', 'S. MAIN ST. & E. FRANKLIN ST.', 'text', 80, {section: 'Photographs'}),
     field('home.mainStreetCaptionBottom', 'Main Street photograph caption, second line', '.sign-print figcaption span:last-child', 'GRAPEVINE, TEXAS', 'text', 80, {section: 'Photographs'}),
-    field('home.stageAlt', 'Stage photograph description', '.stage-print img', 'Tommy Katona in a black hat, playing electric guitar beneath the Tolbert’s sign with the Texas Flood drummer behind him.', 'textarea', 240, {target: 'alt', section: 'Photographs'}),
-    field('home.stageCaption', 'Stage photograph caption', '.stage-print figcaption', 'Tommy Katona of Texas Flood.', 'text', 100, {section: 'Photographs'}),
+    field('home.stageAlt', 'Stage photograph description', '.stage-print img', 'Tommy Katona in a black hat, playing electric guitar beneath the Tolbert’s sign with the Texas Flood drummer behind him.', 'textarea', 240, {target: 'alt', section: 'Photographs', ownerHidden: true}),
+    field('home.stageCaption', 'Stage photograph caption', '.stage-print figcaption', 'Tommy Katona of Texas Flood.', 'text', 100, {section: 'Photographs', ownerHidden: true}),
     field('home.menuPhotoAlt', 'Food photograph description', '.food-feature img', 'Tolbert’s Bowl of Red topped with melted cheddar, diced onion and a whole green pepper.', 'textarea', 240, {target: 'alt', section: 'Photographs'}),
     field('home.menuPhotoCaption', 'Food photograph caption', '.food-feature .food-tag', 'FRANK X. TOLBERT’S ORIGINAL RECIPE', 'text', 100, {section: 'Photographs'}),
     field('home.storyPhotoAlt', 'Story photograph description', '.story-image img', 'Tolbert family photograph of Frank holding a bowl of chili, with his children behind him', 'textarea', 240, {target: 'alt', section: 'Photographs'}),
@@ -68,7 +68,7 @@
 
   const images = Object.freeze([
     image('home.mainStreetPhoto', 'Main Street photograph', '.sign-print img', 'assets/main-street-daylight-aligned.webp', 'home.mainStreetAlt', 'home.mainStreetCaptionTop'),
-    image('home.stagePhoto', 'Stage photograph', '.stage-print img', 'assets/texas-flood-enhanced-artwork.webp', 'home.stageAlt', 'home.stageCaption'),
+    image('home.stagePhoto', 'Stage photograph', '.stage-print img', 'assets/texas-flood-enhanced-artwork.webp', 'home.stageAlt', 'home.stageCaption', {ownerHidden: true}),
     image('home.menuPhoto', 'Food photograph', '.food-feature img', 'assets/bowl-of-red-enhanced.webp', 'home.menuPhotoAlt', 'home.menuPhotoCaption'),
     image('home.storyPhoto', 'Story photograph', '.story-image img', 'assets/tolbert-family.jpg', 'home.storyPhotoAlt', 'home.storyPhotoCaption'),
     image('home.privateEventPhoto', 'Groups-and-events photograph', '#groups > img', 'assets/tolberts-dining-room-stage.jpg', 'home.privateEventPhotoAlt'),

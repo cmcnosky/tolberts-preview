@@ -1,0 +1,70 @@
+.music-page .music-help .stage-watch {
+  grid-column: 1 / -1;
+  width: fit-content;
+  text-decoration: underline;
+  font: 700 16px/1.35 var(--sans);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--gold);
+  text-underline-offset: 4px;
+}
+.stage-watch span { font-size: .8em; }
+#stage-film {
+  margin: auto;
+  width: min(960px, calc(100% - 20px), max(300px, calc((100dvh - 135px) * 1.77778)));
+  max-height: calc(100dvh - 16px);
+  overflow: auto;
+  padding: 0;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--ink);
+}
+#stage-film::backdrop { background: rgb(15 23 19 / 90%); }
+.stage-film-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px 12px 18px;
+  border-bottom: 3px solid var(--gold);
+  background: var(--green);
+  color: var(--paper);
+}
+#stage-film-context { margin: 0 0 3px; color: var(--gold); font: 700 15px/1.25 var(--sans); }
+#stage-film-title { margin: 0; font: 400 clamp(22px, 4.8vw, 29px)/1.1 var(--serif); letter-spacing: -.015em; }
+#stage-film .close-dialog {
+  position: static;
+  padding: 0;
+  width: 44px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  height: 44px;
+  font: 400 29px/1 var(--sans);
+  border: 1px solid currentColor;
+  color: var(--paper);
+  background: transparent;
+  cursor: pointer;
+}
+#stage-film .stage-player iframe {
+  display: block; width: 100%; height: auto;
+  aspect-ratio: 16 / 9; min-height: 200px; border: 0; background: #111;
+}
+.stage-film-credit {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 0 14px; padding: 2px 14px;
+  color: var(--ink); font: 500 15px/1.4 var(--sans);
+}
+.stage-film-credit #stage-sound {
+  min-height: 44px; padding: 6px 12px; background: var(--green); border: 0;
+  color: var(--paper); font: 700 16px/1.25 var(--sans); cursor: pointer;
+}
+.stage-film-credit a {
+  display: inline-flex; align-items: center; min-height: 44px;
+  font-weight: 700; color: var(--red); text-decoration: underline; text-underline-offset: 3px;
+}
+@media (max-width: 500px) {
+  .stage-film-credit { padding-block: 5px; }
+}

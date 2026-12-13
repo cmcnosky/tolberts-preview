@@ -54,3 +54,15 @@ test('image normalization accepts packaged and bounded demo images and rejects o
   assert.equal(Content.normalizeImageValue('unknown', data), '');
   assert.deepEqual(Content.normalizeImages({unknown: data}), {});
 });
+
+test('retired homepage stage controls stay hidden without discarding saved content', () => {
+  const fields = [...Content.fields, ...Content.images];
+  for (const key of ['home.stageAlt', 'home.stageCaption', 'home.stagePhoto']) {
+    assert.equal(fields.find(item => item.key === key)?.ownerHidden, true, key);
+  }
+  const saved = {'home.stageCaption': 'Live in Grapevine', 'home.stageAlt': 'Band on the stage'};
+  for (const [key, value] of Object.entries(saved)) {
+    assert.equal(Content.normalizeFieldValue(key, value), value);
+  }
+  assert.equal(Content.normalizeImageValue('home.stagePhoto', 'assets/music-room.webp'), 'assets/music-room.webp');
+});

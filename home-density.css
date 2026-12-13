@@ -603,12 +603,6 @@
     border: 0;
     align-self: center;
   }
-  .editorial-home #music > .stage-afterbill {
-    order: 6;
-    grid-column: 1 / -1;
-    margin-top: 14px;
-    min-width: 0;
-  }
 }
 @media screen and (min-width: 761px) {
   .editorial-home #music .section-heading {
@@ -622,62 +616,4 @@
     max-width: none;
     margin: 0;
   }
-  .editorial-home #music .stage-afterbill {
-    display: grid;
-    grid-template-columns: minmax(0, 2.65fr) minmax(170px, 1fr);
-    align-items: center;
-    border-block: 1px solid var(--music-rule);
-  }
-  .editorial-home #music .stage-afterbill #texas-flood {
-    grid-column: 1;
-    grid-row: 1;
-    grid-template-columns: minmax(145px, .94fr) minmax(0, 1fr);
-    grid-template-rows: 1fr 1fr;
-    width: 100%;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    background: transparent;
-  }
-  .editorial-home #music #texas-flood .stage-portrait { display: contents; }
-  .editorial-home #music #texas-flood .stage-portrait img {
-    grid-area: 1 / 1 / 3 / 2;
-    align-self: center;
-    border: 0;
-  }
-  .editorial-home #music #texas-flood figcaption {
-    grid-area: 1 / 2;
-    align-self: end;
-    padding: 12px clamp(12px, 2vw, 24px) 6px;
-    border: 0;
-    font-size: clamp(21px, 2vw, 27px);
-    line-height: 1.15;
-  }
-  .editorial-home #music #texas-flood .stage-photo-actions {
-    grid-area: 2 / 2;
-    align-self: start;
-    justify-items: start;
-    padding: 0 clamp(12px, 2vw, 24px) 8px;
-  }
-  .editorial-home #music #texas-flood .stage-photo-actions a {
-    width: fit-content;
-    min-height: 44px;
-    padding: 6px 0;
-  }
-  .editorial-home #music .stage-afterbill .music-note {
-    grid-area: 1 / 2;
-    display: grid;
-    align-content: center;
-    justify-content: start;
-    gap: 6px;
-    margin: 12px 0;
-    padding: 6px clamp(12px, 2.5vw, 30px);
-    border: 0;
-    border-left: 2px solid var(--gold);
-    background: transparent;
-  }
-  .editorial-home #music .stage-afterbill .music-note :is(p,a) { margin: 0; }
-}
-@media screen and (max-width: 760px) {
-  .editorial-home #music .stage-afterbill #texas-flood { margin: 0; }
 }

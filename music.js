@@ -187,7 +187,7 @@
         ? new Intl.DateTimeFormat('en-US', {timeZone: MusicModel.CHICAGO, month: 'long', day: 'numeric', year: 'numeric'}).format(cachedChecked)
         : savedChecked;
       setSource(MusicModel.pendingEvents(events).length
-        ? `Showing the lineup last checked ${checkedLabel} while we check for updates…`
+        ? `Last checked ${checkedLabel}. Updating…`
         : 'Checking Tolbert’s calendar…');
       renderShows();
     } catch {
@@ -1044,6 +1044,6 @@
     loadSavedCalendar().finally(refreshCalendar);
     return;
   }
-  setSource(`Loading shows saved ${savedChecked} and checking Tolbert’s calendar…`);
+  setSource(`Loading shows from ${savedChecked}…`);
   loadSavedCalendar().finally(refreshCalendar);
 })();
