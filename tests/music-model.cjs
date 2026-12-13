@@ -134,6 +134,24 @@ test('today events never substitute the next date when today has no listing', ()
   assert.deepEqual(Music.todayEvents(events, now), []);
 });
 
+test('homepage feature promotes active sets today, then the complete next bill', () => {
+  const events = [
+    show({name: 'First today', date: '2026-12-13', start: '7:00 pm', end: '8:00 pm'}),
+    show({name: 'Second today', date: '2026-12-13', start: '8:15 pm', end: '9:30 pm'}),
+    show({name: 'Next A', date: '2026-12-14'}),
+    show({name: 'Next B', date: '2026-12-14', start: '9:00 pm', end: '11:00 pm'}),
+    show({name: 'Later', date: '2026-12-15'})
+  ];
+  assert.deepEqual(Music.featuredEvents(events, '2026-12-13T19:00:00-06:00').map(item => item.name), ['First today', 'Second today']);
+  assert.deepEqual(Music.featuredEvents(events, '2026-12-13T22:00:00-06:00').map(item => item.name), ['Next A', 'Next B']);
+});
+
+test('lineup exclusion uses full show identity and preserves chronological order', () => {
+  const feature = show({name: 'Feature', date: '2026-12-14'});
+  const later = show({name: 'Later', date: '2026-12-15'});
+  assert.deepEqual(Music.withoutEvents([later, feature], [feature], '2026-12-13T12:00:00-06:00').map(item => item.name), ['Later']);
+});
+
 test('today events omit a malformed same-day listing instead of breaking the daily panel', () => {
   const now = new Date('2026-11-06T18:00:00Z');
   const events = [

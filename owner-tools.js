@@ -219,6 +219,9 @@
       return [
         ["Menu items", Array.isArray(state?.menu) ? state.menu.length : 0],
         ["Shows", Array.isArray(state?.events) ? state.events.length : 0],
+        ["Scheduled menu changes", Array.isArray(state?.scheduledChanges) ? state.scheduledChanges.length : 0],
+        ["Timed promotions", Array.isArray(state?.promotions) ? state.promotions.length : 0],
+        ["Restorable versions", Array.isArray(state?.changeHistory) ? state.changeHistory.length : 0],
         ["Special dates", Array.isArray(state?.exceptions) ? state.exceptions.length : 0],
         ["Inventory items", Array.isArray(state?.inventory) ? state.inventory.length : 0],
         ["Sample orders", Array.isArray(state?.orders) ? state.orders.length : 0],
@@ -241,7 +244,7 @@
       );
       const current = adapter.panel(
         "Backup contents.",
-        `${summaryGrid(state)}<p class="muted">The JSON file contains this preview workspace: menu edits, shows, hours, special dates, sample inventory and orders, team entries, activity, settings, and schedules. It does not contain the owner password or session token. Photographs are recorded as references; the separate website assets and shared photo storage must also be preserved for complete recovery.</p>`,
+        `${summaryGrid(state)}<p class="muted">The JSON file contains this workspace: menu edits, scheduled menu changes, shows, hours, special dates, timed promotions, restorable versions, sample inventory and orders, team entries, activity, settings, and staff schedules. It does not contain the owner password, session token, or guest-request report. Photographs are recorded as references; the separate website assets and shared photo storage must also be preserved for complete recovery.</p>`,
         adapter.button("Choose backup file", "backup-import", "", "secondary")
       );
       const boundary = adapter.panel(

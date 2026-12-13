@@ -600,3 +600,29 @@ test('owner music notice follows the guest fallback policy without hiding shared
   assert.match(owner, /Add the next show before relying on the public calendar/);
   assert.match(owner, /records below remain available for editing/);
 });
+
+test('current live-calendar shows can be reviewed once without retyping or mutating the workspace', () => {
+  const start = owner.indexOf('const eventMatchKey');
+  const end = owner.indexOf('function sharedScheduleNeedsOfficialFallback', start);
+  assert.ok(start >= 0 && end > start, 'live-calendar candidate helper is inspectable');
+  const sandbox = {
+    dayKey: () => '2026-12-13',
+    inputTime: value => value,
+    candidates: null
+  };
+  vm.runInNewContext(`${owner.slice(start, end)}\nthis.candidates=liveCalendarCandidates;`, sandbox);
+  const calendar = {events: [
+    {id: 'live-1', date: '2026-12-14', name: 'Texas Band', start: '20:00', end: '22:00', image: 'assets/calendar-texas-band.jpg'},
+    {id: 'live-2', date: '2026-12-15', name: 'Second Band', start: '19:00', end: '21:00', image: 'assets/calendar-second-band.jpg'},
+    {id: 'past', date: '2026-12-12', name: 'Past Band', start: '20:00', end: '22:00', image: 'assets/stage.webp'}
+  ]};
+  const workspaceState = {events: [{id: 'override', date: '2026-12-14', name: '  TEXAS   BAND ', status: 'Cancelled'}]};
+  const result = sandbox.candidates(workspaceState, calendar, '2026-12-13');
+  assert.equal(result.length, 1);
+  assert.equal(result[0].name, 'Second Band');
+  assert.equal(result[0].image, 'assets/calendar-second-band.jpg');
+  assert.equal(calendar.events.length, 3, 'candidate selection does not mutate the calendar');
+  assert.equal(workspaceState.events.length, 1, 'opening the import list does not create an override');
+  assert.match(owner, /Nothing is copied into the workspace until you save/);
+  assert.match(owner, /import-live-event[\s\S]*editEvent\('',sourceEvent\)/);
+});

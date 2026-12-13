@@ -166,19 +166,83 @@ if (stageFilm && filmLinks.length && typeof stageFilm.showModal === 'function') 
     soundHint.hidden = false;
   });
 }
-$('#inquiry-open').addEventListener('click', () => {$('input[name="date"]').min = chicagoDate(); openDialog($('#inquiry-dialog'));});
-$('#inquiry-form').addEventListener('submit', event => {
-  event.preventDefault(); const data = Object.fromEntries(new FormData(event.currentTarget));
-  const name = data.name.trim(); if (!name) {$('input[name="name"]').setCustomValidity('Please enter your name.'); $('input[name="name"]').reportValidity(); return;}
+const form=$('#inquiry-form');
+const dialog=$('#inquiry-dialog');
+const intro=dialog.querySelector(':scope > p');
+const send=form.querySelector('[type="submit"]');
+const receipt=$('#inquiry-receipt');
+const reply=$('#reply-address');
+const messageStatus=$('#request-status');
+let direct=false, requestId='', pending=false;
+form.addEventListener('input',()=>{requestId='';});
+$('#inquiry-open').addEventListener('click', async () => {
+  form.elements.date.min=chicagoDate();
+  openDialog(dialog);
+  if(!pending && receipt.hidden && !form.hidden && window.TolbertsAPI?.inquiryStatus) {
+    const service=await window.TolbertsAPI?.inquiryStatus().catch(()=>null);
+    if (!form.hidden && dialog.open && !pending) {
+      direct=service?.ready===true && !!crypto.randomUUID;
+      reply.hidden=!direct;
+      form.elements.email.required=direct;
+      form.elements.email.disabled=!direct;
+      send.textContent=direct?'Send request':'Prepare email';
+      const customIntro=window.OwnerPreview?.state?.settings?.content?.['home.inquiryIntro'];
+      intro.textContent=customIntro || (direct?'Send your request to the restaurant. Tolbert’s will reply by email to confirm availability.':'Prepare a message, then send it from your email app.');
+    }
+  }
+});
+$('#inquiry-done').addEventListener('click',()=>dialog.close());
+dialog.addEventListener('close',()=>{
+  if(receipt.hidden) return;
+  receipt.hidden=true;
+  intro.hidden=false;
+  form.hidden=false;
+  requestId='';
+});
+form.addEventListener('submit',async event=>{
+  event.preventDefault();
+  if(pending) return;
+  const data=Object.fromEntries(new FormData(form));
+  const name=data.name.trim();
+  if(!name){form.elements.name.setCustomValidity('Please enter your name.');form.elements.name.reportValidity();return;}
+  messageStatus.textContent='';
+  if(direct) {
+    requestId ||= crypto.randomUUID();
+    pending=true;
+    form.inert=true;
+    send.textContent='Sending…';
+    try {
+      const saved=await window.TolbertsAPI.sendInquiry({...data,id:requestId});
+      if(!saved?.received) throw new Error('No receipt');
+      form.hidden=true;
+      intro.hidden=true;
+      receipt.hidden=false;
+      receipt.querySelector('p').textContent='Reference '+saved.reference+'. Your request is in Tolbert’s inbox. Please wait for confirmation before making plans.';
+      form.reset();
+      receipt.focus();
+      return;
+    } catch(error) {
+      if(error.status===422) {messageStatus.textContent=error.message;return;}
+      if(error.status!==503) {
+        messageStatus.textContent='We couldn’t confirm receipt. Retry with the same details, or call the restaurant.';
+        return;
+      }
+      direct=false;
+    } finally {
+      pending=false;
+      form.inert=false;
+      send.textContent=direct?'Send request':'Prepare email';
+    }
+  }
   const topic = data.occasion === 'Private event' ? 'a private event' : data.occasion === 'Band booking' ? 'booking a band' : data.occasion.toLowerCase();
   const recipient = inquiryEmail();
   const message = `Hi Tolbert’s,\n\nI’d like to ask about ${topic}.\n\nName: ${name}\nPreferred date: ${data.date || 'Not sure yet'}\nApproximate group size: ${data.size || 'Not sure yet'}\n\n${data.message.trim() || 'Please let me know what’s available.'}\n\nThank you,\n${name}`;
   $('#inquiry-message').textContent = message;
   $('#inquiry-send').href = `mailto:${recipient}?subject=${encodeURIComponent(data.occasion + ' inquiry' + (data.date ? ' — ' + data.date : ''))}&body=${encodeURIComponent(message)}`;
-  $('#inquiry-form').hidden = true; $('#inquiry-result').hidden = false; $('#inquiry-result').focus();
+  intro.hidden=true; $('#inquiry-form').hidden = true; $('#inquiry-result').hidden = false; $('#inquiry-result').focus();
 });
 $('input[name="name"]').addEventListener('input', event => event.target.setCustomValidity(''));
-$('#inquiry-edit').addEventListener('click', () => {$('#inquiry-result').hidden = true; $('#inquiry-form').hidden = false; $('#copy-status').textContent = ''; $('input[name="name"]').focus();});
+$('#inquiry-edit').addEventListener('click', () => {intro.hidden=false; $('#inquiry-result').hidden = true; $('#inquiry-form').hidden = false; $('#copy-status').textContent = ''; $('input[name="name"]').focus();});
 $('#inquiry-copy').addEventListener('click', async () => {
   const recipient = inquiryEmail();
   try {await navigator.clipboard.writeText($('#inquiry-message').textContent); $('#copy-status').textContent = `Copied. Paste your message into an email to ${recipient}.`;}

@@ -1,110 +1,11 @@
 [
-  {
-    "name": "Velvet Love Box",
-    "genre": "Variety Hits from all eras!",
-    "date": "2026-12-01",
-    "start": "7:30 pm",
-    "end": "9:45 pm",
-    "image": "assets/calendar-velvet-love-box.jpg",
-    "imageAlt": "Velvet Love Box promotional artwork"
-  },
-  {
-    "name": "Major Keys",
-    "genre": "Tribute To The Greats of Piano Rock!",
-    "date": "2026-12-02",
-    "start": "8:00 pm",
-    "end": "10:45 pm",
-    "image": "assets/calendar-major-keys.jpg",
-    "imageAlt": "Major Keys promotional artwork"
-  },
-  {
-    "name": "Killing Pearce Parade Night Show",
-    "genre": "Blues & Classic Rock",
-    "date": "2026-12-03",
-    "start": "8:00 pm",
-    "end": "10:45 pm",
-    "image": "assets/calendar-killing-pearce.jpg",
-    "imageAlt": "Killing Pearce promotional artwork"
-  },
-  {
-    "name": "8tracks",
-    "genre": "Classic Rock, 70s and 80s",
-    "date": "2026-12-04",
-    "start": "9:00 pm",
-    "end": "11:59 pm",
-    "image": "assets/calendar-8tracks.jpg",
-    "imageAlt": "8tracks promotional artwork"
-  },
-  {
-    "name": "Texas Flood",
-    "genre": "Tribute to SRV",
-    "date": "2026-12-05",
-    "start": "9:00 pm",
-    "end": "11:59 pm",
-    "image": "assets/calendar-texas-flood.jpg",
-    "imageAlt": "Texas Flood promotional artwork"
-  },
-  {
-    "name": "David Carr Jr.",
-    "genre": "Solo Saxophone",
-    "date": "2026-12-06",
-    "start": "7:00 pm",
-    "end": "9:00 pm",
-    "image": "assets/calendar-david-carr-jr.jpg",
-    "imageAlt": "David Carr Jr. promotional artwork"
-  },
-  {
-    "name": "Dj Mike Wilson Karaoke",
-    "genre": "Karaoke",
-    "date": "2026-12-07",
-    "start": "7:00 pm",
-    "end": "9:30 pm",
-    "image": "assets/calendar-dj-mike-wilson-karaoke.jpg",
-    "imageAlt": "DJ Mike Wilson Karaoke promotional artwork"
-  },
-  {
-    "name": "Zoe Cimino Band",
-    "genre": "Classic Rock, Blues and Soul",
-    "date": "2026-12-08",
-    "start": "7:30 pm",
-    "end": "9:45 pm",
-    "image": "assets/calendar-zoe-cimino-band.webp",
-    "imageAlt": "Zoe Cimino Band promotional artwork"
-  },
-  {
-    "name": "Shaken Not Stirred",
-    "genre": "A Sexy and Jazzy James Bond Tribute",
-    "date": "2026-12-09",
-    "start": "8:00 pm",
-    "end": "10:45 pm",
-    "image": "assets/calendar-shaken-not-stirred.jpg",
-    "imageAlt": "Shaken Not Stirred promotional artwork"
-  },
-  {
-    "name": "Rumble Kings",
-    "genre": "Rock & Roll",
-    "date": "2026-12-10",
-    "start": "8:00 pm",
-    "end": "10:45 pm",
-    "image": "assets/calendar-rumble-kings.jpg",
-    "imageAlt": "Rumble Kings promotional artwork"
-  },
-  {
-    "name": "Fossil Rock",
-    "genre": "Classic Rock & 70s",
-    "date": "2026-12-11",
-    "start": "9:00 pm",
-    "end": "11:59 pm",
-    "image": "assets/calendar-fossil-rock.jpg",
-    "imageAlt": "Fossil Rock promotional artwork"
-  },
-  {
-    "name": "Incognito",
-    "genre": "Variety hits from all eras!",
-    "date": "2026-12-12",
-    "start": "9:00 pm",
-    "end": "11:59 pm",
-    "image": "assets/calendar-incognito.jpg",
-    "imageAlt": "Incognito promotional artwork"
-  }
+  {"id":5713,"name":"Honkytwang + Clara Mitchell on Fiddle","genre":"Honky tonk & Country","date":"2026-12-13","start":"7:00 pm","end":"9:00 pm","endDate":null,"image":"assets/calendar-honkytwang.jpg","imageAlt":"Honkytwang + Clara Mitchell on Fiddle — promotional image"},
+  {"id":5730,"name":"Chad Stockslager","genre":"Piano","date":"2026-12-14","start":"7:00 pm","end":"9:00 pm","endDate":null,"image":"assets/calendar-chad-stockslager.jpg","imageAlt":"Chad Stockslager — promotional image"},
+  {"id":5731,"name":"Jackie Don Loe","genre":"Texas Blues & Classic Rock","date":"2026-12-15","start":"7:30 pm","end":"9:45 pm","endDate":null,"image":"assets/calendar-jackie-don-loe.jpg","imageAlt":"Jackie Don Loe — promotional image"},
+  {"id":5745,"name":"Big City Outlaws","genre":"Country Roots, Top 40 Range","date":"2026-12-16","start":"8:00 pm","end":"10:45 pm","endDate":null,"image":"assets/calendar-big-city-outlaws.jpg","imageAlt":"Big City Outlaws — promotional image"},
+  {"id":5747,"name":"Empiires","genre":"Classic Rock & Hard Rock","date":"2026-12-17","start":"8:00 pm","end":"10:45 pm","endDate":null,"image":"assets/calendar-empiires.jpg","imageAlt":"Empiires — promotional image"},
+  {"id":5749,"name":"The Songs Remain","genre":"Led Zeppelin Tribute","date":"2026-12-18","start":"9:00 pm","end":"11:59 pm","endDate":null,"image":"assets/calendar-the-songs-remain.jpeg","imageAlt":"The Songs Remain — promotional image"},
+  {"id":5750,"name":"Ashmore","genre":"Classic & Southern Rock","date":"2026-12-19","start":"9:00 pm","end":"11:59 pm","endDate":null,"image":"assets/calendar-ashmore.jpg","imageAlt":"Ashmore — promotional image"},
+  {"id":5756,"name":"Sleigher","genre":"Christmas Rock","date":"2026-12-20","start":"7:30 pm","end":"10:30 pm","endDate":null,"image":"assets/calendar-sleigher.jpg","imageAlt":"Sleigher — promotional image"},
+  {"id":5757,"name":"Trinity River Ramblers","genre":"Country, Americana and Classic Rock","date":"2026-12-21","start":"8:00 pm","end":"10:30 pm","endDate":null,"image":"assets/calendar-trinity-river-ramblers.webp","imageAlt":"Trinity River Ramblers — promotional image"}
 ]

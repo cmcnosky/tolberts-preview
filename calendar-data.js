@@ -63,6 +63,58 @@ const CalendarData = (() => {
     }
   }
 
+  function safeImage(value) {
+    const text = String(value || '');
+    if (/^assets\/[a-z0-9][a-z0-9._/-]*$/i.test(text) && !text.includes('..')) return text;
+    return officialImage(text) || '';
+  }
+
+  function optionalHttps(value, limit) {
+    const text = String(value || '').trim().slice(0, limit);
+    if (!text) return '';
+    try { return new URL(text).protocol === 'https:' ? text : ''; }
+    catch { return ''; }
+  }
+
+  function publicClock(value) {
+    const match = /^(\d{1,2}):(\d{2})\s*(am|pm)$/i.exec(String(value || '').trim());
+    if (!match || Number(match[1]) < 1 || Number(match[1]) > 12 || Number(match[2]) > 59) return '';
+    return `${Number(match[1])}:${match[2]} ${match[3].toLowerCase()}`;
+  }
+
+  function validateSchedule(value) {
+    if (!Array.isArray(value)) return [];
+    const result = [];
+    for (const item of value.slice(0, 200)) {
+      if (!item || typeof item !== 'object') continue;
+      const date = dateValue(String(item.date || '').replace(/-/g, ''));
+      const name = String(item.name || '').trim().slice(0, 180);
+      const genre = String(item.genre || '').trim().slice(0, 180) || 'Live music';
+      const start = publicClock(item.start);
+      const end = publicClock(item.end);
+      if (!date || !name || !start || !end) continue;
+      const endDate = item.endDate ? dateValue(String(item.endDate).replace(/-/g, '')) : null;
+      const image = safeImage(item.image) || 'assets/stage.webp';
+      result.push({
+        ...(Number.isInteger(Number(item.id)) && Number(item.id) > 0 ? {id: Number(item.id)} : {}),
+        name,
+        genre,
+        date,
+        start,
+        end,
+        endDate,
+        image,
+        imageAlt: String(item.imageAlt || `${name} — promotional image`).trim().slice(0, 240),
+        cover: String(item.cover || '').trim().slice(0, 160),
+        seating: String(item.seating || '').trim().slice(0, 240),
+        age: String(item.age || '').trim().slice(0, 80),
+        artistUrl: optionalHttps(item.artistUrl, 500),
+        ticketUrl: optionalHttps(item.ticketUrl, 500)
+      });
+    }
+    return result;
+  }
+
   function imageMap(payload) {
     const nodes = payload?.data?.events?.nodes;
     if (!Array.isArray(nodes)) throw new Error('Invalid calendar image response');
@@ -152,7 +204,8 @@ const CalendarData = (() => {
     fetchEvents,
     imageMap,
     normalizeEvent,
-    officialImage
+    officialImage,
+    validateSchedule
   };
 })();
 

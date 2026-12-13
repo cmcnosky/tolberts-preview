@@ -95,7 +95,11 @@ function menuHarness(url, {relatedMatch = false} = {}) {
   const context = {
     window: {OwnerPreview: {ready}, addEventListener(type, listener) { windowListeners[type] = listener; }},
     document: {addEventListener() {}}, location, history, URL, URLSearchParams, Promise, Object, Set, Map,
-    MenuSearch: {normalize: value => String(value || '').trim().toLowerCase(), textFor: item => Object.values(item).join(' ').toLowerCase()},
+    MenuSearch: {
+      normalize: value => String(value || '').trim().toLowerCase(),
+      textFor: item => Object.values(item).join(' ').toLowerCase(),
+      formatPrice: value => String(value || '')
+    },
     $, $$
   };
   const execution = vm.runInNewContext(source, context, {filename: 'menu.js'});

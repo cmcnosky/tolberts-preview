@@ -20,6 +20,9 @@
   const contentContract = window.OwnerContent || null;
 
   const text = (value, limit = 1000) => String(value ?? '').trim().slice(0, limit);
+  const formatMenuPrice = value => String(value || '').split(/\s*\/\s*/).map(part =>
+    /\$\s*\d/.test(part) ? part : part.replace(/(^|\s)(\d{1,4}(?:\.\d{2})?)$/, (match, prefix, amount) => prefix+'$'+amount)
+  ).join(' / ');
   const validDate = value => {
     const source = String(value || '');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(source)) return false;
@@ -65,7 +68,12 @@
       end: text(event?.end, 20),
       image: safeImage(event?.image),
       imageAlt: text(event?.imageAlt || (event?.name ? `Promotional image for ${event.name}` : 'Live music at Tolbert’s'), 240),
-      status: text(event?.status || 'Scheduled', 40)
+      status: text(event?.status || 'Scheduled', 40),
+      cover: text(event?.cover, 240),
+      seating: text(event?.seating, 240),
+      age: text(event?.age, 80),
+      artistUrl: text(event?.artistUrl, 500),
+      ticketUrl: text(event?.ticketUrl, 500)
     })).filter(event => event.name && validDate(event.date) && validTime(event.start) && validTime(event.end));
     const hours = value.hours.map(hour => ({
       day: text(hour?.day, 20),
@@ -91,12 +99,20 @@
         uniqueExceptionIds.size !== exceptions.length ||
         hours.length !== DAYS.length || uniqueHours.size !== DAYS.length ||
         DAYS.some(day => !uniqueHours.has(day))) return null;
+    const promotions = Array.isArray(value.promotions) ? value.promotions.map(promotion => ({
+      id: text(promotion?.id, 120), title: text(promotion?.title, 120), message: text(promotion?.message, 500),
+      startDate: text(promotion?.startDate, 10), startTime: text(promotion?.startTime, 5),
+      endDate: text(promotion?.endDate, 10), endTime: text(promotion?.endTime, 5),
+      linkLabel: text(promotion?.linkLabel, 60), linkUrl: text(promotion?.linkUrl, 500), enabled: promotion?.enabled !== false
+    })).filter(promotion => promotion.id && promotion.title && promotion.message && validDate(promotion.startDate) &&
+      validDate(promotion.endDate) && validTime(promotion.startTime) && validTime(promotion.endTime)) : [];
     return {
       version,
       menu,
       events,
       hours,
       exceptions,
+      promotions,
       settings: {
         phone: text(value.settings.phone || '(817) 421-4888', 40),
         address: text(value.settings.address || '423 South Main Street, Grapevine, Texas 76051', 220),
@@ -110,7 +126,7 @@
   function normalizePublishedEnvelope(response) {
     if (!response || typeof response !== 'object' || Array.isArray(response)) return null;
     const required = new Set(['version', 'revision', 'updatedAt', 'menu', 'events', 'hours', 'exceptions', 'settings']);
-    const allowed = new Set([...required, 'cancelledEvents']);
+    const allowed = new Set([...required, 'cancelledEvents', 'promotions']);
     const responseKeys = Object.keys(response);
     if ([...required].some(key => !Object.prototype.hasOwnProperty.call(response, key)) ||
         responseKeys.some(key => !allowed.has(key))) return null;
@@ -133,6 +149,7 @@
     const menuOptional = new Set(['image', 'imageAlt']);
     const menuStrings = new Set(['id', 'category', 'name', 'description', 'price']);
     const eventRequired = new Set(['id', 'name', 'genre', 'date', 'start', 'end', 'image', 'status']);
+    const eventOptional = new Set(['cover', 'seating', 'age', 'artistUrl', 'ticketUrl']);
     const eventStrings = new Set(eventRequired);
     const cancelledEventRequired = new Set(['date', 'name', 'status']);
     const cancelledEventStrings = new Set(cancelledEventRequired);
@@ -140,6 +157,9 @@
     const hoursStrings = new Set(['day', 'open', 'close']);
     const exceptionRequired = new Set(['id', 'date', 'label', 'open', 'close', 'closed']);
     const exceptionStrings = new Set(['id', 'date', 'label', 'open', 'close']);
+    const promotionRequired = new Set(['id', 'title', 'message', 'startDate', 'startTime', 'endDate', 'endTime', 'linkLabel', 'linkUrl', 'enabled']);
+    const promotionStrings = new Set([...promotionRequired].filter(key => key !== 'enabled'));
+    const httpsOrBlank = value => typeof value === 'string' && (!value || (()=>{try{return new URL(value).protocol==='https:';}catch{return false;}})());
     const {content, images} = response.settings;
     const contentKeys = new Set(contentContract?.fieldKeys || []);
     const imageKeys = new Set(contentContract?.imageKeys || []);
@@ -151,7 +171,11 @@
           typeof item.available !== 'boolean' || (item.image !== undefined && !publicImage(item.image)) ||
           (item.imageAlt !== undefined && typeof item.imageAlt !== 'string')) ||
         !Array.isArray(response.events) || response.events.some(event =>
-          !exactRecord(event, eventRequired) || !stringFields(event, eventStrings) || !publicImage(event.image)) ||
+          !exactRecord(event, eventRequired, eventOptional) || !stringFields(event, eventStrings) || !publicImage(event.image) ||
+          [...eventOptional].some(key => event[key] !== undefined && typeof event[key] !== 'string') ||
+          String(event.cover || '').length > 240 || String(event.seating || '').length > 240 || String(event.age || '').length > 80 ||
+          String(event.artistUrl || '').length > 500 || String(event.ticketUrl || '').length > 500 ||
+          !httpsOrBlank(event.artistUrl || '') || !httpsOrBlank(event.ticketUrl || '')) ||
         (hasCancellationTombstones && (!Array.isArray(response.cancelledEvents) || response.cancelledEvents.length > 2000 ||
           response.cancelledEvents.some(event => !exactRecord(event, cancelledEventRequired) ||
             !stringFields(event, cancelledEventStrings) || !validDate(event.date) ||
@@ -160,6 +184,13 @@
           !exactRecord(hour, hoursRequired) || !stringFields(hour, hoursStrings) || typeof hour.closed !== 'boolean') ||
         !Array.isArray(response.exceptions) || response.exceptions.some(exception =>
           !exactRecord(exception, exceptionRequired) || !stringFields(exception, exceptionStrings) || typeof exception.closed !== 'boolean') ||
+        (Object.prototype.hasOwnProperty.call(response,'promotions') && (!Array.isArray(response.promotions) || response.promotions.some(promotion =>
+          !exactRecord(promotion,promotionRequired) || !stringFields(promotion,promotionStrings) || typeof promotion.enabled !== 'boolean' ||
+          promotion.title.length > 120 || !promotion.title.trim() || promotion.message.length > 500 || !promotion.message.trim() ||
+          promotion.linkLabel.length > 60 || promotion.linkUrl.length > 500 ||
+          !validDate(promotion.startDate) || !validDate(promotion.endDate) || !validTime(promotion.startTime) || !validTime(promotion.endTime) ||
+          `${promotion.endDate}T${promotion.endTime}` <= `${promotion.startDate}T${promotion.startTime}` ||
+          !httpsOrBlank(promotion.linkUrl)))) ||
         !plainObject(content) || !plainObject(images) ||
         Object.keys(content).some(key => !contentKeys.has(key)) ||
         Object.values(content).some(value => typeof value !== 'string') ||
@@ -177,6 +208,14 @@
     if (new Set(cancelledKeys).size !== cancelledKeys.length) return null;
     const normalized = normalizeState(response);
     return normalized ? {...normalized, cancelledEvents, revision: response.revision, updatedAt: response.updatedAt} : null;
+  }
+
+  function publicTimedSignature(value) {
+    if (!value) return '';
+    return JSON.stringify({
+      menu: (value.menu || []).map(item => [item.id,item.name,item.category,item.description,item.price,item.available,item.image || '',item.imageAlt || '']),
+      promotions: (value.promotions || []).map(item => [item.id,item.title,item.message,item.startDate,item.startTime,item.endDate,item.endTime,item.linkLabel,item.linkUrl,item.enabled])
+    });
   }
 
   async function readPublishedState() {
@@ -231,6 +270,7 @@
     published: false,
     state: null,
     revision: null,
+    timedSignature: '',
     eventTime,
     displayTime,
     guestUrl,
@@ -444,7 +484,7 @@
       const price = slot.querySelector('.price');
       if (name) name.textContent = item.name;
       if (description) description.textContent = item.description || 'Available on the current menu.';
-      if (price) price.textContent = item.price || 'Ask for price';
+      if (price) price.textContent = formatMenuPrice(item.price) || 'Ask for price';
     });
     const footnote = document.querySelector('.menu-footnote span');
     if (footnote) footnote.textContent = active
@@ -544,6 +584,7 @@
       if (label && locationLabel && label.textContent !== locationLabel) label.textContent = locationLabel;
       if (value && value.textContent !== locationValue) value.textContent = locationValue;
     }
+    if (quickVisit) quickVisit.setAttribute('aria-label', 'Directions to ' + address);
     const quickPhone = document.querySelector('.visit-summary a[href^="tel:"] strong');
     const compactPhone = phone.replace(/(\d{3})-(\d{4})$/, '$1‑$2');
     if (quickPhone && quickPhone.textContent !== compactPhone) quickPhone.textContent = compactPhone;
@@ -552,8 +593,35 @@
     const compactFooterAddress = document.querySelector('.footer-main > div:first-child p');
     if (compactFooterAddress && compactFooterAddress.textContent !== address) compactFooterAddress.textContent = address;
     const homeFooterAddress = document.querySelector('.footer-top > div:first-child p');
-    const homeFooterText = `${address}. Chili, music, and Texas history.`;
+    const homeFooterText = address;
     if (homeFooterAddress && homeFooterAddress.textContent !== homeFooterText) homeFooterAddress.textContent = homeFooterText;
+  }
+
+  function showActivePromotions() {
+    const main = document.querySelector('main');
+    if (!main || !api.state?.promotions?.length) return;
+    const anchor = main.querySelector('#show-parking-status') || main.querySelector('.visit-summary');
+    const banner = document.createElement('aside');
+    banner.className = 'specials';
+    banner.setAttribute('aria-label','Current specials');
+    for (const special of api.state.promotions) {
+      if(!special.enabled) continue;
+      const row = document.createElement('div');
+      const title = document.createElement('strong');
+      const message = document.createElement('span');
+      title.textContent = special.title;
+      message.textContent = special.message;
+      row.append(title,message);
+      if (special.linkUrl && special.linkLabel && /^https:\/\//i.test(special.linkUrl)) {
+        const link=document.createElement('a');
+        link.href=special.linkUrl;
+        link.textContent=special.linkLabel;
+        row.append(link);
+      }
+      banner.append(row);
+    }
+    if (anchor) anchor.after(banner);
+    else main.prepend(banner);
   }
 
   function addAnnouncement() {
@@ -564,7 +632,7 @@
     notice.className = 'owner-preview-announcement';
     notice.setAttribute('role', 'status');
     const label = document.createElement('strong');
-    label.textContent = 'From the parlor';
+    label.textContent = 'Restaurant update';
     const message = document.createElement('span');
     message.textContent = api.state.settings.announcement;
     notice.append(label, message);
@@ -640,6 +708,7 @@
     renderHours();
     updateSettings();
     addAnnouncement();
+    showActivePromotions();
     applyContentOverrides();
     renderHomeMenu();
     if (active) decorateLinks();
@@ -654,13 +723,14 @@
   async function checkForPublishedChange() {
     if (document.hidden || pageIsBusy()) return;
     const latest = await readPublishedState();
-    if (latest && latest.revision !== api.revision && !pageIsBusy()) location.reload();
+    if (latest && (latest.revision !== api.revision || publicTimedSignature(latest) !== api.timedSignature) && !pageIsBusy()) location.reload();
   }
 
   api.ready = (async () => {
     api.state = await readPublishedState();
     api.published = Boolean(api.state);
     api.revision = api.state?.revision || null;
+    api.timedSignature = publicTimedSignature(api.state);
     addStyles();
     if (api.state) document.body.classList.add('owner-shared-content');
     if (active) {

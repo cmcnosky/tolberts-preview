@@ -125,6 +125,29 @@ test('GraphQL image parsing accepts only the official HTTPS origin and valid eve
   assert.throws(() => CalendarData.imageMap({events: []}), /Invalid calendar image response/);
 });
 
+test('cached schedules keep bounded public details and discard malformed records and unsafe links', () => {
+  const valid = {
+    id: 9,
+    name: 'Test Band',
+    genre: 'Rock',
+    date: '2026-12-13',
+    start: '7:00 PM',
+    end: '9:00 pm',
+    image: 'assets/calendar-test.jpg',
+    cover: '$10 after 8 pm',
+    seating: 'First come, first served',
+    age: 'All ages',
+    artistUrl: 'https://artist.example/',
+    ticketUrl: 'javascript:alert(1)'
+  };
+  const result = CalendarData.validateSchedule([valid, {...valid, name: 'Bad clock', start: '77:00 pm'}]);
+  assert.equal(result.length, 1);
+  assert.equal(result[0].start, '7:00 pm');
+  assert.equal(result[0].artistUrl, 'https://artist.example/');
+  assert.equal(result[0].ticketUrl, '');
+  assert.equal(result[0].cover, '$10 after 8 pm');
+});
+
 test('fetchEvents paginates, sorts, sends bounded request options, and restricts GraphQL image origins', async () => {
   const calls = [];
   const pageOne = [

@@ -59,7 +59,7 @@
     field('home.stageCaption', 'Stage photograph caption', '.stage-print figcaption', 'Tommy Katona of Texas Flood.', 'text', 100, {section: 'Photographs'}),
     field('home.menuPhotoAlt', 'Food photograph description', '.food-feature img', 'Tolbert’s Bowl of Red topped with melted cheddar, diced onion and a whole green pepper.', 'textarea', 240, {target: 'alt', section: 'Photographs'}),
     field('home.menuPhotoCaption', 'Food photograph caption', '.food-feature .food-tag', 'FRANK X. TOLBERT’S ORIGINAL RECIPE', 'text', 100, {section: 'Photographs'}),
-    field('home.storyPhotoAlt', 'Story photograph description', '.story-image img', 'Tolbert’s wooden bar, Texas flags and brick walls', 'textarea', 240, {target: 'alt', section: 'Photographs'}),
+    field('home.storyPhotoAlt', 'Story photograph description', '.story-image img', 'Tolbert family photograph of Frank holding a bowl of chili, with his children behind him', 'textarea', 240, {target: 'alt', section: 'Photographs'}),
     field('home.storyPhotoCaption', 'Story photograph caption', '.story-image .photo-note', '', 'text', 100, {section: 'Photographs'}),
     field('home.privateEventPhotoAlt', 'Groups-and-events photograph description', '#groups > img', 'Tolbert’s dining room with tables, the bar and the live-music stage visible at the back', 'textarea', 240, {target: 'alt', section: 'Photographs'}),
     field('home.socialStageAlt', 'Previous social-strip stage photograph description', '.social-strip > img:first-child', 'Musicians performing on the Tolbert’s stage', 'textarea', 240, {target: 'alt', section: 'Previous homepage', ownerHidden: true}),
@@ -70,7 +70,7 @@
     image('home.mainStreetPhoto', 'Main Street photograph', '.sign-print img', 'assets/main-street-daylight-aligned.webp', 'home.mainStreetAlt', 'home.mainStreetCaptionTop'),
     image('home.stagePhoto', 'Stage photograph', '.stage-print img', 'assets/texas-flood-enhanced-artwork.webp', 'home.stageAlt', 'home.stageCaption'),
     image('home.menuPhoto', 'Food photograph', '.food-feature img', 'assets/bowl-of-red-enhanced.webp', 'home.menuPhotoAlt', 'home.menuPhotoCaption'),
-    image('home.storyPhoto', 'Story photograph', '.story-image img', 'assets/bar.webp', 'home.storyPhotoAlt', 'home.storyPhotoCaption'),
+    image('home.storyPhoto', 'Story photograph', '.story-image img', 'assets/tolbert-family.jpg', 'home.storyPhotoAlt', 'home.storyPhotoCaption'),
     image('home.privateEventPhoto', 'Groups-and-events photograph', '#groups > img', 'assets/tolberts-dining-room-stage.jpg', 'home.privateEventPhotoAlt'),
     image('home.socialStagePhoto', 'Previous social-strip stage photograph', '.social-strip > img:first-child', 'assets/stage.webp', 'home.socialStageAlt', '', {ownerHidden: true}),
     image('home.socialDiningPhoto', 'Previous social-strip dining photograph', '.social-strip > img:last-child', 'assets/dining-room.webp', 'home.socialDiningAlt', '', {ownerHidden: true})

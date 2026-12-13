@@ -1,0 +1,279 @@
+@media screen {
+  .menu-page .menu-guest-guide {
+    display: grid;
+    grid-template-columns: minmax(220px,.78fr) minmax(240px,.92fr) minmax(260px,1.1fr);
+    grid-column: 1 / -1;
+    margin-top: 16px;
+    border: 1px solid #817b6d;
+    border-top: 5px solid var(--gold);
+    background: #f5ecd8;
+    color: var(--ink);
+  }
+
+  .menu-page .menu-signature-photo {
+    position: relative;
+    min-height: 190px;
+    margin: 0;
+    overflow: hidden;
+    background: #1d3229;
+  }
+
+  .menu-page .menu-signature-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 190px;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  .menu-page .menu-signature-photo figcaption {
+    position: absolute;
+    inset: auto 0 0;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    background: #1d3229eb;
+    color: var(--cream);
+  }
+
+  .menu-page .menu-signature-photo strong {
+    font: 700 20px/1.15 var(--serif);
+  }
+
+  .menu-page .menu-signature-photo span,
+  .menu-page .menu-guide-label {
+    font: 700 12px/1.3 var(--cond);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  .menu-page .menu-popular-links {
+    display: grid;
+    align-content: center;
+    padding: 13px 18px;
+    border-inline: 1px solid #a9a08d;
+  }
+
+  .menu-page .menu-guide-label {
+    margin-bottom: 4px;
+    color: var(--red);
+  }
+
+  .menu-page .menu-popular-links a {
+    display: flex;
+    min-height: 38px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    border-bottom: 1px solid #b9ae97;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .menu-page .menu-popular-links a:last-child {
+    border-bottom: 0;
+  }
+
+  .menu-page .menu-dietary-brief {
+    display: grid;
+    align-content: center;
+    gap: 8px;
+    margin: 0;
+    padding: 16px 20px;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+
+  .menu-page .menu-dietary-brief strong {
+    color: var(--red);
+    font: 700 18px/1.15 var(--cond);
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+
+  .menu-page .menu-dietary-brief a {
+    width: max-content;
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .menu-page .item-price {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 11px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
+  .menu-page .price-option {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 11px;
+  }
+
+  .menu-page .price-option:not(:last-child)::after {
+    content: "•";
+    color: var(--red);
+  }
+
+  .menu-page .menu-quick-categories {
+    display: flex;
+    gap: 8px;
+    padding: 10px 0 4px;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: thin;
+  }
+
+  .menu-page .menu-quick-categories a {
+    flex: 0 0 auto;
+    min-height: 42px;
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 13px;
+    border: 1px solid #817b6d;
+    font: 700 14px/1 var(--cond);
+    letter-spacing: .04em;
+  }
+
+  .menu-page .menu-quick-categories a[aria-current="true"] {
+    border-color: var(--red);
+    background: var(--red);
+    color: var(--cream);
+  }
+
+  .menu-page .menu-policy p:nth-of-type(2) {
+    display: none;
+  }
+}
+
+@media screen and (min-width: 1100px) {
+  .menu-page .menu-quick-categories {
+    display: none;
+  }
+}
+
+@media screen and (max-width: 950px) {
+  .menu-page .menu-guest-guide {
+    grid-template-columns: minmax(220px,.8fr) minmax(300px,1.2fr);
+  }
+
+  .menu-page .menu-dietary-brief {
+    grid-column: 1 / -1;
+    grid-template-columns: auto minmax(0,1fr) auto;
+    align-items: center;
+    border-top: 1px solid #a9a08d;
+  }
+}
+
+@media screen and (max-width: 760px) {
+  .menu-page .menu-guest-guide {
+    grid-template-columns: 42% 58%;
+    margin-top: 10px;
+    border-top-width: 4px;
+  }
+
+  .menu-page .menu-signature-photo,
+  .menu-page .menu-signature-photo img {
+    min-height: 178px;
+  }
+
+  .menu-page .menu-signature-photo figcaption {
+    display: block;
+    padding: 8px 10px;
+  }
+
+  .menu-page .menu-signature-photo strong,
+  .menu-page .menu-signature-photo span {
+    display: block;
+  }
+
+  .menu-page .menu-signature-photo strong {
+    font-size: 17px;
+  }
+
+  .menu-page .menu-signature-photo span {
+    margin-top: 2px;
+    font-size: 10px;
+  }
+
+  .menu-page .menu-popular-links {
+    padding: 8px 11px;
+    border-right: 0;
+  }
+
+  .menu-page .menu-guide-label {
+    font-size: 10px;
+  }
+
+  .menu-page .menu-popular-links a {
+    min-height: 34px;
+    font-size: 14px;
+  }
+
+  .menu-page .menu-dietary-brief {
+    grid-template-columns: 1fr;
+    gap: 5px;
+    padding: 11px 13px;
+    font-size: 14px;
+  }
+
+  .menu-page .menu-dietary-brief strong {
+    font-size: 16px;
+  }
+
+  .menu-page .menu-dietary-brief a {
+    min-height: 32px;
+  }
+
+  .menu-page .menu-quick-categories {
+    position: sticky;
+    top: 143px;
+    z-index: 4;
+    margin-inline: 0;
+    padding: 8px 0;
+    background: #f7efddec;
+    border-bottom: 1px solid #817b6d;
+    backdrop-filter: blur(8px);
+  }
+
+  .menu-page .menu-item h3 {
+    line-height: 1.1;
+  }
+}
+
+@media print {
+  .menu-guest-guide,
+  .menu-quick-categories {
+    display: none !important;
+  }
+}
+@media screen {
+  .menu-page .menu-guest-guide:not(:has(figure)) {grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .menu-page .menu-guest-guide:not(:has(.menu-popular-links)) {display:block}
+  .menu-page .menu-guest-guide .menu-guide-label,.menu-page .menu-guest-guide .menu-signature-photo span {font-size:.9rem}
+  .menu-page .menu-popular-links a {overflow-wrap:anywhere;min-width:0}
+  .menu-page .menu-quick-categories {flex-wrap:wrap;overflow:visible;justify-content:flex-start;position:static;gap:5px}
+  .menu-page .menu-quick-categories a {min-width:0;white-space:normal;overflow-wrap:anywhere;justify-content:center;flex:1 1 auto;min-height:38px}
+  .menu-page .menu-guest-guide:not(:has(figure)) .menu-popular-links {grid-column:1/-1}
+  .menu-page .menu-guest-guide:not(:has(figure)) .menu-dietary-brief {grid-column:1/-1}
+}
+@media screen and (max-width:760px) {
+  .menu-page .menu-title-row {display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .menu-page #print-menu {font-size:1rem;white-space:nowrap;margin:0}
+  .menu-page .menu-title-row h1 {font-size:clamp(1.8rem,8.6vw,2.5rem)}
+  .menu-page .menu-date {display:none}
+  .menu-page .menu-guest-guide .menu-popular-links a {min-height:38px;font-size:.94rem;gap:4px}
+  .menu-page .menu-guest-guide .menu-dietary-brief {display:block;padding:10px 13px;font-size:.94rem;line-height:1.4}
+  .menu-page .menu-dietary-brief strong {display:none}
+  .menu-page .menu-dietary-brief a {display:inline;margin-left:4px;white-space:nowrap}
+  .menu-page .menu-guest-guide .menu-signature-photo strong {font-size:1.1rem}
+  .menu-page .menu-signature-photo img {position:absolute;inset:0}
+}

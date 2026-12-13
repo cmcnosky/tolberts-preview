@@ -664,3 +664,99 @@ test("lets an existing draft retain archived lines without allowing archived sto
   }), /archived stock/i);
   assert.equal(JSON.stringify(subject.orders), beforeInvalid);
 });
+
+test("schedules and removes a validated menu publication without changing the current item", () => {
+  const subject = state();
+  const current = structuredClone(subject.menu[0]);
+  const scheduled = Model.scheduleMenuChange(subject, {
+    targetId: current.id,
+    date: "2027-01-02",
+    time: "09:30",
+    patch: {...current, price: "12.99", available: false}
+  });
+  assert.equal(subject.menu[0].price, "11.99");
+  assert.equal(scheduled.patch.price, "12.99");
+  assert.equal(scheduled.patch.available, false);
+  assert.equal(scheduled.base.price, "11.99");
+  assert.equal(Model.isUsableState(subject), true);
+  Model.removeScheduledChange(subject, scheduled.id);
+  assert.equal(subject.scheduledChanges.length, 0);
+  assert.equal(Model.isUsableState(subject), true);
+});
+
+test("applies due menu changes and active promotions without overwriting a later intentional edit", () => {
+  const subject = state();
+  Model.scheduleMenuChange(subject, {
+    targetId: subject.menu[0].id,
+    date: "2027-01-02",
+    time: "09:30",
+    patch: {...subject.menu[0], price: "12.99"}
+  });
+  Model.upsertPromotion(subject, {
+    title: "Lunch",
+    message: "A current promotion.",
+    startDate: "2027-01-02",
+    startTime: "09:00",
+    endDate: "2027-01-02",
+    endTime: "14:00",
+    linkLabel: "",
+    linkUrl: "",
+    enabled: true
+  });
+  const before = Model.applyDueOperations(subject, "2027-01-02T15:00:00.000Z", {publicView: true});
+  assert.equal(before.menu[0].price, "11.99", "09:00 Central is before the scheduled 09:30 change");
+  assert.equal(before.promotions.length, 1);
+  assert.equal(Model.scheduledChangeStatus(subject, subject.scheduledChanges[0], "2027-01-02T15:00:00.000Z").code, "pending");
+  const due = Model.applyDueOperations(subject, "2027-01-02T16:00:00.000Z", {publicView: true});
+  assert.equal(due.menu[0].price, "12.99");
+  assert.equal(Model.scheduledChangeStatus(subject, subject.scheduledChanges[0], "2027-01-02T16:00:00.000Z").code, "live");
+  assert.equal(subject.menu[0].price, "11.99", "effective reads do not mutate stored state");
+  subject.menu[0].description = "Intentional later edit";
+  const blocked = Model.applyDueOperations(subject, "2027-01-02T16:00:00.000Z", {publicView: true});
+  assert.equal(blocked.menu[0].price, "11.99", "a later edit prevents the older schedule from replacing the item");
+  assert.equal(blocked.menu[0].description, "Intentional later edit");
+  assert.equal(Model.scheduledChangeStatus(subject, subject.scheduledChanges[0], "2027-01-02T16:00:00.000Z").code, "blocked");
+});
+
+test("validates timed promotions and rejects unsafe links or inverted times atomically", () => {
+  const subject = state();
+  const promotion = Model.upsertPromotion(subject, {
+    title: "Sunday supper",
+    message: "A short, useful message.",
+    startDate: "2027-01-03",
+    startTime: "10:00",
+    endDate: "2027-01-03",
+    endTime: "20:00",
+    linkLabel: "See the menu",
+    linkUrl: "https://example.com/menu",
+    enabled: true
+  });
+  assert.equal(Model.isUsableState(subject), true);
+  const before = JSON.stringify(subject.promotions);
+  assert.throws(() => Model.upsertPromotion(subject, {...promotion, linkUrl: "javascript:alert(1)"}), /check the promotion/i);
+  assert.equal(JSON.stringify(subject.promotions), before);
+  assert.throws(() => Model.upsertPromotion(subject, {...promotion, startTime: "21:00", endTime: "20:00"}), /check the promotion/i);
+  assert.equal(JSON.stringify(subject.promotions), before);
+  Model.removePromotion(subject, promotion.id);
+  assert.equal(subject.promotions.length, 0);
+});
+
+test("preserves and restores bounded menu and event versions", () => {
+  const subject = state();
+  const item = subject.menu[0];
+  Model.recordChange(subject, "menu", item.id, "Bowl of Red before price change", item);
+  item.price = "12.99";
+  Model.restoreChange(subject, subject.changeHistory[0].id);
+  assert.equal(item.price, "11.99");
+
+  const event = subject.events[0];
+  event.cover = "No cover";
+  event.artistUrl = "https://example.com/artist";
+  Model.recordChange(subject, "event", event.id, "Texas Flood before details change", event);
+  event.cover = "$10";
+  event.artistUrl = "";
+  Model.restoreChange(subject, subject.changeHistory[0].id);
+  assert.equal(event.cover, "No cover");
+  assert.equal(event.artistUrl, "https://example.com/artist");
+  assert.equal(Model.isUsableState(subject), true);
+});

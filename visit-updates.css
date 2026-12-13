@@ -1,0 +1,47 @@
+.street-alert:not([hidden]) {display:flex;align-items:center;justify-content:center;gap:28px;padding:6px 4vw;background:#f3cb73;color:#231d15;border-block:1px solid #31251b;font:500 1rem/1.3 var(--sans)}
+.street-alert a{font-weight:800;text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;gap:.35em;min-height:32px}
+#christmas-on-main:not([open]) {padding-block:0}
+#christmas-on-main summary{font:700 clamp(1.25rem,2.3vw,1.8rem)/1.2 var(--cond);cursor:pointer;padding-block:18px}
+#christmas-on-main[open] {padding-block:0 24px}
+#christmas-on-main[open] summary {border-bottom:1px solid currentColor;margin-bottom:14px}
+.front-page .visit-section .rail-access {grid-column:1/-1;width:100%;max-width:none;margin:0}
+.front-page #hours,.front-page #lineup,.front-page #visit {scroll-margin-top:86px}
+@media(max-width:760px){
+  .street-alert:not([hidden]) {gap:10px;justify-content:space-between;font-size:.875rem;line-height:1.22;padding:8px 14px}
+  .street-alert a{flex-shrink:0}
+  .front-page #hours,.front-page #lineup,.front-page #visit {scroll-margin-top:68px}
+}
+#inquiry-form [hidden],#inquiry-receipt[hidden],#inquiry-form[hidden],#inquiry-result[hidden],#inquiry-dialog>p[hidden]{display:none}
+#request-status:empty{display:none}
+#inquiry-dialog{max-height:90dvh;overflow-y:auto;overscroll-behavior:contain}
+#request-status{font-weight:600;color:#842f23}
+.parlor-skin #story .story-image>img {display:block;max-width:100%;margin:auto;object-fit:contain;object-position:center;height:auto;max-height:460px;width:auto}
+.parlor-skin #story .story-image {justify-self:center;max-width:100%;min-width:0}
+.parlor-skin #story .archive-source {font-weight:600;display:inline-block;font-size:1rem;line-height:1.45;text-underline-offset:.2em;text-decoration:underline}
+@media(min-width:761px){
+  .front-page #story {grid-template-columns:minmax(235px, 37%) minmax(0,1fr)}
+  .front-page .visit-section {row-gap:24px}
+  .front-page .visit-section .rail-access {display:grid;grid-template-columns:1fr 1fr;column-gap:2.5rem;align-items:start}
+  .front-page .rail-access h3 {grid-column:1/-1}
+  .front-page .rail-access .rail-links {grid-row:3;grid-column:1}
+  .front-page .visit-section .rail-access .rail-vintage {grid-row:2/span 2;grid-column:2;margin:0;padding:0;border:0}
+}
+@media(max-width:760px){
+  .parlor-skin #story .story-image>img {max-height:min(395px,100vw)}
+}
+.front-page #menu .food-pick {display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:start;gap:7px 15px}
+.front-page #menu .food-pick>div {grid-column:1;min-width:0}
+.front-page #menu .food-pick .price {grid-row:2;grid-column:1/-1;font:700 1rem/1.45 var(--sans);text-align:left;max-width:none;color:var(--front-red);margin:0;padding:0;text-wrap:balance}
+.front-page #menu .food-pick .pick-arrow {grid-column:2;grid-row:1}
+.front-page #menu .food-pick h3{font-size:clamp(1.4rem,2.25vw,2.1rem)}
+@media(max-width:860px){
+  .front-page #menu .front-menu-list .food-picks {grid-template-columns:minmax(0,1fr)}
+}
+
+html.tolbert-christmas body .header {background-image:none;border-bottom:2px solid #be963e}
+.front-page #hours,.front-page #lineup,.front-page #visit {scroll-margin-top:0}
+.front-page .visit-summary.with-today>a:focus-visible,.front-page .lineup-name a:focus-visible,.street-alert a:focus-visible {outline:3px solid currentColor;outline-offset:2px}
+.specials>div {display:flex;gap:8px 24px;justify-content:center;align-items:baseline;flex-wrap:wrap;background:#f5ecd8;color:#241f19;padding:12px 4%;font:500 1.05rem/1.4 var(--sans);border-bottom:2px solid #792f23;overflow-wrap:anywhere}
+.specials strong {font:700 1.35rem/1.25 var(--cond);text-transform:uppercase;letter-spacing:.05em;color:#822f25}
+.specials a {color:#254437;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:640px){.specials>div {display:grid;gap:5px;justify-content:start}}

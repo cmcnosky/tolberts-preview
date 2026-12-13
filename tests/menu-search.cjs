@@ -11,4 +11,9 @@ test('All search words must match, regardless of order',()=>{assert(model.matche
 test('Dessert synonym finds the named desserts',()=>{for(const name of ['Key Lime Pie','Irish Cream Cheesecake','Seasonal Cobbler a la mode'])assert(hits('dessert').includes(name))});
 test('Empty search returns the whole published menu',()=>assert.equal(hits('').length,71));
 test('Unknown dish gives an empty result rather than an invented item',()=>assert.deepEqual(hits('unicorn burger'),[]));
+test('Displayed prices show currency without turning serving counts into dollars',()=>{
+  assert.equal(model.formatPrice('7 for 12.99 / 14 wings 20.99'),'7 for $12.99 / 14 wings $20.99');
+  assert.equal(model.formatPrice('7 for $12.99 / 14 wings $20.99'),'7 for $12.99 / 14 wings $20.99');
+  assert.equal(model.formatPrice('Cup $8.49 / Bowl $11.99'),'Cup $8.49 / Bowl $11.99');
+});
 let failed=0;for(const t of tests){try{t.run();console.log('PASS',t.name)}catch(e){failed++;console.error('FAIL',t.name,e.message)}}console.log(`${tests.length-failed}/${tests.length} tests passed`);process.exitCode=failed?1:0;

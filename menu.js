@@ -1,5 +1,6 @@
 (async () => {
 'use strict';
+const canBuildEnhancements = typeof document.createElement === 'function';
 const earlySearch = $('#dish-search'), earlyCategory = $('#category-select'), earlyForm = $('.menu-search-form');
 const initialParams = new URLSearchParams(location.search);
 const pendingChoice = {
@@ -91,6 +92,64 @@ if (orderOptions?.matches?.('details') && mobileOrdering) {
   });
 }
 await (window.OwnerPreview?.ready || Promise.resolve());
+const searchForm = $('.menu-search-form');
+if (canBuildEnhancements && searchForm && !$('.menu-guest-guide')) {
+  const guide = document.createElement('section');
+  guide.className = 'menu-guest-guide';
+  guide.setAttribute('aria-label', 'Menu highlights and dietary information');
+  guide.innerHTML = `
+    <figure class="menu-signature-photo">
+      <img src="assets/bowl-of-red-enhanced.webp" width="1726" height="911" alt="Tolbert’s Bowl of Red topped with cheddar, diced onion, and a whole green pepper.">
+      <figcaption><strong>Bowl of Red</strong></figcaption>
+    </figure>
+    <div class="menu-popular-links">
+      <span class="menu-guide-label">Menu favorites</span>
+      <a href="?q=Original%20Texas">Bowl of Red <span aria-hidden="true">→</span></a>
+      <a href="?q=Donkey%20Tails">Donkey Tails <span aria-hidden="true">→</span></a>
+      <a href="?q=Terlingua%20Burger">Terlingua Burger <span aria-hidden="true">→</span></a>
+      <a href="?q=Chicken%20Fried%20Steak">Chicken Fried Steak <span aria-hidden="true">→</span></a>
+    </div>
+    <p class="menu-dietary-brief"><strong>Before you order</strong><span>We fry in beef tallow. Ask for the gluten-free menu or tell us about allergies before ordering.</span><a href="tel:+18174214888">Call (817) 421-4888</a></p>`;
+  // Match the published dishes, including custom images and availability.
+  const published = window.OwnerPreview?.state?.menu;
+  if (published) {
+    const featured = ['menu-1','menu-7','menu-26','menu-39'];
+    const links = guide.querySelectorAll('.menu-popular-links a');
+    links.forEach((link,idx)=>{
+      const item = published.find(i=>i.id===featured[idx] && i.available);
+      if(!item){link.remove(); return;}
+      link.href = window.OwnerPreview.guestUrl?.('menu.html?q='+encodeURIComponent(item.name)) || '?q='+encodeURIComponent(item.name);
+      const name = idx===0 && /bowl of red/i.test(item.name) ? 'Bowl of Red' : item.name;
+      link.firstChild.nodeValue = name+' ';
+      link.dataset.dish = item.name;
+    });
+    const bowl=published.find(i=>i.id==='menu-1' && i.available);
+    const photo=guide.querySelector('figure');
+    if(!bowl || (!bowl.image && !/bowl of red/i.test(bowl.name))) photo.remove();
+    else if(bowl.image){
+      const img=photo.querySelector('img');
+      img.src=bowl.image;
+      img.alt=bowl.imageAlt || bowl.name;
+      photo.querySelector('strong').textContent=bowl.name;
+    }
+    if(!guide.querySelector('.menu-popular-links a'))guide.querySelector('.menu-popular-links').remove();
+  }
+  searchForm.insertAdjacentElement('afterend', guide);
+}
+function renderPrice(node) {
+  const parts = MenuSearch.formatPrice(node.textContent).split(' / ').filter(Boolean);
+  if (!canBuildEnhancements) {
+    node.textContent = parts.join(' / ');
+    return;
+  }
+  node.replaceChildren(...parts.map(value => {
+    const span = document.createElement('span');
+    span.className = 'price-option';
+    span.textContent = value;
+    return span;
+  }));
+}
+$$('.item-price').forEach(renderPrice);
 const printMenu = $('#print-menu');
 if (printMenu) {
   printMenu.addEventListener('click', () => window.print());
@@ -108,6 +167,30 @@ const searchable = new Map(dishes.map(dish => [dish, MenuSearch.textFor({
   category:dish.dataset.category
 })]));
 let category = 'All dishes';
+const quickCategoryNav = canBuildEnhancements ? document.createElement('nav') : null;
+if (quickCategoryNav) {
+  quickCategoryNav.className = 'menu-quick-categories';
+  quickCategoryNav.setAttribute('aria-label', 'Quick menu categories');
+}
+const quickLabels = new Map([
+  ['All dishes','All'],
+  ['Burgers & sandwiches','Burgers'],
+  ['Salads & soups','Salads & soups'],
+  ['Kids & sweets','Kids & sweets'],
+  ['Sides & drinks','Sides & drinks']
+]);
+if (quickCategoryNav) {
+  for (const name of categories) {
+    const link = document.createElement('a');
+    link.href = name === 'All dishes' ? 'menu.html' : `?category=${encodeURIComponent(name)}`;
+    link.dataset.quickCategory = name;
+    link.textContent = quickLabels.get(name) || name;
+    if (name === 'All dishes') link.setAttribute('aria-current','true');
+    quickCategoryNav.append(link);
+  }
+  $('.menu-tools')?.insertAdjacentElement('afterend', quickCategoryNav);
+}
+const quickCategoryLinks = quickCategoryNav ? $$('[data-quick-category]', quickCategoryNav) : [];
 function readLocation() {
   const params = new URLSearchParams(location.search);
   search.value = params.get('q') || '';
@@ -132,6 +215,10 @@ function renderMenu(update = true, push = false) {
   $('#clear-menu').hidden = !query && category === 'All dishes';
   categorySelect.value = category;
   $$('[data-category]', $('.menu-sidebar')).forEach(link => {if (link.dataset.category === category) link.setAttribute('aria-current','true'); else link.removeAttribute('aria-current');});
+  quickCategoryLinks.forEach(link => {
+    if (link.dataset.quickCategory === category) link.setAttribute('aria-current','true');
+    else link.removeAttribute('aria-current');
+  });
   if (update) updateLocation(push);
 }
 function revealRequestedDish() {
@@ -159,6 +246,11 @@ search.addEventListener('input', () => searchAllDishes());
 $('.menu-search-form').addEventListener('submit', event => {event.preventDefault(); searchAllDishes(true); $('#menu-count').scrollIntoView({block:'center',behavior:'auto'});});
 categorySelect.addEventListener('change', () => selectCategory(categorySelect.value));
 $$('.menu-sidebar [data-category]').forEach(link => link.addEventListener('click', event => {if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); selectCategory(link.dataset.category);}));
+quickCategoryLinks.forEach(link => link.addEventListener('click', event => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  selectCategory(link.dataset.quickCategory);
+}));
 function resetMenu() {search.value = ''; category = 'All dishes'; renderMenu(true,true); search.focus();}
 $('#clear-menu').addEventListener('click',resetMenu); $('#reset-menu').addEventListener('click',resetMenu);
 window.addEventListener('popstate',readLocation);

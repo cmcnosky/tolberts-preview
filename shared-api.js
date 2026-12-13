@@ -191,6 +191,10 @@
     getWorkspace,
     saveWorkspace,
     getPublic,
+    inquiryStatus: () => request('/api/v1/inquiries', {timeoutMs:4500}),
+    sendInquiry: body => request('/api/v1/inquiries', {method:'POST',body,timeoutMs:10000}),
+    getGuestReport: () => request('/api/v1/guest-report', {auth:true}),
+    handleInquiry: (id,handled) => request('/api/v1/inquiries', {method:'PUT',body:{id,handled},auth:true}),
     assetUrl
   });
 })();

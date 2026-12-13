@@ -58,6 +58,28 @@ test('accepts bounded public cancellation tombstones and distinguishes an old se
   assert.equal(context.normalizePublishedEnvelope(oldServer).cancelledEvents, null);
 });
 
+test('accepts safe show details and timed promotions while rejecting unsafe public links', () => {
+  const data = validPublic();
+  Object.assign(data.events[0], {
+    cover: 'No cover', seating: 'First come, first served', age: 'All ages',
+    artistUrl: 'https://example.com/artist', ticketUrl: 'https://example.com/tickets'
+  });
+  data.promotions = [{
+    id: 'promotion-1', title: 'Sunday supper', message: 'One useful sentence.',
+    startDate: '2026-11-08', startTime: '10:00', endDate: '2026-11-08', endTime: '20:00',
+    linkLabel: 'See the menu', linkUrl: 'https://example.com/menu', enabled: true
+  }];
+  const result = context.normalizePublishedEnvelope(data);
+  assert.equal(result.events[0].cover, 'No cover');
+  assert.equal(result.events[0].ticketUrl, 'https://example.com/tickets');
+  assert.equal(result.promotions[0].title, 'Sunday supper');
+  data.events[0].ticketUrl = 'javascript:alert(1)';
+  assert.equal(context.normalizePublishedEnvelope(data), null);
+  data.events[0].ticketUrl = '';
+  data.promotions[0].linkUrl = 'http://example.com/menu';
+  assert.equal(context.normalizePublishedEnvelope(data), null);
+});
+
 test('accepts an intentionally empty published menu without restoring stale fallback dishes', () => {
   const emptyMenu = validPublic();
   emptyMenu.menu = [];
@@ -149,13 +171,15 @@ test('data-rendering guest scripts wait for shared content while homepage contro
   }
 });
 
-test('a current or intentionally empty shared lineup remains authoritative while an ended one refreshes safely', () => {
+test('owner overrides merge with the source calendar while a deliberately empty calendar stays empty', () => {
   const music = fs.readFileSync(path.join(root, 'music.js'), 'utf8');
-  assert.match(music, /publishedFallbackMode = publishedMode && !ownerViewMode && cancelledEvents !== null &&[\s\S]*publishedLineupNeedsRefresh\(previewState\.events, savedEvents\)/);
+  assert.match(music, /publishedFallbackMode = publishedMode && cancelledEvents !== null && \(previewState\.events\.length > 0 \|\| cancelledEvents\.length > 0\)/);
   assert.match(music, /if \(sharedScheduleActive\)[\s\S]*Times are Central\. Call to confirm before you go\.[\s\S]*return;/);
-  assert.match(music, /excludeCancelledEvents\(liveEvents, cancelledEvents\)/);
+  assert.match(music, /excludeCancelledEvents\(feed, cancelledEvents\)/);
   assert.match(music, /loadSavedCalendar\(\)\.finally\(refreshCalendar\)/);
-  assert.match(music, /When checked November 16, the calendar listed 2:30 pm and the promotional artwork showed 3:00 pm/);
+  assert.match(music, /tolberts:calendar:last-validated:v1/);
+  assert.match(music, /storeScheduleCache\(liveEvents, checkedAt\)/);
+  assert.doesNotMatch(music, /When checked November 16|promotional artwork showed 3:00 pm/);
   assert.match(music, /if \(!sharedScheduleActive && !document\.hidden/);
 });
 

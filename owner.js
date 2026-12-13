@@ -14,6 +14,12 @@
   const dateLabel = value => /^\d{4}-\d{2}-\d{2}$/.test(value || '') ? new Intl.DateTimeFormat('en-US', {month:'short', day:'numeric', year:'numeric',timeZone:'UTC'}).format(new Date(value + 'T12:00:00Z')) : String(value || '');
   const timeLabel = v => /^\d{2}:\d{2}$/.test(v || '') ? new Intl.DateTimeFormat('en-US', {hour:'numeric',minute:'2-digit',timeZone:'UTC'}).format(new Date(`2000-01-01T${v}:00Z`)).toLowerCase() : v;
   const inputTime = v => { if (/^\d{2}:\d{2}$/.test(v || '')) return v; const m = /^(\d{1,2}):(\d{2})\s*(am|pm)$/i.exec(v || ''); return m ? String(Number(m[1]) % 12 + (m[3].toLowerCase() === 'pm' ? 12 : 0)).padStart(2,'0') + ':' + m[2] : '20:00'; };
+  const eventMatchKey = event => `${String(event?.date || '').trim()}|${String(event?.name || '').trim().toLowerCase().replace(/\s+/g,' ')}`;
+  function liveCalendarCandidates(workspaceState, calendarState, today=dayKey()) {
+    const owned=new Set((workspaceState?.events || []).map(eventMatchKey));
+    return (calendarState?.events || []).filter(event=>event.date>=today && !owned.has(eventMatchKey(event)) && !workspaceState.events.some(row=>row.id===event.id && row.id.startsWith("feed-")))
+      .sort((left,right)=>left.date.localeCompare(right.date)||inputTime(left.start).localeCompare(inputTime(right.start))||left.name.localeCompare(right.name));
+  }
   function sharedScheduleNeedsOfficialFallback(events, now=Date.now()) {
     const music=typeof MusicModel!=='undefined'?MusicModel:null;
     if(typeof music?.publishedLineupNeedsRefresh!=='function')return false;
@@ -73,6 +79,11 @@
     return true;
   }
   function workspacePayload(payload) {
+    if (payload?.state && typeof payload.state === 'object') {
+      ['scheduledChanges','promotions','changeHistory'].forEach(field => {
+        if (!Array.isArray(payload.state[field])) payload.state[field] = [];
+      });
+    }
     if (!payload || !Number.isInteger(payload.revision) || payload.revision < 1 || !M.isUsableState(payload.state)) {
       throw new Error('The shared workspace returned incomplete data. Refresh and try again.');
     }
@@ -447,17 +458,19 @@
     extra?.afterRender?.(view);
   }
   function renderOverview() {
-    const low = M.lowStock(state); const future = state.events.filter(e => e.status !== 'Cancelled' && e.date >= dayKey()).sort((a,b)=>a.date.localeCompare(b.date));
+    const low = M.lowStock(state); const future = [...state.events.filter(e => e.status !== 'Cancelled' && e.date >= dayKey()),...liveCalendarCandidates(state,baseline)].sort((a,b)=>a.date.localeCompare(b.date)||inputTime(a.start).localeCompare(inputTime(b.start)));
     const pending = state.orders.filter(o => o.status === 'Draft' || o.status === 'Submitted (demo)');
     return heading('Today.','Menu, shows, stock, and anything that needs attention.',preview()) +
       `<div class="stat-grid"><div class="stat"><span>Menu available</span><strong>${state.menu.filter(i=>i.available).length}<small> / ${state.menu.length}</small></strong><p>Items on the website</p></div><div class="stat"><span>On the calendar</span><strong>${future.length}</strong><p>Upcoming published shows</p></div><div class="stat"><span>Stock to review</span><strong>${low.length}</strong><p>Sample items at reorder level</p></div><div class="stat"><span>Orders in progress</span><strong>${pending.length}</strong><p>Draft or simulated submission</p></div></div>` +
-      `<div class="split">${panel('Common tasks.',`<div class="row-list">${listRow('Update a dish','Change a price, description, or availability.',button('Edit menu →','nav-menu'))}${listRow('Add or edit a show','Set the artist, photograph, date, and set times.',button('Manage music →','nav-music'))}${listRow('Create a sample order','Build an order and receive it into sample stock.',button('Start an order →','new-order'))}</div>`)}` +
+      `<div class="split">${panel('Common tasks.',`<div class="row-list">${listRow('Update a dish','Change a price, description, or availability.',button('Edit menu →','nav-menu'))}${listRow('Add or edit a show','Set the artist, photograph, date, and set times.',button('Manage music →','nav-music'))}${listRow('Guest requests & clicks','Review direct website requests and measured actions.','<button type="button" class="button secondary" data-view="activity" id="guest-inbox">Open guest report →</button>')}${listRow('Create a sample order','Build an order and receive it into sample stock.',button('Start an order →','new-order'))}</div>`)}` +
       `${panel('Low stock.',low.length ? `<p class="muted">Sample counts, suppliers, and prices.</p><div class="row-list">${low.slice(0,3).map(i=>listRow(i.name,`${i.onHand} ${esc(i.unit)} on hand · target ${i.par}`,button('Review','edit-stock',i.id,'secondary',`Review ${i.name}`),pill('Low stock','warning'))).join('')}</div>` : empty('No low-stock items.','Every sample item is above its reorder level.'),button('All inventory →','nav-inventory'))}</div>` +
       `<div class="split">${panel('Next show.',future[0] ? `<div class="event-feature"><img src="${esc(safeImage(future[0].image))}" alt="${esc(future[0].name)}"><div><p class="eyebrow">${esc(dateLabel(future[0].date))}</p><h3>${esc(future[0].name)}</h3><p>${esc(timeLabel(future[0].start))}–${esc(timeLabel(future[0].end))} Central</p>${button('Edit show','edit-event',future[0].id)}</div></div>` : empty('No upcoming shows.','Add a show to publish it on the website.'))}${panel('Recent changes.',activityRows(4),button('All activity →','nav-activity'))}</div>`;
   }
   function renderMenu() {
-    return heading('Menu.','Edit the dishes and prices guests see. Marking a dish unavailable hides it on the website.',button('Add a dish','new-menu','','') + preview('menu.html','Review menu ↗')) +
-    searchBar('Find a dish','Name, category, or ingredient') + `<div class="row-list panel">${state.menu.map(i=>`<article data-search="${esc([i.name,i.category,i.description].join(' ').toLowerCase())}" class="list-row"><div class="row-main"><p class="eyebrow">${esc(i.category)}</p><h3>${esc(i.name)}</h3><p>${esc(i.description)}</p><strong>${esc(i.price || 'Ask for current pricing')}</strong></div><div class="row-actions">${pill(i.available ? 'Available' : 'Unavailable',i.available ? 'good':'warning')}${button('Edit','edit-menu',i.id,'secondary',`Edit ${i.name}`)}<button class="button quiet" data-action="toggle-menu" data-id="${esc(i.id)}" aria-label="${i.available ? 'Mark unavailable' : 'Make available'}: ${esc(i.name)}">${i.available ? 'Mark unavailable' : 'Make available'}</button></div></article>`).join('')}</div><div id="search-empty" hidden>${empty('No dishes found.','Try another name or clear the search.')}</div>`;
+    const scheduled=[...(state.scheduledChanges || [])].sort((a,b)=>`${a.date}T${a.time}`.localeCompare(`${b.date}T${b.time}`));
+    return heading('Menu.','Edit dishes and prices, or mark an item sold out to hide it from the guest menu.',button('Add a dish','new-menu','','') + preview('menu.html','Review menu ↗')) +
+    searchBar('Find a dish','Name, category, or ingredient') + `<div class="row-list panel">${state.menu.map(i=>`<article data-search="${esc([i.name,i.category,i.description].join(' ').toLowerCase())}" class="list-row"><div class="row-main"><p class="eyebrow">${esc(i.category)}</p><h3>${esc(i.name)}</h3><p>${esc(i.description)}</p><strong>${esc(i.price || 'Ask for current pricing')}</strong></div><div class="row-actions">${pill(i.available ? 'Available' : 'Sold out',i.available ? 'good':'warning')}${button('Edit','edit-menu',i.id,'secondary',`Edit ${i.name}`)}${button('Schedule change','schedule-menu',i.id,'secondary',`Schedule a change for ${i.name}`)}<button class="button quiet" data-action="toggle-menu" data-id="${esc(i.id)}" aria-label="${i.available ? 'Mark sold out' : 'Mark available'}: ${esc(i.name)}">${i.available ? 'Mark sold out' : 'Back in stock'}</button></div></article>`).join('')}</div><div id="search-empty" hidden>${empty('No dishes found.','Try another name or clear the search.')}</div>`+
+      panel('Scheduled menu changes.',scheduled.length?`<div class="row-list">${scheduled.map(change=>{const current=state.menu.find(item=>item.id===change.targetId);const scheduleStatus=M.scheduledChangeStatus(state,change);return listRow(current?.name || 'Removed menu item',`${esc(dateLabel(change.date))} at ${esc(timeLabel(change.time))} Central · ${esc(change.patch.price || 'No listed price')} · ${change.patch.available?'Available':'Sold out'}`,button('Remove','remove-scheduled-change',change.id,'quiet','Remove scheduled menu change'),pill(scheduleStatus.label,scheduleStatus.code==='live'||scheduleStatus.code==='applied'?'good':scheduleStatus.code==='blocked'?'warning':''));}).join('')}</div>`:empty('No scheduled changes.','Choose “Schedule change” on a dish to publish future pricing or availability automatically.'));
   }
   function editMenu(id) {
     const editState=state;
@@ -467,30 +480,46 @@
       const image=upload?await readPhoto(upload):(data.removeImage?'':item?.image || '');
       requireCurrentState(editState);
       const values = {name:required(data.name,'Dish name'),category:required(data.category,'Category'),price:data.price.trim(),description:data.description.trim(),available:!!data.available,image,imageAlt:data.imageAlt.trim()};
-      if(item) Object.assign(item,values); else { requireCollectionRoom(state.menu,M.limits.menuItems,'menu items'); state.menu.push({id:M.id('menu'),...values}); } await persist(`${item ? 'Updated' : 'Added'} ${values.name}`);
+      if(item) { M.recordChange(state,'menu',item.id,`Menu item: ${item.name}`,item); Object.assign(item,values); }
+      else { requireCollectionRoom(state.menu,M.limits.menuItems,'menu items'); state.menu.push({id:M.id('menu'),...values}); } await persist(`${item ? 'Updated' : 'Added'} ${values.name}`);
     });
+  }
+  function scheduleMenuChange(itemId) {
+    const item=state.menu.find(candidate=>candidate.id===itemId);
+    if(!item)throw new Error('That menu item is no longer available.');
+    const categories=[...new Set(state.menu.map(candidate=>candidate.category))];
+    openEditor('Schedule menu change',`<p class="notice">The saved values will replace this menu item at the selected Central time. Until then, guests keep seeing the current version.</p><div class="field-grid">${field('date','Publish date',dayKey(),'date',`required min="${dayKey()}"`)}${field('time','Publish time','11:00','time','required')}${field('name','Dish name',item.name,'text','required maxlength="100"')}${field('category','Category',item.category,'text','required maxlength="100" list="scheduled-menu-categories"')}<datalist id="scheduled-menu-categories">${categories.map(category=>`<option value="${esc(category)}"></option>`).join('')}</datalist>${field('price','Price / sizes',item.price,'text','maxlength="180"')}${area('description','Description',item.description)}${check('available','Available on the website',item.available)}</div>`,async data=>{
+      const patch={...item,name:required(data.name,'Dish name'),category:required(data.category,'Category'),price:data.price.trim(),description:data.description.trim(),available:!!data.available};
+      M.scheduleMenuChange(state,{targetId:item.id,date:data.date,time:data.time,patch});
+      await persist();
+    },'Schedule change');
   }
   function renderMusic() {
     const events = [...state.events].sort((a,b)=>a.date.localeCompare(b.date));
-    const fallbackNotice=sharedScheduleNeedsOfficialFallback(state.events)
+    const calendarCandidates=liveCalendarCandidates(state,baseline);
+    const fallbackNotice=!calendarCandidates.length && sharedScheduleNeedsOfficialFallback(state.events)
       ? '<p class="notice"><strong>No upcoming shows are published from this workspace.</strong> Add the next show before relying on the public calendar. The records below remain available for editing.</p>'
       : '';
-    return heading('Live music.','Add or edit artists, photos, dates, and set times.',button('Add a show','new-event','','') + preview('music.html','Review calendar ↗')) +
-      `<p class="notice">Successful saves update the live music calendar on this website.</p>${fallbackNotice}<div class="card-grid">${events.map(e=>`<article class="item-card event-card"><div class="photo-tile"><img src="${esc(safeImage(e.image))}" alt="${esc(e.name)}" loading="lazy"></div><div class="item-body"><div class="item-meta"><time datetime="${esc(e.date)}">${esc(dateLabel(e.date))}</time>${pill(e.status,e.status === 'Cancelled' ? 'warning' : 'good')}</div><h2>${esc(e.name)}</h2><p>${esc(e.genre || 'Live music')}</p><strong>${esc(timeLabel(e.start))}–${esc(timeLabel(e.end))} Central</strong><div class="row-actions">${button('Edit show','edit-event',e.id,'secondary',`Edit ${e.name}`)}${button(e.status === 'Cancelled' ? 'Restore show' : 'Cancel show',e.status === 'Cancelled' ? 'restore-event':'cancel-event',e.id,'quiet',`${e.status === 'Cancelled' ? 'Restore' : 'Cancel'} ${e.name}`)}</div></div></article>`).join('')}</div>${!events.length ? empty('No shows yet.','Add the first show to your calendar.') : ''}`;
+    const imports=calendarCandidates.length?panel('From the live calendar.',`<p class="muted">Open a current listing to add cover, seating, age, artist, or ticket details. Nothing is copied into the workspace until you save.</p><div class="row-list">${calendarCandidates.map(event=>listRow(event.name,`${esc(dateLabel(event.date))} · ${esc(timeLabel(event.start))}–${esc(timeLabel(event.end))} Central`,button('Add details','import-live-event',event.id,'secondary',`Add details for ${event.name}`),pill(event.genre || 'Live music'))).join('')}</div>`):'';
+    return heading('Live music.','Add or edit artists, photos, dates, set times, and guest details.',button('Add a show','new-event','','') + preview('music.html','Review calendar ↗')) +
+      `<p class="notice">Successful saves update the live music calendar on this website.</p>${fallbackNotice}${imports}<div class="card-grid">${events.map(e=>`<article class="item-card event-card"><div class="photo-tile"><img src="${esc(safeImage(e.image))}" alt="${esc(e.name)}" loading="lazy"></div><div class="item-body"><div class="item-meta"><time datetime="${esc(e.date)}">${esc(dateLabel(e.date))}</time>${pill(e.status,e.status === 'Cancelled' ? 'warning' : 'good')}</div><h2>${esc(e.name)}</h2><p>${esc(e.genre || 'Live music')}</p><strong>${esc(timeLabel(e.start))}–${esc(timeLabel(e.end))} Central</strong>${[e.cover,e.seating,e.age].filter(Boolean).length?`<p>${[e.cover,e.seating,e.age].filter(Boolean).map(esc).join(' · ')}</p>`:''}<div class="row-actions">${button('Edit show','edit-event',e.id,'secondary',`Edit ${e.name}`)}${button(e.status === 'Cancelled' ? 'Restore show' : 'Cancel show',e.status === 'Cancelled' ? 'restore-event':'cancel-event',e.id,'quiet',`${e.status === 'Cancelled' ? 'Restore' : 'Cancel'} ${e.name}`)}</div></div></article>`).join('')}</div>${!events.length&&!calendarCandidates.length ? empty('No shows yet.','Add the first show to your calendar.') : ''}`;
   }
-  function editEvent(id) {
+  function editEvent(id, sourceEvent=null) {
     const editState = state;
     const item = state.events.find(i=>i.id===id);
+    const seed = item || sourceEvent;
     const photos = [...new Map([...(baseline?.events || []),...state.events].map(e=>[e.image,[e.image,e.name]])).values()]; photos.unshift(['assets/stage.webp','Tolbert’s stage']);
-    if(item?.image && !photos.some(p=>p[0]===item.image)) photos.unshift([item.image,'Current photo']);
-    openEditor(item ? 'Edit the show' : 'Add a show',`<div class="field-grid">${field('name','Artist / band name',item?.name,'text','required maxlength="120"')}${field('genre','Genre / short description',item?.genre,'text','maxlength="140"')}${field('date','Show date',item?.date || dayKey(),'date','required')}${select('status','Status',['Scheduled','Cancelled'],item?.status || 'Scheduled')}${field('start','Set starts',inputTime(item?.start),'time','required')}${field('end','Set ends',inputTime(item?.end || '22:00'),'time','required')}${select('image','Artist photograph',photos,item?.image || 'assets/stage.webp')}${field('upload','Or upload a photograph','','file','accept="image/png,image/jpeg,image/webp"')}<p class="field full muted">Use a photo of the actual artist. Images are shown in full, with dates and names outside the photograph. Choose a PNG, JPEG, or WebP up to 15 MB; the workspace resizes it automatically.</p></div>`,async data=>{
+    if(seed?.image && !photos.some(p=>p[0]===seed.image)) photos.unshift([seed.image,seed.name || 'Current photo']);
+    openEditor(item ? 'Edit the show' : sourceEvent ? 'Add details from live calendar' : 'Add a show',`${sourceEvent?'<p class="notice">This listing came from the current calendar. Review it, add any useful details, and save only when it is ready.</p>':''}<div class="field-grid">${field('name','Artist / band name',seed?.name,'text','required maxlength="120"')}${field('genre','Genre / short description',seed?.genre,'text','maxlength="140"')}${field('date','Show date',seed?.date || dayKey(),'date','required')}${select('status','Status',['Scheduled','Cancelled'],seed?.status || 'Scheduled')}${field('start','Set starts',inputTime(seed?.start),'time','required')}${field('end','Set ends',inputTime(seed?.end || '22:00'),'time','required')}${field('cover','Cover charge',seed?.cover,'text','maxlength="240" placeholder="No cover or $10 at the door"')}${field('seating','Seating details',seed?.seating,'text','maxlength="240" placeholder="First come, first served"')}${field('age','Age policy',seed?.age,'text','maxlength="80" placeholder="All ages"')}${field('artistUrl','Artist website',seed?.artistUrl,'url','maxlength="500" placeholder="https://…"')}${field('ticketUrl','Ticket link',seed?.ticketUrl,'url','maxlength="500" placeholder="https://…"')}${select('image','Artist photograph',photos,seed?.image || 'assets/stage.webp')}${field('upload','Or upload a photograph','','file','accept="image/png,image/jpeg,image/webp"')}<p class="field full muted">Use a photo of the actual artist. Images are shown in full, with dates and names outside the photograph. Choose a PNG, JPEG, or WebP up to 15 MB; the workspace resizes it automatically.</p></div>`,async data=>{
       const name = required(data.name,'Artist name'); let image = data.image;
       const upload = $('input[name=upload]',form).files[0];
       if(upload) image=await readPhoto(upload);
       requireCurrentState(editState);
       if(data.start === data.end) throw new Error('Start and end times must be different. A set ending earlier than it starts is treated as ending the next day.');
-      const values = {name,genre:data.genre.trim(),date:data.date,start:data.start,end:data.end,image,status:data.status};
-      if(item) Object.assign(item,values); else { requireCollectionRoom(state.events,M.limits.events,'shows'); state.events.push({id:M.id('show'),...values}); } await persist(`${item ? 'Updated' : 'Added'} show: ${name}`);
+      for(const key of ['artistUrl','ticketUrl']){const value=String(data[key] || '').trim();if(value){let url;try{url=new URL(value);}catch{throw new Error(`${key==='artistUrl'?'Artist website':'Ticket link'} must be a complete HTTPS address.`);}if(url.protocol!=='https:')throw new Error(`${key==='artistUrl'?'Artist website':'Ticket link'} must start with https://.`);}}
+      const values = {name,genre:data.genre.trim(),date:data.date,start:data.start,end:data.end,image,status:data.status,cover:data.cover.trim(),seating:data.seating.trim(),age:data.age.trim(),artistUrl:data.artistUrl.trim(),ticketUrl:data.ticketUrl.trim()};
+      if(item) { M.recordChange(state,'event',item.id,`Show: ${item.name}`,item); Object.assign(item,values); }
+      else { requireCollectionRoom(state.events,M.limits.events,'shows'); state.events.push({id:sourceEvent?.id?.startsWith('feed-') ? sourceEvent.id : M.id('show'),...values}); } await persist(`${item ? 'Updated' : sourceEvent ? 'Added details for' : 'Added'} show: ${name}`);
     });
   }
   function renderHours() {
@@ -565,7 +594,17 @@
     openEditor(item?'Edit team entry':'Add team entry',`<p class="notice">No invitation or account will be created.</p><div class="field-grid">${field('name','Name',item?.name,'text','required maxlength="100"')}${item?.id==='steven'?'<p class="muted full">Steven keeps full owner access. This changes the display name; the login remains Steven.</p>':select('role','Role',['Owner','Manager','Editor'],item?.role || 'Editor')+select('status','Status',['Active','Inactive'],item?.status || 'Active')}</div>`,async data=>{const values={name:required(data.name,'Name'),role:item?.id==='steven'?'Owner':data.role,status:item?.id==='steven'?'Active':data.status};if(item)Object.assign(item,values);else {requireCollectionRoom(state.team,M.limits.teamMembers,'team members');state.team.push({id:M.id('team'),...values});}await persist(`Updated team entry: ${values.name}`);});
   }
   function activityRows(limit=100) { return state.activity.length ? `<div class="row-list">${state.activity.slice(0,limit).map(a=>`<div class="activity-row"><span class="user-avatar" aria-hidden="true">S</span><div><strong>${esc(a.message)}</strong><p>Steven · ${new Date(a.at || a.timestamp || a.createdAt).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</p></div></div>`).join('')}</div>` : empty('No activity yet.','Saved edits and order actions will appear here.'); }
-  function renderActivity() { return heading('Activity.','The latest 100 saved actions from every signed-in device.')+panel('Activity.',activityRows()); }
+  function renderActivity() {
+    const versions=(state.changeHistory || []).map(entry=>{
+      const collection=entry.targetType==='menu'?state.menu:state.events;
+      const target=collection.find(item=>item.id===entry.targetId);
+      return listRow(entry.label,`${esc(target?.name || 'Item removed')} · ${new Date(entry.createdAt).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}`,target?button('Restore this version','restore-change',entry.id,'secondary',`Restore ${entry.label}`):pill('Item removed'));
+    }).join('');
+    return heading('Activity.','Review guest interest, saved actions, and restorable versions.')+
+      '<div id="guest-report"></div>'+
+      panel('Restorable versions.',versions||empty('No earlier versions yet.','Editing a menu item or show will preserve the previous version here.'))+
+      panel('Recent changes.',activityRows());
+  }
   function renderSettings() {
     return heading('Settings.','Update contact details, the homepage notice, and your password.',preview())+
       renderInlineRecovery('settings')+
@@ -578,10 +617,19 @@
     const editableFields=catalog.fields.filter(f=>!f.ownerHidden);
     const editableImages=catalog.images.filter(image=>!image.ownerHidden);
     const groups=[...new Set(editableFields.map(f=>f.group || 'Website text'))];
-    return heading('Website.','Edit the text, links, and photographs that appear on the public website.',preview())+
+    const promotions=[...(state.promotions || [])].sort((a,b)=>`${a.startDate}T${a.startTime}`.localeCompare(`${b.startDate}T${b.startTime}`));
+    return heading('Website.','Edit the text, links, photographs, and timed promotions that appear on the public website.',button('Schedule promotion','new-promotion','','')+preview())+
       `<p class="notice">Successful saves update the public website and sync across devices.</p>`+
+      panel('Scheduled promotions.',promotions.length?`<div class="row-list">${promotions.map(promotion=>listRow(promotion.title,`${esc(dateLabel(promotion.startDate))} ${esc(timeLabel(promotion.startTime))} through ${esc(dateLabel(promotion.endDate))} ${esc(timeLabel(promotion.endTime))} Central · ${promotion.enabled?'Enabled':'Paused'}`,button('Edit','edit-promotion',promotion.id,'secondary',`Edit ${promotion.title}`)+button('Remove','remove-promotion',promotion.id,'quiet',`Remove ${promotion.title}`),pill(promotion.enabled?'Scheduled':'Paused',promotion.enabled?'good':''))).join('')}</div>`:empty('No timed promotions.','Schedule a message to appear and expire automatically.'))+
       `<div class="card-grid">${groups.map(group=>panel(esc(group),`<p>${editableFields.filter(f=>(f.group || 'Website text')===group).map(f=>esc(f.label)).join(' · ')}</p>${button('Edit text','edit-content',group,'secondary',`Edit ${group} website text`)}`)).join('')}</div>`+
       `<section class="website-photo-section"><h2>Website photographs</h2><div class="card-grid">${editableImages.map(image=>`<article class="item-card"><img class="editor-photo" src="${esc(safeImage(state.settings.images?.[image.key] || image.defaultValue))}" alt="${esc(image.label)}"><h3>${esc(image.label)}</h3>${button('Change photograph','edit-photo',image.key,'secondary',`Change photograph: ${image.label}`)}</article>`).join('')}</div></section>`;
+  }
+  function editPromotion(id) {
+    const item=(state.promotions || []).find(entry=>entry.id===id);
+    openEditor(item?'Edit promotion':'Schedule promotion',`<p class="notice">Enabled promotions appear only between the selected Central times and then disappear automatically.</p><div class="field-grid">${field('title','Short heading',item?.title,'text','required maxlength="120"')}${area('message','Message',item?.message,'required maxlength="500"')}${field('startDate','Starts on',item?.startDate || dayKey(),'date','required')}${field('startTime','Starts at',item?.startTime || '11:00','time','required')}${field('endDate','Ends on',item?.endDate || dayKey(),'date','required')}${field('endTime','Ends at',item?.endTime || '23:59','time','required')}${field('linkLabel','Optional link label',item?.linkLabel,'text','maxlength="60" placeholder="See the menu"')}${field('linkUrl','Optional link address',item?.linkUrl,'url','maxlength="500" placeholder="https://…"')}${check('enabled','Publish automatically during this time',item?.enabled ?? true)}</div>`,async data=>{
+      M.upsertPromotion(state,{id:item?.id,title:data.title,message:data.message,startDate:data.startDate,startTime:data.startTime,endDate:data.endDate,endTime:data.endTime,linkLabel:data.linkLabel,linkUrl:data.linkUrl,enabled:!!data.enabled});
+      await persist();
+    },item?'Save promotion':'Schedule promotion');
   }
   function editContent(group) {
     const fields=window.OwnerContent.fields.filter(f=>!f.ownerHidden && (f.group || 'Website text')===group);
@@ -658,10 +706,16 @@
     if(action.startsWith('nav-')){navigate(action.slice(4));return;}
     const handlers={
       'new-menu':()=>editMenu(), 'edit-menu':()=>editMenu(id),
-      'toggle-menu':async()=>{const i=state.menu.find(i=>i.id===id);i.available=!i.available;await persist(`${i.available?'Made available':'Marked unavailable'}: ${i.name}`);},
+      'schedule-menu':()=>scheduleMenuChange(id),
+      'remove-scheduled-change':()=>{const change=(state.scheduledChanges || []).find(entry=>entry.id===id);const currentStatus=change?M.scheduledChangeStatus(state,change):{code:'missing'};confirmation('Remove scheduled change?',currentStatus.code==='live'?'<p>This change is live on the guest website. Removing it will immediately return that dish to its saved base version.</p>':'<p>The saved menu item will remain unchanged.</p>',async()=>{M.removeScheduledChange(state,id);await persist();},'Remove scheduled change');},
+      'toggle-menu':async()=>{const i=state.menu.find(i=>i.id===id);M.recordChange(state,'menu',i.id,`Menu availability: ${i.name}`,i);i.available=!i.available;await persist(`${i.available?'Marked available':'Marked sold out'}: ${i.name}`);},
       'new-event':()=>editEvent(), 'edit-event':()=>editEvent(id),
-      'cancel-event':()=>{const i=state.events.find(i=>i.id===id);confirmation('Cancel this show?',`<p><strong>${esc(i.name)}</strong> · ${esc(dateLabel(i.date))}</p><p>It will be removed from the website. You can restore it later.</p>`,async()=>{i.status='Cancelled';await persist(`Cancelled show: ${i.name}`);},'Cancel show');},
-      'restore-event':async()=>{const i=state.events.find(i=>i.id===id);i.status='Scheduled';await persist(`Restored show: ${i.name}`);},
+      'import-live-event':()=>{const sourceEvent=(baseline.events || []).find(event=>event.id===id);if(!sourceEvent)throw new Error('That live-calendar listing is no longer available. Refresh and try again.');if(state.events.some(event=>eventMatchKey(event)===eventMatchKey(sourceEvent)))throw new Error('That show already has a saved workspace entry.');editEvent('',sourceEvent);},
+      'cancel-event':()=>{const i=state.events.find(i=>i.id===id);confirmation('Cancel this show?',`<p><strong>${esc(i.name)}</strong> · ${esc(dateLabel(i.date))}</p><p>It will be removed from the website. You can restore it later.</p>`,async()=>{M.recordChange(state,'event',i.id,`Show status: ${i.name}`,i);i.status='Cancelled';await persist(`Cancelled show: ${i.name}`);},'Cancel show');},
+      'restore-event':async()=>{const i=state.events.find(i=>i.id===id);M.recordChange(state,'event',i.id,`Show status: ${i.name}`,i);i.status='Scheduled';await persist(`Restored show: ${i.name}`);},
+      'restore-change':()=>confirmation('Restore this earlier version?','<p>The current version remains available in the history so you can undo the restoration.</p>',async()=>{M.restoreChange(state,id);await persist();},'Restore version'),
+      'new-promotion':()=>editPromotion(), 'edit-promotion':()=>editPromotion(id),
+      'remove-promotion':()=>confirmation('Remove this promotion?','<p>It will no longer appear on the public website.</p>',async()=>{M.removePromotion(state,id);await persist();},'Remove promotion'),
       'new-exception':()=>editException(), 'edit-exception':()=>editException(id),
       'remove-exception':()=>confirmation('Remove special hours?','<p>The weekly schedule will apply to this date again.</p>',async()=>{state.exceptions=state.exceptions.filter(e=>e.id!==id);await persist('Removed special hours');},'Remove special hours'),
       'new-stock':()=>editStock(), 'edit-stock':()=>editStock(id),
@@ -760,10 +814,26 @@
       if(!M||!API)throw new Error('The owner workspace could not load. Refresh this page.');
       const packagedPhotos = (async()=>{try {
         const responses=await Promise.all([fetch('menu-data.json', {cache:'no-store'}),fetch('events.json', {cache:'no-store'})]);
-        if(responses.every(r=>r.ok)){const [menu,events]=await Promise.all(responses.map(r=>r.json()));baseline=M.createState(menu,events);}
+        if(responses.every(r=>r.ok)){const [menu,events]=await Promise.all(responses.map(r=>r.json()));const useFeed=rows=>{
+            const seed=M.createState(menu,rows);
+            seed.events.forEach((event,index)=>{
+              const raw=rows[index];
+              if(Number.isSafeInteger(Number(raw.id))) event.id='feed-'+raw.id;
+              const local=events.find(photo=>eventMatchKey(photo)===eventMatchKey(raw));
+              event.image=local?.image || 'assets/stage.webp';
+            });
+            baseline=seed;
+          };
+          useFeed(events);
+          if (typeof CalendarData!=='undefined') {
+            const live=CalendarData.validateSchedule(await CalendarData.fetchEvents(events));
+            if(live.length)useFeed(live);
+          }
+        }
       } catch { /* Shared state remains editable without the optional packaged-photo list. */ }})();
       if(API.session()){applyWorkspace(await API.getWorkspace());showOwner();}
       await packagedPhotos;
+      if(loggedIn && ['overview','music'].includes(view) && !dialog.open && !saving && !filter) render();
     }catch(error){if(error?.status===401)API.clearSession();showLogin(error.message);}
   }
   window.addEventListener('focus',()=>{if(loggedIn&&!dialog.open&&!saving)refreshWorkspace({quiet:true});});

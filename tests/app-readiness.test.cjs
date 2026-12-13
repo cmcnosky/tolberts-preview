@@ -13,6 +13,7 @@ class FakeElement {
     this.hidden = false;
     this.href = '';
     this.open = false;
+    this.elements = {date:{}, email:{}};
   }
 
   addEventListener(type, listener) {
@@ -30,6 +31,7 @@ class FakeElement {
     for (const listener of this.listeners.get(type) || []) listener(event);
   }
 
+  querySelector() { return new FakeElement(); }
   focus() {}
   select() {}
   setCustomValidity() {}
@@ -41,6 +43,10 @@ test('group inquiry binds before shared content resolves and refreshes authorita
   const selectors = new Map([
     ['#today-hours', new FakeElement()],
     ['#inquiry-open', new FakeElement()],
+    ['#inquiry-receipt', Object.assign(new FakeElement(), {hidden:true})],
+    ['#inquiry-done', new FakeElement()],
+    ['#request-status', new FakeElement()],
+    ['#reply-address', new FakeElement()],
     ['input[name="date"]', new FakeElement()],
     ['#inquiry-dialog', new FakeElement()],
     ['#inquiry-form', new FakeElement()],

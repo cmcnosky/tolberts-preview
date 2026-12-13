@@ -60,6 +60,9 @@
   const MAX_TEAM_MEMBERS = 500;
   const MAX_ACTIVITY = 100;
   const MAX_SHIFTS = 1000;
+  const MAX_SCHEDULED_CHANGES = 500;
+  const MAX_PROMOTIONS = 100;
+  const MAX_CHANGE_HISTORY = 100;
   // These match the owner form controls. Backup imports and API saves must
   // obey the same contract even when browser maxlength checks are bypassed.
   const MAX_MENU_NAME_LENGTH = 100;
@@ -69,6 +72,9 @@
   const MAX_IMAGE_ALT_LENGTH = 240;
   const MAX_EVENT_NAME_LENGTH = 120;
   const MAX_GENRE_LENGTH = 140;
+  const MAX_EVENT_DETAIL_LENGTH = 240;
+  const MAX_EVENT_AGE_LENGTH = 80;
+  const MAX_URL_LENGTH = 500;
   const MAX_EXCEPTION_LABEL_LENGTH = 100;
   const MAX_INVENTORY_NAME_LENGTH = 100;
   const MAX_VENDOR_LENGTH = 100;
@@ -86,6 +92,7 @@
   const MAX_IMAGE_FIELDS = 30;
   const MAX_IMAGE_TOTAL_LENGTH = 2500000;
   const SAFE_FIELD_KEY = /^[a-z][a-z0-9._-]{0,119}$/i;
+  const SCHEDULE_TARGETS = new Set(["menu"]);
 
   function clone(value) {
     return JSON.parse(JSON.stringify(value));
@@ -149,6 +156,68 @@
     if (typeof value !== "string") return false;
     const parsed = new Date(value);
     return !Number.isNaN(parsed.getTime()) && parsed.toISOString() === value;
+  }
+
+  function isOptionalHttpsUrl(value) {
+    if (typeof value !== "string" || value.length > MAX_URL_LENGTH) return false;
+    if (!value) return true;
+    try {
+      return new URL(value).protocol === "https:";
+    } catch {
+      return false;
+    }
+  }
+
+  function isMenuSnapshot(value) {
+    return isPlainRecord(value) && hasStrings(value, ["category", "name", "description", "price"]) &&
+      isBoundedString(value.category, MAX_CATEGORY_LENGTH, true) &&
+      isBoundedString(value.name, MAX_MENU_NAME_LENGTH, true) &&
+      isBoundedString(value.description, MAX_DESCRIPTION_LENGTH) &&
+      isBoundedString(value.price, MAX_PRICE_LENGTH) && typeof value.available === "boolean" &&
+      (!owns(value, "image") || (typeof value.image === "string" && (!value.image || isStoredImage(value.image)))) &&
+      (!owns(value, "imageAlt") || isBoundedString(value.imageAlt, MAX_IMAGE_ALT_LENGTH));
+  }
+
+  function isEventSnapshot(value) {
+    return isPlainRecord(value) && hasStrings(value, ["name", "genre", "date", "start", "end", "image", "status"]) &&
+      isBoundedString(value.name, MAX_EVENT_NAME_LENGTH, true) && isBoundedString(value.genre, MAX_GENRE_LENGTH) &&
+      isCivilDate(value.date) && isClock(value.start) && isClock(value.end) && value.start !== value.end &&
+      isStoredImage(value.image) && EVENT_STATUSES.has(value.status) &&
+      ["cover", "seating"].every(field => !owns(value, field) || isBoundedString(value[field], MAX_EVENT_DETAIL_LENGTH)) &&
+      (!owns(value, "age") || isBoundedString(value.age, MAX_EVENT_AGE_LENGTH)) &&
+      ["artistUrl", "ticketUrl"].every(field => !owns(value, field) || isOptionalHttpsUrl(value[field]));
+  }
+
+  function optionalOperationsAreValid(value) {
+    const scheduledChanges = owns(value, "scheduledChanges") ? value.scheduledChanges : [];
+    const promotions = owns(value, "promotions") ? value.promotions : [];
+    const changeHistory = owns(value, "changeHistory") ? value.changeHistory : [];
+    if (![scheduledChanges, promotions, changeHistory].every(Array.isArray) ||
+        scheduledChanges.length > MAX_SCHEDULED_CHANGES || promotions.length > MAX_PROMOTIONS ||
+        changeHistory.length > MAX_CHANGE_HISTORY ||
+        !hasUniqueSafeIds(scheduledChanges) || !hasUniqueSafeIds(promotions) || !hasUniqueSafeIds(changeHistory)) return false;
+    const scheduledValid = scheduledChanges.every(change =>
+      isPlainRecord(change) && hasStrings(change, ["id", "targetType", "targetId", "date", "time", "createdAt"]) &&
+      SCHEDULE_TARGETS.has(change.targetType) && SAFE_ID.test(change.targetId) &&
+      value.menu.some(item => item.id === change.targetId) && isCivilDate(change.date) && is24HourClock(change.time) &&
+      isIsoTimestamp(change.createdAt) && isMenuSnapshot(change.base) && isMenuSnapshot(change.patch)
+    );
+    const promotionsValid = promotions.every(promotion =>
+      isPlainRecord(promotion) && hasStrings(promotion, ["id", "title", "message", "startDate", "startTime", "endDate", "endTime", "linkLabel", "linkUrl"]) &&
+      isBoundedString(promotion.title, 120, true) && isBoundedString(promotion.message, 500, true) &&
+      isCivilDate(promotion.startDate) && is24HourClock(promotion.startTime) &&
+      isCivilDate(promotion.endDate) && is24HourClock(promotion.endTime) &&
+      `${promotion.endDate}T${promotion.endTime}` > `${promotion.startDate}T${promotion.startTime}` &&
+      isBoundedString(promotion.linkLabel, 60) && isOptionalHttpsUrl(promotion.linkUrl) &&
+      (!promotion.linkUrl || Boolean(promotion.linkLabel)) && typeof promotion.enabled === "boolean"
+    );
+    const historyValid = changeHistory.every(entry =>
+      isPlainRecord(entry) && hasStrings(entry, ["id", "targetType", "targetId", "label", "createdAt"]) &&
+      ["menu", "event"].includes(entry.targetType) && SAFE_ID.test(entry.targetId) &&
+      isBoundedString(entry.label, 160, true) && isIsoTimestamp(entry.createdAt) &&
+      (entry.targetType === "menu" ? isMenuSnapshot(entry.before) : isEventSnapshot(entry.before))
+    );
+    return scheduledValid && promotionsValid && historyValid;
   }
 
   function isStoredImage(value) {
@@ -277,7 +346,10 @@
       isBoundedString(event.name, MAX_EVENT_NAME_LENGTH, true) &&
       isBoundedString(event.genre, MAX_GENRE_LENGTH) &&
       isCivilDate(event.date) && isClock(event.start) && isClock(event.end) &&
-      event.start !== event.end && isStoredImage(event.image) && EVENT_STATUSES.has(event.status)
+      event.start !== event.end && isStoredImage(event.image) && EVENT_STATUSES.has(event.status) &&
+      ["cover", "seating"].every(field => !owns(event, field) || isBoundedString(event[field], MAX_EVENT_DETAIL_LENGTH)) &&
+      (!owns(event, "age") || isBoundedString(event.age, MAX_EVENT_AGE_LENGTH)) &&
+      ["artistUrl", "ticketUrl"].every(field => !owns(event, field) || isOptionalHttpsUrl(event[field]))
     );
     const validClock = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
     const hoursValid = value.hours.length === DAYS.length &&
@@ -332,7 +404,7 @@
       isBoundedString(entry.message, MAX_ACTIVITY_MESSAGE_LENGTH, true) && isIsoTimestamp(entry.createdAt)
     );
     const shiftsValid = shiftsAreValid(shifts, value.team);
-    return menuValid && eventsValid && hoursValid && exceptionsValid && inventoryValid && ordersValid && teamValid && activityValid && shiftsValid;
+    return menuValid && eventsValid && hoursValid && exceptionsValid && inventoryValid && ordersValid && teamValid && activityValid && shiftsValid && optionalOperationsAreValid(value);
   }
 
   function id(prefix) {
@@ -374,6 +446,9 @@
       orders: [],
       team: [{ id: "steven", name: "Steven Ryan", role: "Owner", status: "Active" }],
       shifts: [],
+      scheduledChanges: [],
+      promotions: [],
+      changeHistory: [],
       activity: [],
       settings: {
         phone: "(817) 421-4888",
@@ -484,6 +559,176 @@
     const member = state.team.find((candidate) => candidate.id === removed.memberId);
     addActivity(state, `Removed shift for ${member ? member.name : "demo teammate"} on ${removed.date}.`);
     return clone(removed);
+  }
+
+  function menuSnapshot(item) {
+    const snapshot = {
+      category: String(item?.category || ""), name: String(item?.name || ""),
+      description: String(item?.description || ""), price: String(item?.price || ""),
+      available: item?.available !== false
+    };
+    if (owns(item || {}, "image")) snapshot.image = String(item.image || "");
+    if (owns(item || {}, "imageAlt")) snapshot.imageAlt = String(item.imageAlt || "");
+    return snapshot;
+  }
+
+  function eventSnapshot(event) {
+    const snapshot = {
+      name: String(event?.name || ""), genre: String(event?.genre || ""), date: String(event?.date || ""),
+      start: String(event?.start || ""), end: String(event?.end || ""), image: String(event?.image || ""),
+      status: String(event?.status || "Scheduled")
+    };
+    ["cover", "seating", "age", "artistUrl", "ticketUrl"].forEach(field => {
+      if (owns(event || {}, field)) snapshot[field] = String(event[field] || "");
+    });
+    return snapshot;
+  }
+
+  function recordChange(state, targetType, targetId, label, before) {
+    if (!state || !["menu", "event"].includes(targetType) || !SAFE_ID.test(String(targetId || ""))) {
+      throw new Error("A valid change target is required.");
+    }
+    const snapshot = targetType === "menu" ? menuSnapshot(before) : eventSnapshot(before);
+    if (!(targetType === "menu" ? isMenuSnapshot(snapshot) : isEventSnapshot(snapshot))) {
+      throw new Error("The previous values could not be saved for restoration.");
+    }
+    if (!Array.isArray(state.changeHistory)) state.changeHistory = [];
+    state.changeHistory.unshift({
+      id: id("history"), targetType, targetId, label: String(label || "Saved change").trim().slice(0, 160),
+      createdAt: new Date().toISOString(), before: snapshot
+    });
+    if (state.changeHistory.length > MAX_CHANGE_HISTORY) state.changeHistory.length = MAX_CHANGE_HISTORY;
+    return state.changeHistory[0];
+  }
+
+  function restoreChange(state, historyId) {
+    if (!isUsableState(state)) throw new TypeError("A valid owner demo state is required.");
+    const entry = (state.changeHistory || []).find(candidate => candidate.id === historyId);
+    if (!entry) throw new Error("That saved version is no longer available.");
+    const collection = entry.targetType === "menu" ? state.menu : state.events;
+    const target = collection.find(candidate => candidate.id === entry.targetId);
+    if (!target) throw new Error("The original item no longer exists.");
+    const current = clone(target);
+    const optionalFields = entry.targetType === "menu"
+      ? ["image", "imageAlt"]
+      : ["cover", "seating", "age", "artistUrl", "ticketUrl"];
+    optionalFields.forEach(field => { delete target[field]; });
+    Object.assign(target, clone(entry.before));
+    recordChange(state, entry.targetType, entry.targetId, `Before restoring ${entry.label}`, current);
+    addActivity(state, `Restored an earlier version of ${target.name}.`);
+    return target;
+  }
+
+  function scheduleMenuChange(state, input) {
+    if (!isUsableState(state)) throw new TypeError("A valid owner demo state is required.");
+    if ((state.scheduledChanges || []).length >= MAX_SCHEDULED_CHANGES) throw new Error("Too many scheduled changes are saved.");
+    const targetId = String(input?.targetId || "").trim();
+    const target = state.menu.find(item => item.id === targetId);
+    if (!target) throw new Error("Choose a current menu item.");
+    if ((state.scheduledChanges || []).some(change => change.targetType === "menu" && change.targetId === targetId)) {
+      throw new Error("This item already has a scheduled change. Remove it before scheduling a replacement.");
+    }
+    const change = {
+      id: id("scheduled"), targetType: "menu", targetId,
+      date: String(input?.date || "").trim(), time: String(input?.time || "").trim(),
+      createdAt: new Date().toISOString(), base: menuSnapshot(target), patch: menuSnapshot(input?.patch || {})
+    };
+    const candidate = clone(state);
+    if (!Array.isArray(candidate.scheduledChanges)) candidate.scheduledChanges = [];
+    candidate.scheduledChanges.push(change);
+    if (!isUsableState(candidate)) throw new Error("Check the scheduled date, time, and menu values.");
+    if (!Array.isArray(state.scheduledChanges)) state.scheduledChanges = [];
+    state.scheduledChanges.push(change);
+    addActivity(state, `Scheduled a menu change for ${target.name} on ${change.date} at ${change.time} Central.`);
+    return change;
+  }
+
+  function removeScheduledChange(state, changeId) {
+    if (!isUsableState(state)) throw new TypeError("A valid owner demo state is required.");
+    const index = (state.scheduledChanges || []).findIndex(change => change.id === changeId);
+    if (index < 0) throw new Error("That scheduled change is no longer available.");
+    const [removed] = state.scheduledChanges.splice(index, 1);
+    addActivity(state, "Removed a scheduled menu change.");
+    return removed;
+  }
+
+  function chicagoMinuteKey(now = Date.now()) {
+    const date = now instanceof Date ? now : new Date(now);
+    if (Number.isNaN(date.getTime())) throw new Error("A valid current time is required.");
+    const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+    }).formatToParts(date).map(part => [part.type, part.value]));
+    return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
+  }
+
+  function applyDueOperations(state, now = Date.now(), options = {}) {
+    if (!isUsableState(state)) throw new TypeError("A valid owner demo state is required.");
+    const effective = clone(state);
+    const minuteKey = chicagoMinuteKey(now);
+    [...(effective.scheduledChanges || [])]
+      .sort((left, right) => `${left.date}T${left.time}`.localeCompare(`${right.date}T${right.time}`))
+      .filter(change => `${change.date}T${change.time}` <= minuteKey)
+      .forEach(change => {
+        const item = effective.menu.find(candidate => candidate.id === change.targetId);
+        if (item && JSON.stringify(menuSnapshot(item)) === JSON.stringify(change.base)) {
+          const keepId = item.id;
+          Object.assign(item, clone(change.patch));
+          item.id = keepId;
+        }
+      });
+    if (options.publicView === true) {
+      effective.promotions = (effective.promotions || []).filter(promotion => promotion.enabled &&
+        `${promotion.startDate}T${promotion.startTime}` <= minuteKey && minuteKey < `${promotion.endDate}T${promotion.endTime}`);
+    }
+    return effective;
+  }
+
+  function scheduledChangeStatus(state, change, now = Date.now()) {
+    if (!isUsableState(state) || !(state.scheduledChanges || []).some(entry => entry.id === change?.id)) {
+      return {code: "missing", label: "Unavailable"};
+    }
+    if (`${change.date}T${change.time}` > chicagoMinuteKey(now)) return {code: "pending", label: "Scheduled"};
+    const item = state.menu.find(candidate => candidate.id === change.targetId);
+    if (!item) return {code: "blocked", label: "Needs review"};
+    const current = JSON.stringify(menuSnapshot(item));
+    if (current === JSON.stringify(change.base)) return {code: "live", label: "Live now"};
+    if (current === JSON.stringify(change.patch)) return {code: "applied", label: "Applied"};
+    return {code: "blocked", label: "Blocked by a later edit"};
+  }
+
+  function upsertPromotion(state, input) {
+    if (!isUsableState(state)) throw new TypeError("A valid owner demo state is required.");
+    const requestedId = String(input?.id || "").trim();
+    const existingIndex = requestedId ? (state.promotions || []).findIndex(entry => entry.id === requestedId) : -1;
+    if (requestedId && existingIndex < 0) throw new Error("Promotion not found.");
+    if (existingIndex < 0 && (state.promotions || []).length >= MAX_PROMOTIONS) throw new Error("Too many promotions are saved.");
+    const promotion = {
+      id: requestedId || id("promotion"), title: String(input?.title || "").trim(),
+      message: String(input?.message || "").trim(), startDate: String(input?.startDate || "").trim(),
+      startTime: String(input?.startTime || "").trim(), endDate: String(input?.endDate || "").trim(),
+      endTime: String(input?.endTime || "").trim(), linkLabel: String(input?.linkLabel || "").trim(),
+      linkUrl: String(input?.linkUrl || "").trim(), enabled: input?.enabled !== false
+    };
+    const candidate = clone(state);
+    if (!Array.isArray(candidate.promotions)) candidate.promotions = [];
+    if (existingIndex >= 0) candidate.promotions[existingIndex] = promotion;
+    else candidate.promotions.push(promotion);
+    if (!isUsableState(candidate)) throw new Error("Check the promotion text, timing, and optional HTTPS link.");
+    if (!Array.isArray(state.promotions)) state.promotions = [];
+    if (existingIndex >= 0) state.promotions[existingIndex] = promotion;
+    else state.promotions.push(promotion);
+    addActivity(state, `${existingIndex >= 0 ? "Updated" : "Scheduled"} promotion: ${promotion.title}.`);
+    return promotion;
+  }
+
+  function removePromotion(state, promotionId) {
+    if (!isUsableState(state)) throw new TypeError("A valid owner demo state is required.");
+    const index = (state.promotions || []).findIndex(entry => entry.id === promotionId);
+    if (index < 0) throw new Error("Promotion not found.");
+    const [removed] = state.promotions.splice(index, 1);
+    addActivity(state, `Removed promotion: ${removed.title}.`);
+    return removed;
   }
 
   function createBackup(state) {
@@ -659,7 +904,10 @@
       orderLines: MAX_ORDER_LINES,
       teamMembers: MAX_TEAM_MEMBERS,
       activity: MAX_ACTIVITY,
-      shifts: MAX_SHIFTS
+      shifts: MAX_SHIFTS,
+      scheduledChanges: MAX_SCHEDULED_CHANGES,
+      promotions: MAX_PROMOTIONS,
+      changeHistory: MAX_CHANGE_HISTORY
     }),
     createState,
     isUsableState,
@@ -669,6 +917,14 @@
     shiftHours,
     upsertShift,
     removeShift,
+    recordChange,
+    restoreChange,
+    scheduleMenuChange,
+    removeScheduledChange,
+    applyDueOperations,
+    scheduledChangeStatus,
+    upsertPromotion,
+    removePromotion,
     createBackup,
     parseBackup,
     createOrder,

@@ -1,16 +1,6 @@
 'use strict';
 
 (async () => {
-  const parkingNoticeUntil = Date.parse('2026-12-08T12:00:00Z'); // 6 am Central
-  const parkingBanner = $('#show-parking-status');
-  function syncParkingBanner() {
-    if (parkingBanner) parkingBanner.hidden = Date.now() >= parkingNoticeUntil;
-  }
-  syncParkingBanner();
-  const untilParkingExpiry = parkingNoticeUntil - Date.now();
-  if (untilParkingExpiry > 0 && untilParkingExpiry < 2147483647) setTimeout(syncParkingBanner, untilParkingExpiry);
-  document.addEventListener('visibilitychange', syncParkingBanner);
-
   // The live bill above this anchor can grow after the browser's first jump.
   const lineupAnchor = location.hash === '#lineup' ? $('#lineup') : null;
   let alignInitialLineup;
@@ -42,14 +32,12 @@
   const resetButton = $('#reset-shows');
   const fullPage = document.body.dataset.musicPage === 'full';
   // Date checked in America/Chicago against the restaurant's published schedule.
-  const snapshotDate = new Date('2026-11-30T12:00:00Z');
+  const snapshotDate = new Date('2026-12-13T12:00:00Z');
   const snapshotLabel = month => snapshotDate.toLocaleDateString('en-US', {month, day: 'numeric', year: 'numeric', timeZone: 'UTC'});
   const savedChecked = snapshotLabel('long');
   const savedStamp = snapshotLabel('short');
-  const parkingNoticeLink = '<a class="show-parking-link" href="#show-parking-status">Parade parking &amp; road closure ↑</a>';
-  function isParadeShow(event) {
-    return event.date === '2026-12-03' && /^killing pearce\b/i.test(event.name.trim());
-  }
+  const scheduleCacheKey = 'tolberts:calendar:last-validated:v1';
+  const scheduleCacheMaxAge = 21 * 24 * 60 * 60 * 1000;
 
   const previewState = window.OwnerPreview?.state || null;
   const stateMode = Boolean(previewState && Array.isArray(previewState.events));
@@ -57,6 +45,14 @@
   const publishedMode = Boolean(stateMode && window.OwnerPreview?.published);
   const cancelledEvents = Array.isArray(previewState?.cancelledEvents) ? previewState.cancelledEvents : null;
   const previewLink = value => ownerViewMode ? window.OwnerPreview.guestUrl(value) : value;
+  const safeHttps = value => {
+    try {
+      const url = new URL(String(value || ''));
+      return url.protocol === 'https:' ? url.href : '';
+    } catch {
+      return '';
+    }
+  };
   const guestCalendar = () => previewLink('music.html');
   const previewPhone = previewState?.settings?.phone || '(817) 421-4888';
   const previewPhoneDigits = previewPhone.replace(/\D/g, '');
@@ -74,6 +70,7 @@
 
   let savedEvents = [];
   let packagedFallbackLoaded = false;
+  let cachedChecked = null;
   let events = [];
   let sharedScheduleActive = stateMode;
   let publishedFallbackMode = false;
@@ -100,27 +97,41 @@
   let linkedShowNeedsExtraRow = false;
   let lastTodaySignature = '';
 
-  // These short-lived calendar snapshots were verified byte-for-byte against
-  // the listed official Tolbert's CMS images on December 6, 2026. Keeping the
-  // bundled copy avoids a visible blank repaint when the saved schedule is
-  // replaced by the live schedule; a changed URL still uses the live artwork.
-  const verifiedBundledArtwork = new Map([
-    ['2026-12-06|David Carr Jr.|https://tolbertscms.com/wp-content/uploads/2022/01/DavidCarrJr.jpg', 'assets/calendar-david-carr-jr.jpg'],
-    ['2026-12-07|Dj Mike Wilson Karaoke|https://tolbertscms.com/wp-content/uploads/2022/12/karaoke.jpg', 'assets/calendar-dj-mike-wilson-karaoke.jpg'],
-    ['2026-12-08|Zoe Cimino Band|https://tolbertscms.com/wp-content/uploads/2025/08/ZoeCiminoBand.webp', 'assets/calendar-zoe-cimino-band.webp'],
-    ['2026-12-09|Shaken Not Stirred|https://tolbertscms.com/wp-content/uploads/2026/06/ShakedNotStirred.jpg', 'assets/calendar-shaken-not-stirred.jpg'],
-    ['2026-12-10|Rumble Kings|https://tolbertscms.com/wp-content/uploads/2024/02/rumblekings.jpg', 'assets/calendar-rumble-kings.jpg'],
-    ['2026-12-11|Fossil Rock|https://tolbertscms.com/wp-content/uploads/2024/09/FossilRock.jpg', 'assets/calendar-fossil-rock.jpg'],
-    ['2026-12-12|Incognito|https://tolbertscms.com/wp-content/uploads/2024/10/Incognito.jpg', 'assets/calendar-incognito.jpg']
-  ]);
+  const validateSchedule = value => typeof CalendarData.validateSchedule === 'function'
+    ? CalendarData.validateSchedule(value)
+    : Array.isArray(value) ? value : [];
 
-  function keepVerifiedBundledArtwork(liveEvents) {
+  function scheduleCache() {
+    try {
+      const storage = window.localStorage;
+      if (!storage) return null;
+      const parsed = JSON.parse(storage.getItem(scheduleCacheKey) || 'null');
+      const checkedAt = Date.parse(parsed?.checkedAt || '');
+      if (!Number.isFinite(checkedAt) || Date.now() - checkedAt > scheduleCacheMaxAge) return null;
+      const cachedEvents = validateSchedule(parsed?.events);
+      if (!cachedEvents.length || !MusicModel.pendingEvents(cachedEvents).length) return null;
+      return {events: cachedEvents, checkedAt: new Date(checkedAt)};
+    } catch {
+      return null;
+    }
+  }
+
+  function storeScheduleCache(value, checkedAt) {
+    try {
+      const normalized = validateSchedule(value);
+      if (!normalized.length) return;
+      window.localStorage?.setItem(scheduleCacheKey, JSON.stringify({checkedAt: checkedAt.toISOString(), events: normalized}));
+    } catch {
+      // Storage may be unavailable or full. The packaged schedule still works.
+    }
+  }
+
+  function keepPackagedArtwork(liveEvents) {
     return liveEvents.map(event => {
-      const bundled = verifiedBundledArtwork.get(`${event.date}|${event.name}|${event.image}`);
-      const saved = bundled && savedEvents.find(item =>
-        item.date === event.date && item.name === event.name && item.image === bundled
+      const packaged = savedEvents.find(item =>
+        item.date === event.date && item.name === event.name && /^assets\/calendar-/.test(item.image || '')
       );
-      return saved ? {...event, image: bundled, imageAlt: saved.imageAlt || event.imageAlt} : event;
+      return packaged ? {...event, image: packaged.image, imageAlt: packaged.imageAlt || event.imageAlt} : event;
     });
   }
 
@@ -137,6 +148,23 @@
       .filter(event => event.name && MusicModel.validDate(event.date) && event.start && event.end);
   }
 
+  // A restaurant correction replaces its matching listing only. Adding details to
+  // one show must not erase the rest of the promoter's calendar.
+  function withOwnerOverrides(feed) {
+    if (!publishedFallbackMode) return feed;
+    const owner = ownerPreviewEvents();
+    const key = item => item.date + '|' + item.name.trim().toLowerCase().replace(/\s+/g,' ');
+    const overridden = new Set(owner.map(key));
+    const ids = new Set(owner.map(item => item.id));
+    const shows = MusicModel.excludeCancelledEvents(feed, cancelledEvents).filter(item =>
+      !overridden.has(key(item)) && !ids.has('feed-' + item.id));
+    const edited = owner.map(item => {
+      const source = feed.find(candidate => item.id === 'feed-' + candidate.id || key(candidate) === key(item));
+      return source?.image && item.image === 'assets/stage.webp' ? {...item, image:source.image} : item;
+    });
+    return [...edited, ...shows].sort((a,b)=>MusicModel.eventStart(a)-MusicModel.eventStart(b));
+  }
+
   function setSource(message) {
     if (source) source.textContent = message;
   }
@@ -148,18 +176,29 @@
       const data = await response.json();
       if (!Array.isArray(data)) throw new Error('Invalid saved calendar');
       packagedFallbackLoaded = true;
-      savedEvents = publishedFallbackMode
-        ? MusicModel.excludeCancelledEvents(data, cancelledEvents)
-        : data;
+      const packaged = validateSchedule(data);
+      const cached = scheduleCache();
+      const cacheIsNewer = cached && cached.checkedAt.getTime() >= snapshotDate.getTime();
+      cachedChecked = cacheIsNewer ? cached.checkedAt : null;
+      const selected = cacheIsNewer ? cached.events : packaged;
+      savedEvents = withOwnerOverrides(selected);
       events = savedEvents;
+      const checkedLabel = cachedChecked
+        ? new Intl.DateTimeFormat('en-US', {timeZone: MusicModel.CHICAGO, month: 'long', day: 'numeric', year: 'numeric'}).format(cachedChecked)
+        : savedChecked;
       setSource(MusicModel.pendingEvents(events).length
-        ? `Showing shows saved ${savedChecked} while we check for updates…`
+        ? `Showing the lineup last checked ${checkedLabel} while we check for updates…`
         : 'Checking Tolbert’s calendar…');
       renderShows();
     } catch {
-      setSource(publishedFallbackMode
-        ? 'The current list has ended. Checking Tolbert’s calendar…'
-        : 'Checking Tolbert’s calendar…');
+      const cached = scheduleCache();
+      if (cached) {
+        cachedChecked = cached.checkedAt;
+        packagedFallbackLoaded = true;
+        events = savedEvents = withOwnerOverrides(cached.events);
+        renderShows();
+      }
+      setSource('Checking Tolbert’s calendar…');
     }
   }
 
@@ -223,11 +262,6 @@
         useStagePhoto();
       }
     }, {once: true});
-  }
-
-  function hasArtworkTimeConflict(event) {
-    return !sharedScheduleActive && event?.date === '2026-11-22' && event?.start === '2:30 pm' &&
-      MusicModel.normalizeText(event?.name) === 'the country dead';
   }
 
   function monthLabel(date) {
@@ -298,10 +332,11 @@
       : `${from}–${to}`;
   }
 
-  function upcomingAriaLabel(event, expanded = false) {
-    const longDate = MusicModel.displayDate(event.date, {long: true, year: true});
-    const genre = event.genre ? `, ${event.genre}` : '';
-    return `${expanded ? 'Hide' : 'Show'} details for ${event.name} at Tolbert’s on ${longDate}, from ${event.start} to ${event.end} Central${genre}`;
+  function splitBill(name) {
+    const text = String(name || '').trim();
+    const match = /^(.+?)\s*\+\s*(.+)$/.exec(text);
+    if (!match) return {primary: text, support: ''};
+    return {primary: match[1].trim(), support: match[2].trim()};
   }
 
   function frontEventAction(event, phase) {
@@ -346,73 +381,38 @@
   visitDate?.addEventListener('input', () => updateSetEndTimes());
   visitDate?.closest('details')?.addEventListener('toggle', () => updateSetEndTimes());
 
-  function renderFrontUpcoming(now = new Date()) {
-    const section = $('.front-coming');
-    const list = $('#front-upcoming');
-    if (!section || !list) return;
-    const today = MusicModel.chicagoDate(now);
-    const scheduleVerified = sharedScheduleActive || Boolean(liveChecked);
-    const activeToday = MusicModel.todayEvents(events, now).filter(event => MusicModel.isPending(event, now));
-    const promoted = activeToday.length ? null : MusicModel.pendingEvents(events, now)[0];
-    const promotedKey = promoted ? MusicModel.eventKey(promoted) : '';
-    const upcoming = scheduleVerified
-      ? MusicModel.pendingEvents(events, now)
-          .filter(event => event.date > today)
-          .filter(event => MusicModel.eventKey(event) !== promotedKey)
-          .filter((event, index, items) => items.findIndex(candidate => MusicModel.eventKey(candidate) === MusicModel.eventKey(event)) === index)
-          .slice(0, 2)
-      : [];
-    section.hidden = upcoming.length === 0;
-    if (!upcoming.length) {
-      list.replaceChildren();
-      return;
-    }
-    list.innerHTML = upcoming.map(event => {
-      const key = MusicModel.eventKey(event);
-      const href = previewLink(MusicModel.shareUrl(event, location.href));
-      const shortDate = MusicModel.displayDate(event.date);
-      const setTime = `${shortClockTime(event.start)} to ${shortClockTime(event.end)}`;
-      const genre = event.genre
-        ? `<span class="front-upcoming-genre">${esc(event.genre)}</span>`
-        : '';
-      return `<a class="front-upcoming-event" data-event="${esc(key)}" href="${esc(href)}" aria-expanded="false" aria-label="${esc(upcomingAriaLabel(event))}"><time datetime="${esc(event.date)}">${esc(shortDate)}</time><strong>${esc(event.name)}</strong><span class="front-upcoming-time">Plays ${esc(setTime)} Central</span>${genre}<span class="front-upcoming-action" aria-hidden="true">Show details ↓</span></a>`;
-    }).join('');
-  }
-
   function renderTodayStage(now = new Date()) {
     const list = $('#today-stage-list');
     if (!list) return;
     const today = MusicModel.chicagoDate(now);
     const frontMode = Boolean(list.closest?.('[data-front-bill]'));
-    const listedTodayArtists = MusicModel.todayEvents(events, now);
-    const todayArtists = frontMode
-      ? listedTodayArtists.filter(event => MusicModel.isPending(event, now))
-      : listedTodayArtists;
-    const nextArtist = frontMode && !todayArtists.length ? MusicModel.pendingEvents(events, now)[0] : null;
-    const artists = nextArtist ? [nextArtist] : todayArtists;
+    const artists = frontMode
+      ? MusicModel.featuredEvents(events, now)
+      : MusicModel.todayEvents(events, now);
+    const futureBill = Boolean(frontMode && artists[0] && artists[0].date !== today);
     const dateLabel = $('#today-stage-date');
     const heading = $('#today-stage-heading');
     const status = $('#today-stage-source');
     if (dateLabel) {
-      const displayedDate = nextArtist?.date || today;
+      const displayedDate = artists[0]?.date || today;
       dateLabel.textContent = MusicModel.displayDate(displayedDate);
       dateLabel.title = MusicModel.displayDate(displayedDate, {long: true, year: true});
     }
     if (heading && frontMode) {
-      heading.textContent = nextArtist
-        ? 'Next at Tolbert’s'
+      heading.textContent = futureBill
+        ? 'Next live at Tolbert’s'
         : artists.length
-          ? 'Tonight at Tolbert’s'
+          ? 'Live tonight at Tolbert’s'
           : 'Live music at Tolbert’s';
     }
     const sourceText = source?.textContent || 'Times are Central. Call to confirm.';
     if (status) {
       const savedBill = artists.length && !sharedScheduleActive && !liveChecked && packagedFallbackLoaded;
       const note = savedBill
-        ? `Saved ${savedStamp} · ${liveResolved ? 'Call to confirm.' : 'Checking updates…'}`
+        ? `${cachedChecked ? 'Last checked' : 'Saved'} ${cachedChecked ? new Intl.DateTimeFormat('en-US', {timeZone: MusicModel.CHICAGO, month: 'short', day: 'numeric'}).format(cachedChecked) : savedStamp} · ${liveResolved ? 'Call to confirm.' : 'Checking updates…'}`
         : sourceText;
       if (status.textContent !== note) status.textContent = note;
-      status.hidden = (sharedScheduleActive || Boolean(liveChecked)) && !/unavailable|could not refresh/i.test(sourceText);
+      status.hidden = (!liveResolved || sharedScheduleActive || Boolean(liveChecked)) && !/unavailable|could not refresh/i.test(sourceText);
     }
     if (!artists.length) {
       lastTodaySignature = '';
@@ -438,8 +438,10 @@
       const image = event.image || 'assets/stage.webp';
       const alt = event.image ? (event.imageAlt || `Promotional image for ${event.name}`) : 'The Tolbert’s stage';
       if (frontMode) {
-        const calendar = index === 0 ? `<a class="front-calendar-action" href="${esc(guestCalendar())}">Full calendar <span aria-hidden="true">↗</span></a>` : '';
-        return `<article class="front-act" data-event="${esc(key)}"><img class="today-artist-photo" src="${esc(image)}" alt="${esc(alt)}" width="900" height="900"><div class="today-artist-copy"><h2 class="today-artist-name">${esc(event.name)}</h2><span class="today-artist-time" aria-label="${esc(event.start)} to ${esc(event.end)} Central"><span aria-hidden="true">${esc(compactSetTime(event.start, event.end))}</span></span><span class="today-artist-genre">${esc(event.genre || 'Live music')}</span><div class="front-bill-actions">${frontEventAction(event, phase)}${calendar}</div></div></article>`;
+        const bill = splitBill(event.name);
+        const support = bill.support ? `<span>with ${esc(bill.support)}</span>` : '';
+        const longBill = bill.primary.length > 12 || bill.primary.split(/\s+/).some(word => word.length > 10);
+        return `<article class="front-act${longBill ? ' long-bill' : ''}" data-event="${esc(key)}"><img class="today-artist-photo" src="${esc(image)}" alt="${esc(alt)}" width="900" height="900"><div class="today-artist-copy"><h2 class="today-artist-name">${esc(bill.primary)}${support}</h2><div class="front-set"><span class="today-artist-time" aria-label="${esc(event.start)} to ${esc(event.end)} Central"><span aria-hidden="true">${esc(compactSetTime(event.start, event.end))}</span></span><span class="today-artist-genre">${esc(event.genre || 'Live music')}</span></div><div class="front-bill-actions">${frontEventAction(event, phase)}<a class="front-call-action" href="${esc(previewPhoneHref)}">Call for a table <span aria-hidden="true">↗</span></a></div></div></article>`;
       }
       return `<a class="today-artist" data-event="${esc(key)}" data-phase="${phase}" href="${esc(href)}" aria-expanded="false" aria-label="${esc(event.name)}, ${esc(event.start)} to ${esc(event.end)} Central. ${ended ? 'Scheduled set ended. View upcoming shows.' : 'Show details.'}"><img class="today-artist-photo" src="${esc(image)}" alt="${esc(alt)}" width="80" height="80"><span class="today-artist-copy"><span class="today-card-label">Playing today</span><strong class="today-artist-name">${esc(event.name)}</strong><span class="today-artist-time">${esc(event.start)}–${esc(event.end)} <span>Central</span></span><span class="today-artist-state">${esc(state)}</span></span></a>`;
     }).join('');
@@ -453,12 +455,18 @@
       ? document.activeElement.closest('[data-event]')?.dataset.event
       : null;
     renderDateOptions(now);
-    const matching = MusicModel.filterEvents(events, {
+    let matching = MusicModel.filterEvents(events, {
       filter,
       query,
       date: selectedDate,
       now
     });
+    const defaultHomepageLineup = !fullPage && filter === 'all' && !query && !selectedDate;
+    if (defaultHomepageLineup) {
+      const featured = MusicModel.featuredEvents(events, now);
+      const featuredKeys = new Set(featured.map(MusicModel.eventKey));
+      matching = matching.filter(event => !featuredKeys.has(MusicModel.eventKey(event)));
+    }
     const requestedKey = new URL(location.href).searchParams.get('show') || '';
     const requestedEvent = requestedKey
       ? events.find(event => MusicModel.eventKey(event) === requestedKey && MusicModel.isPending(event, now))
@@ -468,9 +476,9 @@
     linkedShowNeedsExtraRow = Boolean(requestedEvent && !matchingVisible.includes(requestedEvent));
     const visible = linkedShowNeedsExtraRow ? [requestedEvent, ...matchingVisible] : matchingVisible;
     const available = MusicModel.pendingEvents(events, now);
-    const parkingActive = now.getTime() < parkingNoticeUntil;
     const hasFilters = filter !== 'all' || Boolean(query) || Boolean(selectedDate);
-    const emptyMessage = available.length ? 'No shows match these filters.'
+    const emptyMessage = defaultHomepageLineup && available.length ? 'No additional shows are listed yet.'
+      : available.length ? 'No shows match these filters.'
       : sharedScheduleActive || liveChecked ? 'No upcoming shows are listed.'
       : liveResolved ? 'Upcoming show times could not be confirmed.'
       : 'Checking upcoming show times…';
@@ -505,7 +513,7 @@
       const genre = event.genre && event.genre.trim().toLowerCase() !== 'live music'
         ? `<p class="genre">${esc(event.genre)}</p>`
         : '';
-      return `<article class="show-card"><div class="show-image"><img src="${esc(image)}" width="900" height="560" alt="${esc(imageAlt)}" loading="lazy"></div><time class="show-date" datetime="${esc(event.date)}"><span>${monthLabel(event.date)}</span><strong>${Number(event.date.slice(8))}</strong><span class="show-weekday">${new Intl.DateTimeFormat('en-US', {weekday: 'short', timeZone: 'UTC'}).format(new Date(`${event.date}T12:00:00Z`))}</span></time><div class="show-copy"><h3>${esc(event.name)}</h3><p class="show-time">${esc(event.start)}–${esc(event.end)} Central</p>${genre}${timing}${parkingActive && isParadeShow(event) ? parkingNoticeLink : ''}</div><a class="show-detail" data-event="${esc(key)}" href="${esc(link)}" aria-expanded="false" aria-label="Show details for ${esc(event.name)}">Details <span aria-hidden="true">↓</span></a></article>`;
+      return `<article class="show-card"><div class="show-image"><img src="${esc(image)}" width="900" height="560" alt="${esc(imageAlt)}" loading="lazy"></div><time class="show-date" datetime="${esc(event.date)}"><span>${monthLabel(event.date)}</span><strong>${Number(event.date.slice(8))}</strong><span class="show-weekday">${new Intl.DateTimeFormat('en-US', {weekday: 'short', timeZone: 'UTC'}).format(new Date(`${event.date}T12:00:00Z`))}</span></time><div class="show-copy"><h3>${esc(event.name)}</h3><p class="show-time">${esc(event.start)}–${esc(event.end)}${fullPage ? ' Central' : ''}</p>${genre}${timing}</div><a class="show-detail" data-event="${esc(key)}" href="${esc(link)}" aria-expanded="false" aria-label="Show details for ${esc(event.name)}">Details <span aria-hidden="true">↓</span></a></article>`;
     }).join('') : `<div class="no-results"><p>${emptyMessage}</p>${hasFilters ? '<button type="button" class="reset-shows" data-reset-shows>Clear filters</button>' : ''}${unavailableAction}</div>`;
     const gridChanged = gridMarkup !== lastGridMarkup;
     if (gridChanged) {
@@ -541,7 +549,6 @@
     updateHero(now);
     updateSetEndTimes(now);
     renderTodayStage(now);
-    renderFrontUpcoming(now);
     resolveRequestedShow();
     if (liveResolved) alignInitialLineup?.();
   }
@@ -573,8 +580,12 @@
       event.genre || '',
       event.image || '',
       event.imageAlt || '',
+      event.cover || '',
+      event.seating || '',
+      event.age || '',
+      event.artistUrl || '',
+      event.ticketUrl || '',
       MusicModel.eventPhase(event),
-      isParadeShow(event) && Date.now() < parkingNoticeUntil,
       sharedScheduleActive ? 'published' : liveChecked ? 'live' : 'saved'
     ]);
   }
@@ -615,19 +626,18 @@
   }
 
   function triggersFor(key) {
-    return $$('.show-detail, .today-artist, .front-upcoming-event').filter(link => link.dataset.event === key);
+    return $$('.show-detail, .today-artist').filter(link => link.dataset.event === key);
   }
 
   function triggerFor(key, preferredSurface = expandedSurface) {
     const triggers = triggersFor(key);
     if (preferredSurface === 'today') return triggers.find(link => link.classList.contains('today-artist')) || triggers[0];
-    if (preferredSurface === 'upcoming') return triggers.find(link => link.classList.contains('front-upcoming-event')) || triggers[0];
     if (preferredSurface === 'grid') return triggers.find(link => link.classList.contains('show-detail')) || triggers[0];
     return triggers.find(link => link.classList.contains('show-detail')) || triggers[0];
   }
 
   function syncTriggerState(key = '', active = expandedOpener) {
-    $$('.show-detail, .today-artist, .front-upcoming-event').forEach(link => {
+    $$('.show-detail, .today-artist').forEach(link => {
       const selected = Boolean(key && link === active && link.dataset.event === key && expandedRegion?.isConnected);
       const event = events.find(item => MusicModel.eventKey(item) === link.dataset.event);
       link.setAttribute('aria-expanded', String(selected));
@@ -636,12 +646,6 @@
       if (link.classList.contains('show-detail')) {
         link.setAttribute('aria-label', `${selected ? 'Hide' : 'Show'} details for ${event?.name || 'this show'}`);
         link.innerHTML = `${selected ? 'Hide details' : 'Details'} <span aria-hidden="true">${selected ? '↑' : '↓'}</span>`;
-      } else if (link.classList.contains('front-upcoming-event')) {
-        link.setAttribute('aria-label', event
-          ? upcomingAriaLabel(event, selected)
-          : `${selected ? 'Hide' : 'Show'} details for this show`);
-        const action = $('.front-upcoming-action', link);
-        if (action) action.textContent = selected ? 'Hide details ↑' : 'Show details ↓';
       } else if (link.classList.contains('today-artist-action')) {
         link.setAttribute('aria-label', `${selected ? 'Hide' : 'Show'} details for ${event?.name || 'this show'}`);
         link.innerHTML = `${selected ? 'Hide details' : 'Show details'} <span aria-hidden="true">${selected ? '↑' : '↓'}</span>`;
@@ -682,12 +686,12 @@
     const share = previewLink(MusicModel.shareUrl(event, location.href));
     const image = event.image || 'assets/stage.webp';
     const imageAlt = event.imageAlt || `${event.name} — promotional image`;
-    const savedScheduleNote = sharedScheduleActive || liveChecked
+    const fallbackChecked = cachedChecked
+      ? new Intl.DateTimeFormat('en-US', {timeZone: MusicModel.CHICAGO, month: 'long', day: 'numeric', year: 'numeric'}).format(cachedChecked)
+      : savedChecked;
+    const savedScheduleNote = !liveResolved || sharedScheduleActive || liveChecked
       ? ''
-      : `<p class="detail-source">Last checked ${esc(savedChecked)}. Call to confirm the set time.</p>`;
-    const artworkAdvisory = hasArtworkTimeConflict(event)
-      ? '<p class="detail-note"><strong>Schedule note:</strong> When checked November 16, the calendar listed 2:30 pm and the promotional artwork showed 3:00 pm. Call Tolbert’s to confirm before you go.</p>'
-      : '';
+      : `<p class="detail-source">Lineup last checked ${esc(fallbackChecked)}. Call to confirm the set time.</p>`;
     const now = new Date();
     const phase = MusicModel.eventPhase(event, now);
     const timing = phase === 'live'
@@ -697,6 +701,17 @@
         : '';
     const titleId = `${regionId}-title`;
     const shareId = `${regionId}-share-url`;
+    const showFacts = [
+      ['Cover', event.cover],
+      ['Seating', event.seating],
+      ['Age policy', event.age]
+    ].filter(([, value]) => String(value || '').trim());
+    const factsMarkup = showFacts.length
+      ? `<dl class="detail-facts">${showFacts.map(([label, value]) => `<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>`
+      : '<p class="detail-note">Call Tolbert’s for seating, age-policy, and cover-charge details.</p>';
+    const artistUrl = safeHttps(event.artistUrl);
+    const ticketUrl = safeHttps(event.ticketUrl);
+    const showLinks = `${ticketUrl ? `<a href="${esc(ticketUrl)}" target="_blank" rel="noopener">Tickets ↗</a>` : ''}${artistUrl ? `<a href="${esc(artistUrl)}" target="_blank" rel="noopener">Artist website ↗</a>` : ''}`;
     const region = document.createElement('section');
     region.className = 'show-expansion';
     region.id = regionId;
@@ -712,8 +727,8 @@
         </div>
         <div class="detail-information">
           <p class="detail-place"><strong>Tolbert’s Restaurant &amp; Chili Parlor</strong><span>${esc(detailAddress)}</span></p>
-          <div class="detail-actions"><a class="detail-call" href="${esc(previewPhoneHref)}">Call for seating <span aria-hidden="true">↗</span></a><a href="${esc(previewLink('menu.html'))}">View menu</a><a href="${esc(directions)}" target="_blank" rel="noopener">Directions ↗</a></div>
-          <p class="detail-note">For reservations and any cover charge, call the restaurant.</p>${artworkAdvisory}${now.getTime() < parkingNoticeUntil && isParadeShow(event) ? '<p class="detail-note"><a href="https://www.grapevinetexasusa.com/christmas-capital-of-texas/know-before-you-go/grapevine-christmas-parking/">Parade parking map ↗</a></p>' : ''}
+          <div class="detail-actions"><a class="detail-call" href="${esc(previewPhoneHref)}">Call for seating <span aria-hidden="true">↗</span></a>${showLinks}<a href="${esc(previewLink('menu.html'))}">View menu</a><a href="${esc(directions)}" target="_blank" rel="noopener">Directions ↗</a></div>
+          ${factsMarkup}
           <div class="detail-utilities"><button id="save-show" type="button"><span aria-hidden="true">↓</span> Add to calendar</button><button id="copy-show-link" type="button"><span aria-hidden="true">↗</span> Copy show link</button></div>
           <div class="show-share-fallback" hidden><label for="${shareId}">Select and copy this show link</label><input id="${shareId}" type="text" readonly value="${esc(share)}"></div>
           <p id="show-action-status" role="status"></p>${savedScheduleNote}
@@ -722,7 +737,6 @@
 
     const card = opener?.closest?.('.show-card');
     const frontAct = opener?.closest?.('.front-act');
-    const frontComing = opener?.closest?.('.front-coming');
     const todayStage = opener?.closest?.('.today-stage') || $('#playing-today');
     if (card) {
       card.append(region);
@@ -730,9 +744,6 @@
     } else if (frontAct) {
       frontAct.after(region);
       expandedSurface = 'today';
-    } else if (frontComing) {
-      frontComing.append(region);
-      expandedSurface = 'upcoming';
     } else if (todayStage) {
       const todayList = opener?.closest?.('.today-stage-list');
       const multipleArtists = todayList && $$('.today-artist', todayList).length > 1;
@@ -889,11 +900,12 @@
     fetching = true;
     lastFetch = Date.now();
     try {
-      const liveEvents = keepVerifiedBundledArtwork(await CalendarData.fetchEvents(savedEvents));
-      events = publishedFallbackMode
-        ? MusicModel.excludeCancelledEvents(liveEvents, cancelledEvents)
-        : liveEvents;
-      liveChecked = new Date();
+      const liveEvents = validateSchedule(keepPackagedArtwork(await CalendarData.fetchEvents(savedEvents)));
+      if (!liveEvents.length) throw new Error('The calendar returned no valid shows');
+      const checkedAt = new Date();
+      storeScheduleCache(liveEvents, checkedAt);
+      events = withOwnerOverrides(liveEvents);
+      liveChecked = checkedAt;
       const checked = new Intl.DateTimeFormat('en-US', {
         timeZone: MusicModel.CHICAGO,
         month: 'short',
@@ -901,13 +913,16 @@
         hour: 'numeric',
         minute: '2-digit'
       }).format(liveChecked);
-      setSource(`Checked ${checked} Central. Call to confirm before you go.`);
+      setSource(`Checked ${checked} Central.`);
     } catch {
       if (!liveChecked) events = savedEvents;
       if (liveChecked) {
         setSource('Could not refresh. Showing the last check from this visit.');
       } else if (packagedFallbackLoaded && MusicModel.pendingEvents(events).length) {
-        setSource(`Showing the schedule saved ${savedChecked}. Call Tolbert’s to confirm before you go.`);
+        const fallbackChecked = cachedChecked
+          ? new Intl.DateTimeFormat('en-US', {timeZone: MusicModel.CHICAGO, month: 'long', day: 'numeric', year: 'numeric'}).format(cachedChecked)
+          : savedChecked;
+        setSource(`Showing the lineup last checked ${fallbackChecked}. Call Tolbert’s to confirm before you go.`);
       } else {
         setSource('Show times could not be confirmed here. Call Tolbert’s for the latest set time.');
       }
@@ -947,7 +962,7 @@
   });
 
   document.addEventListener('click', event => {
-    const trigger = event.target.closest?.('.show-detail, .today-artist, .front-upcoming-event');
+    const trigger = event.target.closest?.('.show-detail, .today-artist');
     if (trigger) {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
       const show = events.find(item => MusicModel.eventKey(item) === trigger.dataset.event);
@@ -998,7 +1013,7 @@
       sharedScheduleActive = false;
       publishedFallbackMode = true;
       liveResolved = false;
-      setSource('The current list has ended. Checking Tolbert’s calendar…');
+      setSource('Checking Tolbert’s calendar…');
       renderShows();
       loadSavedCalendar().finally(refreshCalendar);
       return;
@@ -1008,7 +1023,6 @@
   }
 
   setInterval(refreshTimeSensitiveContent, 60000);
-  if (untilParkingExpiry > 0 && untilParkingExpiry < 2147483647) setTimeout(renderShows, untilParkingExpiry);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) refreshTimeSensitiveContent();
   });
@@ -1017,8 +1031,7 @@
   if (stateMode) {
     savedEvents = ownerPreviewEvents();
     events = savedEvents;
-    publishedFallbackMode = publishedMode && !ownerViewMode && cancelledEvents !== null &&
-      MusicModel.publishedLineupNeedsRefresh(previewState.events, savedEvents);
+    publishedFallbackMode = publishedMode && cancelledEvents !== null && (previewState.events.length > 0 || cancelledEvents.length > 0);
     sharedScheduleActive = !publishedFallbackMode;
     if (sharedScheduleActive) {
       liveResolved = true;
@@ -1026,7 +1039,7 @@
       renderShows();
       return;
     }
-    setSource('The current list has ended. Checking Tolbert’s calendar…');
+    setSource('Checking Tolbert’s calendar…');
     renderShows();
     loadSavedCalendar().finally(refreshCalendar);
     return;

@@ -167,6 +167,24 @@ const MusicModel = (() => {
     ));
   }
 
+  // The homepage promotes every still-active set today. When today has no
+  // remaining set, it promotes the next scheduled date so the bill never
+  // mislabels a future performer as playing tonight.
+  function featuredEvents(events, now = Date.now()) {
+    const pending = pendingEvents(events, now);
+    const today = chicagoDate(now);
+    const todayPending = pending.filter(event => event.date === today || eventPhase(event, now) === 'live');
+    if (todayPending.length) return todayPending;
+    if (!pending.length) return [];
+    const nextDate = pending[0].date;
+    return pending.filter(event => event.date === nextDate);
+  }
+
+  function withoutEvents(events, excluded, now = Date.now()) {
+    const keys = new Set((Array.isArray(excluded) ? excluded : []).map(eventKey));
+    return pendingEvents(events, now).filter(event => !keys.has(eventKey(event)));
+  }
+
   function normalizeText(value) {
     return String(value || '')
       .normalize('NFD')
@@ -318,6 +336,7 @@ const MusicModel = (() => {
     eventPhase,
     eventStart,
     excludeCancelledEvents,
+    featuredEvents,
     filterEvents,
     foldIcsLine,
     hour24,
@@ -334,6 +353,7 @@ const MusicModel = (() => {
     validDate,
     weekendRange,
     weekday,
+    withoutEvents,
     zonedUtc
   };
 })();
