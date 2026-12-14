@@ -433,3 +433,66 @@
   .front-page #music .lineup-actions:has(#show-more[hidden]) #lineup-source {grid-row: 1 / 3}
   .front-page #music .lineup-actions #show-more {font-size: 16px; gap: 6px}
 }
+
+/* Keep the featured bill compact without reducing tap targets. */
+.front-page .front-stage {
+  padding-block: clamp(10px, 1.25vw, 18px);
+}
+.front-page .front-stage .today-stage-list {
+  margin-top: clamp(7px, 1vw, 12px);
+}
+.front-page .front-stage .front-act {
+  grid-template-columns: minmax(0, 1fr) min(26%, 188px);
+  column-gap: clamp(10px, 1.5vw, 22px);
+}
+.front-page .front-stage .front-act .today-artist-copy {
+  display: grid;
+  grid-area: 1 / 1;
+  align-content: center;
+  align-self: center;
+  gap: 4px;
+}
+.front-page .front-stage .front-act .today-artist-photo {
+  grid-area: 1 / 2;
+  width: 100%;
+  height: auto;
+  max-height: 188px;
+  margin: 0;
+  align-self: center;
+}
+.front-page .front-stage .front-act :is(.front-set,.front-bill-actions) {
+  margin: 0;
+}
+.front-page .front-stage .front-act .today-artist-name > span {
+  margin: 2px 0 0;
+}
+.front-page .front-stage .front-act .front-bill-actions {
+  gap: 0 clamp(10px, 1.5vw, 22px);
+  align-items: center;
+}
+.front-page .front-stage .front-act .front-bill-actions a {
+  min-height: 44px;
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  .front-page .front-stage .front-act {
+    grid-template-columns: minmax(0, 1fr) clamp(64px, calc(35vw - 48px), 120px);
+    column-gap: 10px;
+  }
+  .front-page .front-stage .front-act .today-artist-name {
+    font-size: clamp(1.55rem, 7.1vw, 2.9rem);
+    line-height: 1.03;
+  }
+  .front-page .front-stage .front-act.long-bill .today-artist-name {
+    font-size: clamp(1.4rem, 6.85vw, 2.7rem);
+  }
+  .front-page .front-stage .front-act .today-artist-photo {
+    max-height: 120px;
+  }
+  .front-page .front-stage .front-act .front-bill-actions a {
+    font-size: clamp(.8125rem, 3.6vw, .975rem);
+  }
+  .front-page .front-stage .front-act .front-set {
+    gap: 2px 8px;
+  }
+}
