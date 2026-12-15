@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.join(__dirname, '..');
-const version = 'main-street-20261215-live';
+const version = 'main-street-20261215-focus';
 
 test('all public link cards use the time-aware image, with GitHub Pages as the shared URL', () => {
   const host = fs.readFileSync(path.join(root, 'shared-api.js'), 'utf8').match(/const base = '([^']+)'/)[1];
