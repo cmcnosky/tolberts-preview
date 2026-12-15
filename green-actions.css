@@ -105,6 +105,11 @@
       45%, 55% { opacity: 0; }
     }
 
+    /* The direct-order tile has a smaller white mark. Keep its dark pressed state. */
+    .takeout-links .order-direct img {
+      filter: drop-shadow(0 0 1px #ff7c05) drop-shadow(0 0 3px #ffae22);
+    }
+
     /* An enamel sign has two colors. Only its lettering lights up. */
     a[href]:is(.brand,.login-brand,.document-brand,.sidebar-brand,.comparison-brand,.wordmark) {
       /* Pointer feedback is immediate, even midway through an automatic fade. */
@@ -120,13 +125,16 @@
       &:is([data-lit],:focus-visible,:active,[data-touch-press],:hover:where(html:not([data-touch-input]) *):not([data-resting])) {
         text-decoration: none !important;
         & img {
-          filter: brightness(.59) sepia(1) saturate(3.44) brightness(1.05) hue-rotate(-12deg)
-            drop-shadow(0 0 .45px #371700) drop-shadow(0 0 1.1px #ff4700)
-            drop-shadow(0 0 2.7px #ff4000cc) !important;
+          /* A gold core, fine dark edge, and orange spill keep the narrow strokes separate. */
+          filter: brightness(.59) sepia(1) saturate(3.44) hue-rotate(-12deg) brightness(1.68)
+            drop-shadow(0 0 .4px #381200) drop-shadow(0 0 1.3px #ff6200)
+            drop-shadow(0 0 3.75px #ff7c05) drop-shadow(0 0 6.85px #ffae22)
+            drop-shadow(0 0 10px #ffca40) !important;
         }
         & span {
-          color: #a6ff31 !important;
-          text-shadow: 0 .5px .3px #241600, 0 0 1.3px #8cff3580, 0 0 2.7px #66ff007a !important;
+          color: #c7ff62 !important;
+          text-shadow: 0 .45px .35px #1a2100, 0 0 .5px #11250a,
+            0 0 1.45px #8cff24, 0 0 3.4px #78ff00, 0 0 7px #76ff00 !important;
         }
       }
     }
