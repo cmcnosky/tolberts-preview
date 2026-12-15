@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.join(__dirname, '..');
-const version = 'main-street-20261215';
+const version = 'main-street-20261215-live';
 
 test('all public link cards use the time-aware image, with GitHub Pages as the shared URL', () => {
   const host = fs.readFileSync(path.join(root, 'shared-api.js'), 'utf8').match(/const base = '([^']+)'/)[1];
@@ -18,6 +18,7 @@ test('all public link cards use the time-aware image, with GitHub Pages as the s
     assert.equal(meta('og:image'), host + '/api/v1/share/' + version + '.jpg', name);
     assert.equal(meta('twitter:image'), meta('og:image'), name);
     assert.equal(meta('og:image:alt'), meta('twitter:image:alt'), name);
+    assert.match(meta('og:image:alt'), /Cherry Bomb/);
     assert.equal(meta('og:image:type'), 'image/jpeg');
     assert.deepEqual([meta('og:image:width'), meta('og:image:height')], ['2224','1620']);
   }
