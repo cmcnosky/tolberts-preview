@@ -1,15 +1,47 @@
 // Run from the project root with Playwright installed and FFMPEG set if needed.
-// Preserve the photographed storefront and all three sign tracks from v1.
+// Keep the photographed storefront and the three sign timings from v1.
 // The live logo's CSS supplies the light levels, easing and fade durations.
 const {chromium} = require('playwright');
 const {join} = require('node:path');
 const {pathToFileURL} = require('node:url');
-const {mkdtemp, rm} = require('node:fs/promises');
+const {mkdtemp, rm, writeFile} = require('node:fs/promises');
 const {tmpdir} = require('node:os');
 const {execFileSync} = require('node:child_process');
 const root = join(__dirname, '..');
 const assets = join(root, 'assets');
 const fps = 16, frames = 228;
+
+// The static JPEG already matches the earlier card. Compensate for the
+// difference in the video rendition in Messages. Neither the new concert
+// panel nor the animated logo passes through this color transform.
+const clamp = x => Math.max(0, Math.min(1,x));
+function daylight(r,g,b) {
+  // Recover the sky's blue and the warm adobe without tinting neutrals.
+  const sky = clamp((b-r)/158) ** 7;
+  return [1.08*r-.14*b+10-24*sky, 1.07*g-.074*r-.036*b+11.5,
+    1.016*b-.108*r+15-6*sky];
+}
+function signPaint(r,g,b) {
+  // Match the red paint and warm lettering inside the original 800px
+  // storefront track. Green tubing and the orange pulses keep their hue.
+  const red = clamp((r-g-74)/44)*clamp((100-g)/50);
+  const cream = clamp((r-200)/39)*clamp((g-135)/76)*clamp((b-76)/60);
+  return [r+17*red+6*cream, g-2*red-16*cream, b-15*red-26*cream];
+}
+
+async function colorTable(file, convert) {
+  const size = 33;
+  const lines = ['LUT_3D_SIZE ' + size];
+  for (let b=0; b<size; b++) {
+    for (let g=0; g<size; g++) {
+      for (let r=0; r<size; r++) {
+        const color = convert(...[r,g,b].map(c => 255*c/(size-1)));
+        lines.push(color.map(c => clamp(c/255).toFixed(6)).join(' '));
+      }
+    }
+  }
+  await writeFile(file, lines.join('\n') + '\n');
+}
 
 async function render() {
   const work = await mkdtemp(join(tmpdir(), 'tolberts-pulse-'));
@@ -79,13 +111,17 @@ async function render() {
     for (let i=0; i<frames; ++i) {
       await link(fileAt(i), join(work,'logo-'+String(i).padStart(3,'0')+'.png'));
     }
+    await colorTable(join(work,'day.cube'), daylight);
+    await colorTable(join(work,'paint.cube'), signPaint);
     const filter = [
-      '[0:v]scale=800:582:in_range=full:out_range=tv,format=yuv420p[base]',
+      '[0:v]scale=in_range=full:out_range=full:in_color_matrix=bt601,format=gbrp,lut3d=file=day.cube,split[day][sign]',
+      '[sign]crop=48:328:180:40,lut3d=file=paint.cube[paint]',
+      '[day][paint]overlay=180:40:format=rgb,scale=in_range=full:out_range=tv:out_color_matrix=bt601,format=yuv420p[base]',
       '[1:v][2:v]overlay='+2*slot.x+':'+2*slot.y+':format=rgb:shortest=1,scale=800:582:flags=lanczos:out_range=tv,format=yuv420p,split[photo][brand]',
       '[photo]crop=390:262:402:222[stage]',
-      '[brand]crop=350:80:30:490[logo]',
+      '[brand]crop=800:96:0:486[logo]',
       '[base][stage]overlay=402:222:shortest=1[composite]',
-      '[composite][logo]overlay=30:490:shortest=1,setsar=1[out]'
+      '[composite][logo]overlay=0:486:shortest=1,setsar=1[out]'
     ].join(';');
     execFileSync(process.env.FFMPEG || 'ffmpeg', [
       '-loglevel','error','-y','-i',join(assets,'tolberts-storefront-pulse-v1.mp4'),
@@ -93,8 +129,8 @@ async function render() {
       '-framerate',String(fps),'-i',join(work,'logo-%03d.png'),
       '-filter_complex',filter,'-map','[out]','-an','-frames:v',String(frames),
       '-c:v','libx264','-crf','14','-preset','slow','-pix_fmt','yuv420p',
-      '-movflags','+faststart',join(assets,'tolberts-storefront-pulse-v2.mp4')
-    ]);
+      '-movflags','+faststart',join(assets,'tolberts-storefront-pulse-v3.mp4')
+    ], {cwd:work});
   } finally {
     await browser.close();
     await rm(work,{recursive:true,force:true});
