@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=1112,initial-scale=1">
   <title>Tolbert’s in Grapevine · Main Street, the Bowl of Red, and live music</title>
-  <link rel="stylesheet" href="../parlor-sign.css?v=20261214.3">
-  <!-- Export .cover at 2x in Chromium. The intact 1080 × 720 photo is framed from the side of the stage. -->
+  <link rel="stylesheet" href="../parlor-sign.css?v=20261215.2">
+  <!-- Export with render-share-cards.cjs. The right column and brass frame stay fixed. -->
   <style>
     @font-face {
       font-family: "Barlow Condensed";
@@ -32,7 +32,11 @@
       min-height: 0;
       object-fit: cover;
     }
-    .storefront { grid-row: 1 / 3; }
+    .storefront { grid-row: 1 / 3; position: relative; overflow: hidden; }
+    .storefront > * { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+    .twilight { opacity: var(--twilight, 0); }
+    .night { opacity: var(--night, 1); }
+    .neon { opacity: var(--neon, 1); }
     .stage-view { width: 100%; height: 100%; min-height: 0; overflow: hidden; }
     .room { filter: url(#house-lights) saturate(1.08) brightness(1.08); transform: scale(1.14); }
     .header {
@@ -96,7 +100,16 @@
     </defs>
   </svg>
   <main class="cover" aria-label="Tolbert’s Restaurant and Chili Parlor in Grapevine, Texas">
-    <img class="photo storefront" src="../assets/main-street-daylight-aligned.webp" alt="Tolbert’s red sign and storefront at Main and Franklin">
+    <div class="storefront" role="img" aria-label="Tolbert’s storefront and neon signs at Main and Franklin">
+      <img class="photo" src="../assets/main-street-daylight-aligned.webp" alt="">
+      <img class="photo twilight" src="../assets/main-street-twilight.webp" alt="">
+      <img class="photo night" src="../assets/main-street-night.webp" alt="">
+      <svg class="neon" viewBox="0 0 1277 1555" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <image href="../assets/main-street-neon.webp" width="1277" height="1555"/>
+        <image href="../assets/hanging-sign-neon.webp" x="20" y="748" width="196" height="116"/>
+        <image href="../assets/window-sign-neon.webp" x="388" y="1230" width="98" height="100"/>
+      </svg>
+    </div>
     <img class="photo chili" src="../assets/bowl-of-red-enhanced.webp" alt="The Bowl of Red with cheddar, onion, and a green pepper">
     <div class="stage-view"><img class="photo room" src="../assets/tolberts-stage-side.jpg" alt="The singer and guitarist on the left and the crowd watching from beside the stage"></div>
     <div class="header">
