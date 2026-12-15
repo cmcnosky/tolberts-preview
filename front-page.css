@@ -508,7 +508,10 @@
   position: absolute;
   top: 50%;
   left: 0;
-  transform: translateY(-50%);
+  /* Keep the three crossfades on the photo's surface, away from the show text. */
+  isolation: isolate;
+  contain: paint;
+  transform: translate3d(0, -50%, 0);
   width: 100%;
   aspect-ratio: 1277 / 1555;
   height: auto;

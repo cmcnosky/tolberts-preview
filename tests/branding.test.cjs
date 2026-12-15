@@ -38,7 +38,7 @@ test('The Main Street light follows the original photo in each homepage layout u
     assert.ok(photo.includes('src="' + asset + '"'));
     assert.match(photo, /class="sign-neon" viewBox="0 0 1277 1555" aria-hidden="true"/);
     const light = photo.match(/<image href="([^"]+)"/)[1];
-    assert.equal(light.split('?')[0], overlay);
+    assert.equal(light.split('?')[0], overlay.replace('.svg', '.webp'));
   }
   assert.ok(fs.readFileSync(path.join(root,'front-page.css'),'utf8').includes('img:not([src$="' + asset + '"]) + .sign-neon'));
 });
@@ -57,10 +57,17 @@ test('Each photographed sign has its own light, region, and matching artwork dim
     for (const [i,[name,x,y,w,h]] of positions.entries()) {
       const attrs = Object.fromEntries([...pairs[i][1].matchAll(/(\w+)="([^"]+)"/g)].map(([,k,v]) => [k,v]));
       const [artFile, version] = attrs.href.split('?');
-      assert.equal(artFile, 'assets/' + name + '-neon.svg');
+      assert.equal(artFile, 'assets/' + name + '-neon.webp');
       assert.match(version, /^v=\d+\.\d+$/);
       assert.deepEqual([+(attrs.x || 0), +(attrs.y || 0), +attrs.width, +attrs.height], [x,y,w,h]);
-      const art = fs.readFileSync(path.join(root,artFile),'utf8');
+      // The browser fades lossless transparent layers. Nested SVG blurs
+      // corrupted Android Chrome's paint tiles during these transitions.
+      const raster = fs.readFileSync(path.join(root, artFile));
+      assert.equal(raster.toString('ascii', 8, 16), 'WEBPVP8L');
+      const dimensions = raster.readUInt32LE(21);
+      assert.deepEqual([(dimensions & 0x3fff) + 1, ((dimensions >> 14) & 0x3fff) + 1], [w, h]);
+      assert.ok(dimensions & (1 << 28), 'the neon layer needs transparency');
+      const art = fs.readFileSync(path.join(root, artFile.replace('.webp', '.svg')), 'utf8');
       assert.ok(art.includes('viewBox="' + [x,y,w,h].join(' ') + '"'));
     }
   }
