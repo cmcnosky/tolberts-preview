@@ -77,33 +77,31 @@
     .header a.order-link {
       position: relative;
       transition: none !important;
-      &:is([data-lit],:focus-visible,:active,[data-touch-press],:hover:where(html:not([data-touch-input]) *)) {
-        background: #242628 !important;
-        border-color: #89ff37 !important;
-        box-shadow: inset 0 0 0 2px #63da21 !important;
-        text-decoration: none !important;
-        transform: none !important;
-        &, & > span {
-          color: #ffa13c !important;
-          text-shadow: 0 .5px .45px #481a00, 0 0 2.5px #ff6100b3, 0 0 7px #ff550063 !important;
-        }
-        &::after {
-          content: "";
-          pointer-events: none;
-          position: absolute;
-          inset: 1px;
-          border: 2px solid #baff5c;
-          box-shadow: 0 0 3px #91ff25, 0 0 8px #58ff00ef, 0 0 16px #53ff0075,
-                      inset 0 0 4px #94ff3dcc, inset 0 0 10px #66ff004d;
-          @media (prefers-reduced-motion: no-preference) {
-            animation: order-pulse 1.65s ease-in-out infinite;
-          }
+      background: #242628 !important;
+      border-color: #89ff37 !important;
+      box-shadow: inset 0 0 0 2px #63da21 !important;
+      text-decoration: none !important;
+      transform: none !important;
+      &, & > span {
+        color: #ffa13c !important;
+        text-shadow: 0 .5px .45px #481a00, 0 0 2.5px #ff6100b3, 0 0 7px #ff550063 !important;
+      }
+      &::after {
+        content: "";
+        pointer-events: none;
+        position: absolute;
+        inset: 1px;
+        border: 2px solid #baff5c;
+        box-shadow: 0 0 3px #91ff25, 0 0 8px #58ff00ef, 0 0 16px #53ff0075,
+                    inset 0 0 4px #94ff3dcc, inset 0 0 10px #66ff004d;
+        @media (prefers-reduced-motion: no-preference) {
+          animation: order-pulse 3s ease-in-out infinite;
         }
       }
     }
     @keyframes order-pulse {
-      0%, 100% { opacity: .24; }
-      50% { opacity: 1; }
+      0%, 100% { opacity: 1; }
+      50% { opacity: .24; }
     }
 
     /* An enamel sign has two colors. Only its lettering lights up. */

@@ -50,7 +50,7 @@ function setup(first = 0, { logoCount = 0, photo = true, orderButton = false } =
   }
   return {
     signs, overlay, document, window, reduced, pending, step,
-    logos, order, inView,
+    logos, order, observers, inView,
     view: (...ratios) => inView(overlay, ...ratios),
     lit: () => signs.map(sign => sign.hasAttribute('data-lit'))
   };
@@ -159,28 +159,13 @@ test('interacting with a logo leaves the three photo lights alone, and reduced m
   assert.ok(!t.lit().some(Boolean));
 });
 
-test('Order Online lights independently, pauses on interaction, and returns to gold between cycles', () => {
-  const t = setup(0, { photo: false, logoCount: 1, orderButton: true });
-  const { order, logos: [logo] } = t;
-  t.inView(order, 1);
-  t.inView(logo, 1);
-  assert.equal(t.pending.size, 2);
-  t.step();
-  assert.ok(order.hasAttribute('data-lit'));
-  assert.ok(!logo.hasAttribute('data-lit'));
-  order.dispatchEvent(new Event('pointerenter'));
-  assert.equal(t.pending.size, 1);
-  assert.ok(!order.hasAttribute('data-lit'));
-  t.step();
-  assert.ok(logo.hasAttribute('data-lit'));
-  t.inView(logo, 0);
-  order.dispatchEvent(new Event('pointerleave'));
-  const start = t.step();
-  assert.ok(order.hasAttribute('data-lit'));
-  const duration = t.step() - start;
-  assert.ok(duration >= 2400 && duration <= 4900);
-  assert.ok(!order.hasAttribute('data-lit'));
-  t.reduced.matches = true;
-  t.reduced.dispatchEvent(new Event('change'));
-  assert.equal(t.pending.size, 0);
+test('Order Online uses a permanent three-second pulse outside the random sign timers', () => {
+  const t = setup(0, { logoCount: 1, orderButton: true });
+  assert.ok(t.observers.has(t.logos[0]));
+  assert.ok(!t.observers.has(t.order));
+  const css = fs.readFileSync(require.resolve('../green-actions.css'), 'utf8');
+  const orderStyle = css.slice(css.indexOf('.header a.order-link {'), css.indexOf('@keyframes order-pulse'));
+  assert.doesNotMatch(orderStyle, /data-lit|data-ambient/);
+  assert.match(orderStyle, /prefers-reduced-motion: no-preference/);
+  assert.match(orderStyle, /animation: order-pulse 3s ease-in-out infinite/);
 });

@@ -5,10 +5,10 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const between = (low, high) => low + Math.random() * (high - low);
 
-  // The logos and Order Online button each run independently of the photo.
+  // Logos and photo signs have random timing. Order Online pulses continuously in CSS.
   const photo = document.querySelector('.front-sign .sign-neon');
   if (photo) illuminate(photo, [...photo.querySelectorAll('.sign-hit')]);
-  const links = 'a[href]:is(.brand,.login-brand,.document-brand,.sidebar-brand,.comparison-brand,.wordmark,.header .order-link)';
+  const links = 'a[href]:is(.brand,.login-brand,.document-brand,.sidebar-brand,.comparison-brand,.wordmark)';
   for (const link of document.querySelectorAll(links)) {
     illuminate(link, [link]);
   }
