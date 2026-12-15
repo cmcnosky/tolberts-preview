@@ -550,7 +550,7 @@ test('the signed-out login reads as Tolbert’s staff access, not a product demo
   const loginEnd = html.indexOf('<div class="owner-shell"', loginStart);
   assert.ok(loginStart >= 0 && loginEnd > loginStart, 'the signed-out login is present');
   const loginText = html.slice(loginStart, loginEnd).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-  assert.match(loginText, /Account access.*Sign in.*Authorized staff only/i);
+  assert.match(loginText, /Sign in.*Username.*Password.*Log in.*Authorized staff only/i);
   assert.doesNotMatch(loginText, /preview|demo|sample|prototype|old site|official website/i);
   const descriptions = [...html.matchAll(/<(?:meta name="description"|meta property="og:description"|meta name="twitter:description") content="([^"]+)"/g)].map(match => match[1]);
   assert.equal(descriptions.length, 3);
