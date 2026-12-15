@@ -105,36 +105,35 @@
       45%, 55% { opacity: 0; }
     }
 
-    /* The direct-order tile has a smaller white mark. Keep its dark pressed state. */
-    .takeout-links .order-direct img {
-      filter: drop-shadow(0 0 1px #ff7c05) drop-shadow(0 0 3px #ffae22);
-    }
-
     /* An enamel sign has two colors. Only its lettering lights up. */
     a[href]:is(.brand,.login-brand,.document-brand,.sidebar-brand,.comparison-brand,.wordmark) {
-      /* Pointer feedback is immediate, even midway through an automatic fade. */
+      /* Keep the tint functions in the same order as the resting filters so
+         both the color and the glow can interpolate through the entire fade. */
+      --lit-tint: brightness(.59) sepia(1) saturate(3.44) brightness(1.05) hue-rotate(-15deg);
+      .parlor-skin:not(.editorial-home) & {
+        --lit-tint: brightness(0) saturate(1) invert(.59) sepia(1) saturate(3.44) hue-rotate(-15deg) brightness(1.05) contrast(1);
+      }
+      /* Start with the resting color already painted, even as styles load. */
       & img, & span { transition: none !important; }
       @media (prefers-reduced-motion: no-preference) {
-        &[data-ambient]:not(:focus-visible,:active,[data-touch-press],:hover:where(html:not([data-touch-input]) *):not([data-resting])) {
-          --glow-time: .85s;
-          &[data-lit] { --glow-time: .58s; }
-          & img { transition: filter var(--glow-time) ease-out !important; }
-          & span { transition: color var(--glow-time) ease-out, text-shadow var(--glow-time) ease-out !important; }
+        &[data-ambient] {
+          --glow-time: 1.55s;
+          &[data-lit] { --glow-time: 1.25s; }
+          &:is(:focus-visible,:hover:where(html:not([data-touch-input]) *):not([data-resting])) { --glow-time: .55s; }
+          &:is(:active,[data-touch-press]) { --glow-time: .1s; }
+          & img { transition: filter var(--glow-time) ease-in-out !important; }
+          & span { transition: color var(--glow-time) ease-in-out, text-shadow var(--glow-time) ease-in-out !important; }
         }
       }
       &:is([data-lit],:focus-visible,:active,[data-touch-press],:hover:where(html:not([data-touch-input]) *):not([data-resting])) {
         text-decoration: none !important;
         & img {
-          /* A gold core, fine dark edge, and orange spill keep the narrow strokes separate. */
-          filter: brightness(.59) sepia(1) saturate(3.44) hue-rotate(-12deg) brightness(1.68)
-            drop-shadow(0 0 .4px #381200) drop-shadow(0 0 1.3px #ff6200)
-            drop-shadow(0 0 3.75px #ff7c05) drop-shadow(0 0 6.85px #ffae22)
-            drop-shadow(0 0 10px #ffca40) !important;
+          filter: var(--lit-tint) drop-shadow(0 0 .45px #371700)
+            drop-shadow(0 0 1.2px #ff4700) drop-shadow(0 0 3.2px #ff4000cc) !important;
         }
         & span {
-          color: #c7ff62 !important;
-          text-shadow: 0 .45px .35px #1a2100, 0 0 .5px #11250a,
-            0 0 1.45px #8cff24, 0 0 3.4px #78ff00, 0 0 7px #76ff00 !important;
+          color: #a6ff31 !important;
+          text-shadow: 0 .5px .3px #241600, 0 0 1.3px #8cff3580, 0 0 2.7px #66ff007a !important;
         }
       }
     }

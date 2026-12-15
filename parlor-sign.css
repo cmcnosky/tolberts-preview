@@ -48,7 +48,7 @@ body :is(.header .brand, .tol-footer-brand .brand, .login-brand, .document-brand
   flex: none;
   margin: 0;
   /* Tint only the original transparent wordmark, keeping the artwork intact. */
-  filter: brightness(.6) sepia(1) saturate(2.04) brightness(1.28);
+  filter: brightness(.6) sepia(1) saturate(2.04) brightness(1.14);
 }
 body :is(.header .brand, .tol-footer-brand .brand, .login-brand, .document-brand)[href] span {
   display: block;
