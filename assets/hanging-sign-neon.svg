@@ -17,8 +17,8 @@
     <filter id="halo" x="-25%" y="-40%" width="150%" height="180%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="4.3"/></filter>
     <filter id="rim" x="-20%" y="-25%" width="140%" height="150%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="1.1"/></filter>
   </defs>
-  <use href="#tubes" stroke="#ff4b00" stroke-width="7.4" filter="url(#halo)" opacity=".85"/>
-  <use href="#tubes" stroke="#ff5e00" stroke-width="4.4" filter="url(#rim)"/>
-  <use href="#tubes" stroke="#ff8d11" stroke-width="3.9"/>
-  <use href="#tubes" stroke="#fff4b4" stroke-width="1.85"/>
+  <use href="#tubes" stroke="#ff4b00" stroke-width="7.4" filter="url(#halo)" opacity="0.6"/>
+  <use href="#tubes" stroke="#ff5e00" stroke-width="4.4" filter="url(#rim)" opacity="0.56"/>
+  <use href="#tubes" stroke="#f35f00" stroke-width="3.9"/>
+  <use href="#tubes" stroke="#ffcf31" stroke-width="2.1"/>
 </svg>

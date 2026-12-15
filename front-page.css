@@ -526,6 +526,14 @@
   }
 }
 .front-sign .sign-neon image { opacity: 0; transition: opacity .32s ease-out; }
+/* Slow fades for the unattended signs. Hover and touch take priority. */
+@media (prefers-reduced-motion: no-preference) {
+  .front-sign .sign-neon[data-ambient] image { transition-duration: .85s; }
+  .front-sign .sign-neon[data-ambient] .sign-hit[data-lit] + image {
+    opacity: 1;
+    transition-duration: .58s;
+  }
+}
 html:not([data-touch-input]) .sign-hit:hover + image,
 .front-sign .sign-hit:is(:active, [data-touch-press]) + image {
   opacity: 1;

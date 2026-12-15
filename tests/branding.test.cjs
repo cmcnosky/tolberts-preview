@@ -36,7 +36,9 @@ test('The Main Street light follows the original photo in each homepage layout u
     const photo = source.match(/<figure class="sign-print front-sign">([\s\S]*?)<\/figure>/)[1];
     assert.ok(photo.includes('src="' + asset + '"'));
     assert.match(photo, /class="sign-neon" viewBox="0 0 1277 1555" aria-hidden="true"/);
-    assert.ok(photo.includes('href="' + overlay + '"'));
+    const light = photo.match(/<image href="([^"]+)"/)[1];
+    assert.equal(light.split('?')[0], overlay);
+    assert.equal(source.match(/src="storefront-lights\.js\?v=\d+\.\d+"/g)?.length, 1);
   }
   assert.ok(fs.readFileSync(path.join(root,'front-page.css'),'utf8').includes('img:not([src$="' + asset + '"]) + .sign-neon'));
 });
@@ -54,9 +56,11 @@ test('Each photographed sign has its own light, region, and matching artwork dim
     assert.equal(pairs.length, positions.length, file);
     for (const [i,[name,x,y,w,h]] of positions.entries()) {
       const attrs = Object.fromEntries([...pairs[i][1].matchAll(/(\w+)="([^"]+)"/g)].map(([,k,v]) => [k,v]));
-      assert.equal(attrs.href,'assets/' + name + '-neon.svg');
+      const [artFile, version] = attrs.href.split('?');
+      assert.equal(artFile, 'assets/' + name + '-neon.svg');
+      assert.match(version, /^v=\d+\.\d+$/);
       assert.deepEqual([+(attrs.x || 0), +(attrs.y || 0), +attrs.width, +attrs.height], [x,y,w,h]);
-      const art = fs.readFileSync(path.join(root,attrs.href),'utf8');
+      const art = fs.readFileSync(path.join(root,artFile),'utf8');
       assert.ok(art.includes('viewBox="' + [x,y,w,h].join(' ') + '"'));
     }
   }

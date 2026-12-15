@@ -19,8 +19,8 @@
       <feGaussianBlur stdDeviation="5"/>
     </filter>
   </defs>
-  <use href="#letters" fill="#ff5500" stroke="#ff4d00" stroke-width="18" filter="url(#spill)"/>
-  <use href="#letters" fill="#ffa300" stroke="#ff6400" stroke-width="12" filter="url(#rim)"/>
-  <use href="#letters" fill="#ff8212" stroke="#ff4600" stroke-width="3"/>
-  <use href="#letters" fill="none" stroke="#fff8ab" stroke-width="5"/>
+  <use href="#letters" fill="#ff5500" stroke="#ff4d00" stroke-width="18" filter="url(#spill)" opacity="0.6"/>
+  <use href="#letters" fill="#ffa300" stroke="#ff6400" stroke-width="12" filter="url(#rim)" opacity="0.7"/>
+  <use href="#letters" fill="#ac3108" stroke="#ff4600" stroke-width="3"/>
+  <use href="#letters" fill="none" stroke="#ffcd2f" stroke-width="5.3"/>
 </svg>
