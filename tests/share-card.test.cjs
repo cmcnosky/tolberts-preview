@@ -123,3 +123,27 @@ test('daylight color and Cherry Bomb framing survive the animated preview encode
     assert.ok(Math.abs(series[239]-series[0]) < 3, 'First and last frames should match');
   }
 });
+
+test('the Messages link uses its own still, the homepage video, and a direct route back home', () => {
+  const share = fs.readFileSync(path.join(root, 'share/index.html'), 'utf8');
+  const main = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const og = html => new Map([...html.matchAll(/<meta property="og:([^"]+)" content="([^"]+)"/g)]
+    .map(([,key,value]) => [key,value]));
+  const card = og(share), home = og(main);
+  assert.equal(card.get('url'), home.get('url') + 'share/');
+  assert.ok(share.includes('<link rel="canonical" href="' + home.get('url') + '">'));
+  for (const key of ['title','description','image:alt','image:width','image:height','image:type',
+    'video','video:url','video:secure_url','video:type','video:width','video:height']) {
+    assert.ok(card.has(key), key);
+    assert.equal(card.get(key), home.get(key), key);
+  }
+  const name = 'main-street-green-v1.jpg';
+  assert.equal(card.get('image'), card.get('url') + name);
+  const jpeg = fs.readFileSync(path.join(root,'share',name));
+  assert.equal(jpeg.readUInt16BE(),0xffd8);
+  const frame = jpeg.indexOf(Buffer.from([0xff,0xc0]));
+  assert.ok(frame > 0);
+  assert.deepEqual([jpeg.readUInt16BE(frame+7),jpeg.readUInt16BE(frame+5)],[2224,1620]);
+  assert.match(share, /<a href="\.\.\/">Open Tolbert/);
+  assert.ok(share.includes("location.replace('../' + location.search + location.hash)"));
+});
