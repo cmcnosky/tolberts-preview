@@ -2,105 +2,92 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=1200,initial-scale=1">
-  <title>Tolbert’s in Grapevine · storefront, chili and Texas Flood</title>
-  <!-- Export this 1200 × 807 layout at 2× to a 2400 × 1614 JPEG with full chroma. -->
+  <meta name="viewport" content="width=1112,initial-scale=1">
+  <title>Tolbert’s in Grapevine · Main Street, the Bowl of Red, and the dining room</title>
+  <link rel="stylesheet" href="../parlor-sign.css?v=20261214.2">
+  <!-- Export .cover at 2x in Chromium. The dining room renders at its original 1080 × 720. -->
   <style>
     @font-face {
       font-family: "Barlow Condensed";
-      font-style: normal;
       font-weight: 800;
       src: url("../assets/font-2.woff2") format("woff2");
     }
-    :root {
-      --ink: #24211c;
-      --forest: #263f34;
-      --red: #922e20;
-      --gold: #e9b852;
-      --cream: #f3e9d2;
-    }
     * { box-sizing: border-box; }
-    html, body { width: 1200px; height: 807px; margin: 0; overflow: hidden; }
-    body { background: var(--ink); }
+    html, body { margin: 0; }
+    :root { --pine: #17372e; --brass: #efbf63; }
     .cover {
-      width: 1200px;
-      height: 807px;
-      padding: 10px;
-      border: 2px solid var(--ink);
-      background: var(--forest);
-    }
-    .gallery {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: 540px 540px;
+      grid-template-rows: 291px 360px 121px;
+      gap: 6px;
+      width: 1112px;
+      padding: 13px;
+      background: var(--brass);
+      box-shadow: inset 0 0 0 10px var(--pine);
+    }
+    .photo {
+      display: block;
       width: 100%;
       height: 100%;
-      overflow: hidden;
-      border: 4px solid var(--gold);
-      background: var(--red);
-    }
-    .panel { min-width: 0; min-height: 0; overflow: hidden; margin: 0; }
-    .panel img { display: block; width: 100%; height: 100%; object-fit: cover; }
-    .storefront {
-      display: grid;
-      grid-template-rows: minmax(0, 1fr) 72px;
-      border-right: 7px solid var(--red);
-      background: var(--forest);
-    }
-    .storefront img {
       min-height: 0;
       object-fit: cover;
-      object-position: 32% 54%;
     }
-    .storefront figcaption {
+    .storefront { grid-row: 1 / 3; }
+    .header {
+      grid-column: 1 / 3;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      justify-items: center;
+      background: var(--pine);
+    }
+    .cover .header .brand[href] {
+      width: 275px;
+      height: 60px;
+      gap: 11px;
+      pointer-events: none;
+      zoom: 1.7;
+    }
+    .cover .header .brand[href] img { width: 116px; height: 49px; }
+    .cover .header .brand[href] span {
+      max-width: 125px;
+      padding-left: 11px;
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.1;
+      text-align: center;
+      letter-spacing: .035em;
+    }
+    .cover .header .brand[href] br { display: block; }
+    .location {
       display: flex;
       align-items: center;
-      justify-content: center;
-      padding: 0 16px;
-      border-top: 4px solid var(--gold);
-      color: var(--gold);
-      background: var(--forest);
-      font: 800 50px/.9 "Barlow Condensed", "Arial Narrow", sans-serif;
-      letter-spacing: 1px;
-      white-space: nowrap;
+      gap: 19px;
+      color: var(--brass);
+      font: 800 51px/1 "Barlow Condensed",sans-serif;
+      letter-spacing: .035em;
+      text-transform: uppercase;
     }
-    .right-stack {
-      display: grid;
-      grid-template-rows: 365px minmax(0, 1fr);
-      min-width: 0;
-      min-height: 0;
-    }
-    .chili {
-      border-bottom: 7px solid var(--red);
-      box-shadow: inset 0 -2px var(--gold);
-    }
-    .chili img {
-      object-position: 50% 33%;
-      filter: saturate(1.025) contrast(1.025);
-    }
-    .performance { background: var(--ink); }
-    .performance img {
-      object-view-box: inset(405px 440px 0 0);
-      object-position: 50% 50%;
-      filter: saturate(1.03) contrast(1.02);
+    .location::before, .location::after {
+      content: "";
+      width: 36px;
+      height: 35px;
+      background: var(--brass);
+      clip-path: polygon(50% 0,63% 35%,100% 37%,71% 61%,81% 98%,50% 77%,19% 98%,29% 61%,0 37%,37% 35%);
     }
   </style>
 </head>
 <body>
-  <!-- Corrected daylight exterior source with aligned storefront architecture. -->
-  <main class="cover" aria-label="Tolbert's Restaurant and Chili Parlor in Grapevine">
-    <div class="gallery">
-      <figure class="panel storefront">
-        <img src="../assets/main-street-daylight-aligned.webp" alt="Tolbert’s tall red sign, the Main and Franklin street signs, and the complete storefront beneath the awning">
-        <figcaption>GRAPEVINE, TX</figcaption>
-      </figure>
-      <div class="right-stack">
-        <div class="panel chili">
-          <img src="../assets/bowl-of-red-enhanced.webp" alt="Tolbert's Bowl of Red topped with cheddar, onion, and a whole green pepper">
-        </div>
-        <div class="panel performance">
-          <img src="../assets/texas-flood-enhanced-artwork.webp" alt="Tommy Katona playing guitar with Texas Flood at Tolbert's">
-        </div>
-      </div>
+  <main class="cover" aria-label="Tolbert’s Restaurant and Chili Parlor in Grapevine, Texas">
+    <img class="photo storefront" src="../assets/main-street-daylight-aligned.webp" alt="Tolbert’s red sign and storefront at Main and Franklin">
+    <img class="photo chili" src="../assets/bowl-of-red-enhanced.webp" alt="The Bowl of Red with cheddar, onion, and a green pepper">
+    <img class="photo room" src="../assets/tolberts-dining-room-stage.jpg" alt="The dining room, bar, and stage beneath strings of colored lights">
+    <div class="header">
+      <a class="brand" href="../index.html">
+        <img src="../assets/logo-white.png" alt="Tolbert’s">
+        <span>Restaurant<br> &amp; Chili Parlor</span>
+      </a>
+      <div class="location">Grapevine, Texas</div>
     </div>
   </main>
 </body>

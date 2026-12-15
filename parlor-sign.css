@@ -1,6 +1,6 @@
 /* The clipped brass frame follows the restaurant name as one home link. */
 body :is(.header .brand, .login-brand, .document-brand)[href] {
-  --sign-enamel: #73231a;
+  --sign-enamel: #8b2b1b;
   --sign-cut: 5px;
   position: relative;
   isolation: isolate;
@@ -62,7 +62,7 @@ body :is(.header .brand, .login-brand, .document-brand)[href] span {
   max-width: 80px;
 }
 body :is(.header .brand, .document-brand)[href] br { display: none; }
-body :is(.header .brand, .login-brand, .document-brand)[href]:hover { --sign-enamel: #8b2b1b; }
+body :is(.header .brand, .login-brand, .document-brand)[href]:hover { --sign-enamel: #73231a; }
 body :is(.header .brand, .login-brand, .document-brand)[href]:focus-visible {
   outline: 2px solid #ffdf8d;
   outline-offset: 1px;
