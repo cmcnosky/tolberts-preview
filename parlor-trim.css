@@ -45,7 +45,10 @@ body #site-footer.tol-footer {
   padding:24px var(--house-gutter) 12px;
 }
 body #site-footer .tol-footer-main {margin:0 auto;padding:0 0 16px;gap:14px 4%;align-items:start}
-body #site-footer .tol-footer-brand img {margin-bottom:4px;width:clamp(124px,11vw,158px)}
+body #site-footer .tol-footer-brand > a { margin-bottom: 10px; }
+@media (min-width:761px) {
+  body #site-footer .tol-footer-main {grid-template-columns:minmax(214px,1.2fr) repeat(3,minmax(0,1fr))}
+}
 body #site-footer .tol-footer-brand p {color:var(--house-pale);line-height:1.4}
 body #site-footer h2 {color:var(--house-brass);margin:0 0 4px;font-size:18px;letter-spacing:.075em}
 body #site-footer .tol-footer-links>a,body #site-footer .tol-footer-newsletter {padding:5px 0;min-height:34px;line-height:1.25;font-size:16px}

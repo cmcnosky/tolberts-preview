@@ -1,0 +1,57 @@
+/* Shared pointer and keyboard feedback. Keep the dimensions of the resting control. */
+:root {
+  --action-green: #8cff35;
+  --action-ink: #102416;
+}
+@media (forced-colors: none) {
+  /* Layered important declarations take precedence over page-specific state colors. */
+  @layer interactions {
+    :is(
+      a[href], button, summary, input:is([type="button"],[type="submit"],[type="reset"]),
+      [role="button"], [role="tab"]
+    ):not(:disabled,[aria-disabled="true"]):is(:active,[data-touch-press],:hover:where(html:not([data-touch-input]) *)) {
+      color: var(--action-ink) !important;
+      background: var(--action-green) !important;
+      border-color: var(--action-green) !important;
+      text-decoration-color: currentColor !important;
+      text-shadow: none !important;
+      box-shadow: 0 0 0 2px var(--action-green) !important;
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+      opacity: 1 !important;
+      transition: none !important;
+
+      & :is(span,b,strong,i,em,small,mark,svg,time,p,h2,h3,h4), &::before, &::after {
+        color: var(--action-ink) !important;
+        text-decoration-color: currentColor !important;
+        text-shadow: none !important;
+      }
+      &:is(:active,[data-touch-press]) {
+        box-shadow: inset 0 0 0 2px var(--action-ink),0 0 0 2px var(--action-green) !important;
+      }
+      &:is([data-action^="remove-"],[data-action^="delete-"],[data-action="cancel-order"],[data-action="cancel-event"]) {
+        box-shadow: inset 0 0 0 3px #8b2b1b,0 0 0 2px var(--action-green) !important;
+      }
+      &.nav-toggle span { background: var(--action-ink) !important; }
+      &:is(.brand,.login-brand,.document-brand,.sidebar-brand,.comparison-brand,.wordmark,.order-direct) img {
+        filter: brightness(0) !important;
+      }
+      &:is(.brand,.login-brand,.document-brand) {
+        clip-path: polygon(5px 0,calc(100% - 5px) 0,100% 5px,100% calc(100% - 5px),calc(100% - 5px) 100%,5px 100%,0 calc(100% - 5px),0 5px);
+        text-decoration: none !important;
+        &::before, &::after { background: var(--action-green) !important; }
+        &::after { box-shadow: inset 0 0 0 1px var(--action-ink) !important; }
+        & span { border-color: var(--action-ink) !important; }
+      }
+    }
+    input[type="file"]:enabled:is(:active,[data-touch-press],:hover:where(html:not([data-touch-input]) *))::file-selector-button {
+      background: var(--action-green) !important;
+      color: var(--action-ink) !important;
+      border-color: var(--action-green) !important;
+    }
+    :is(a[href],button,summary,input,[role="button"],[role="tab"]):focus-visible {
+      outline: 3px solid var(--action-green) !important;
+      outline-offset: 2px !important;
+    }
+  }
+}

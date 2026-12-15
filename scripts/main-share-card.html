@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=1112,initial-scale=1">
-  <title>Tolbert’s in Grapevine · Main Street, the Bowl of Red, and the dining room</title>
-  <link rel="stylesheet" href="../parlor-sign.css?v=20261214.2">
-  <!-- Export .cover at 2x in Chromium. The dining room renders at its original 1080 × 720. -->
+  <title>Tolbert’s in Grapevine · Main Street, the Bowl of Red, and live music</title>
+  <link rel="stylesheet" href="../parlor-sign.css?v=20261214.3">
+  <!-- Export .cover at 2x in Chromium. The original stage photograph renders at its original 1080 × 720. -->
   <style>
     @font-face {
       font-family: "Barlow Condensed";
@@ -33,6 +33,7 @@
       object-fit: cover;
     }
     .storefront { grid-row: 1 / 3; }
+    .room { filter: url(#house-lights) saturate(1.09) brightness(1.12); }
     .header {
       grid-column: 1 / 3;
       display: grid;
@@ -78,10 +79,25 @@
   </style>
 </head>
 <body>
+  <!-- Original crowd photograph: https://tolbertsrestaurant.com/_astro/tolberts-gallery-6.Bgg9kIDX.jpg
+       Lift shadow detail on the audience and soften the blue stage light in the card only. -->
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <defs>
+      <filter id="house-lights" color-interpolation-filters="sRGB">
+        <feColorMatrix values=".81 0 .19 0 0  0 .87 .13 0 0  0 0 1 0 0  0 0 0 1 0" />
+        <feBlend mode="lighten" in2="SourceGraphic"/>
+        <feComponentTransfer>
+          <feFuncR type="gamma" amplitude="1.04" exponent=".54" offset="-.055"/>
+          <feFuncG type="gamma" amplitude="1.02" exponent=".575" offset="-.055"/>
+          <feFuncB type="gamma" amplitude=".99" exponent=".6" offset="-.055"/>
+        </feComponentTransfer>
+      </filter>
+    </defs>
+  </svg>
   <main class="cover" aria-label="Tolbert’s Restaurant and Chili Parlor in Grapevine, Texas">
     <img class="photo storefront" src="../assets/main-street-daylight-aligned.webp" alt="Tolbert’s red sign and storefront at Main and Franklin">
     <img class="photo chili" src="../assets/bowl-of-red-enhanced.webp" alt="The Bowl of Red with cheddar, onion, and a green pepper">
-    <img class="photo room" src="../assets/tolberts-dining-room-stage.jpg" alt="The dining room, bar, and stage beneath strings of colored lights">
+    <img class="photo room" src="../assets/tolberts-stage-crowd.jpg" alt="A crowd facing the singer on the Main Street stage">
     <div class="header">
       <a class="brand" href="../index.html">
         <img src="../assets/logo-white.png" alt="Tolbert’s">

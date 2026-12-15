@@ -89,6 +89,7 @@ a:focus-visible {
 }
 
 .wordmark {
+  width: fit-content;
   display: flex;
   align-items: center;
   gap: 12px;

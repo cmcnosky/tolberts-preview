@@ -1,11 +1,13 @@
 /* The clipped brass frame follows the restaurant name as one home link. */
-body :is(.header .brand, .login-brand, .document-brand)[href] {
+body :is(.header .brand, .tol-footer-brand .brand, .login-brand, .document-brand)[href] {
   --sign-enamel: #8b2b1b;
   --sign-cut: 5px;
+  color: #ffdc93;
   position: relative;
   isolation: isolate;
   box-sizing: border-box;
   flex: none;
+  flex-direction: row;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -18,8 +20,8 @@ body :is(.header .brand, .login-brand, .document-brand)[href] {
   box-shadow: none;
   text-decoration: none;
 }
-body :is(.header .brand, .login-brand, .document-brand)[href]::before,
-body :is(.header .brand, .login-brand, .document-brand)[href]::after {
+body :is(.header .brand, .tol-footer-brand .brand, .login-brand, .document-brand)[href]::before,
+body :is(.header .brand, .tol-footer-brand .brand, .login-brand, .document-brand)[href]::after {
   content: "";
   position: absolute;
   z-index: -1;
@@ -33,13 +35,13 @@ body :is(.header .brand, .login-brand, .document-brand)[href]::after {
   );
   background: linear-gradient(120deg,#c68c41,#ffe49e 27%,#d6a454 59%,#ffe09b);
 }
-body :is(.header .brand, .login-brand, .document-brand)[href]::after {
+body :is(.header .brand, .tol-footer-brand .brand, .login-brand, .document-brand)[href]::after {
   inset: 1.5px;
   --sign-cut: 4px;
   background: linear-gradient(165deg,#fdb76b12,transparent 65%,#210d0c24),var(--sign-enamel);
   box-shadow: inset 0 0 0 2px var(--sign-enamel), inset 0 0 0 3px #e5b35980;
 }
-body :is(.header .brand, .login-brand, .document-brand)[href] img {
+body :is(.header .brand, .tol-footer-brand .brand, .login-brand, .document-brand)[href] img {
   width: 100px;
   height: 48px;
   object-fit: contain;
@@ -48,8 +50,10 @@ body :is(.header .brand, .login-brand, .document-brand)[href] img {
   /* Tint only the original transparent wordmark, keeping the artwork intact. */
   filter: brightness(.6) sepia(1) saturate(2.04) brightness(1.14);
 }
-body :is(.header .brand, .login-brand, .document-brand)[href] span {
+body :is(.header .brand, .tol-footer-brand .brand, .login-brand, .document-brand)[href] span {
   display: block;
+  position: static;
+  transform: none;
   margin: 0;
   padding: 0 0 0 9px;
   border-left: 1px solid #e6af5a9c;
@@ -61,9 +65,8 @@ body :is(.header .brand, .login-brand, .document-brand)[href] span {
   text-transform: uppercase;
   max-width: 80px;
 }
-body :is(.header .brand, .document-brand)[href] br { display: none; }
-body :is(.header .brand, .login-brand, .document-brand)[href]:hover { --sign-enamel: #73231a; }
-body :is(.header .brand, .login-brand, .document-brand)[href]:focus-visible {
+body :is(.header .brand, .tol-footer-brand .brand, .document-brand)[href] br { display: none; }
+body :is(.header .brand, .tol-footer-brand .brand, .login-brand, .document-brand)[href]:focus-visible {
   outline: 2px solid #ffdf8d;
   outline-offset: 1px;
 }
@@ -73,17 +76,17 @@ body :is(.header .brand, .login-brand, .document-brand)[href]:focus-visible {
 }
 
 @media (max-width: 760px) {
-  body :is(.header .brand, .login-brand, .document-brand)[href] {
+  body :is(.header .brand, .tol-footer-brand .brand, .login-brand, .document-brand)[href] {
     width: 166px;
     height: 50px;
     padding: 0 7px;
     gap: 6px;
   }
-  body :is(.header .brand, .login-brand, .document-brand)[href] img {
+  body :is(.header .brand, .tol-footer-brand .brand, .login-brand, .document-brand)[href] img {
     width: 81px;
     height: 39px;
   }
-  body :is(.header .brand, .login-brand, .document-brand)[href] span {
+  body :is(.header .brand, .tol-footer-brand .brand, .login-brand, .document-brand)[href] span {
     font-size: 11.5px;
     letter-spacing: .035em;
     padding-left: 6px;
@@ -101,19 +104,19 @@ body :is(.header .brand, .login-brand, .document-brand)[href]:focus-visible {
     gap: 6px;
     white-space: nowrap;
   }
-  body .header .brand[href] { width: 158px; gap: 5px; }
-  body .header .brand[href] img { width: 78px; }
-  body .header .brand[href] span { font-size: 11px; padding-left: 5px; max-width: 62px; }
+  body :is(.header, .tol-footer-brand) .brand[href] { width: 158px; gap: 5px; }
+  body :is(.header, .tol-footer-brand) .brand[href] img { width: 78px; }
+  body :is(.header, .tol-footer-brand) .brand[href] span { font-size: 11px; padding-left: 5px; max-width: 62px; }
 }
 @media (max-width: 389px) {
   body:is(.editorial-home,.menu-page,.music-page) .header .button.order-link > span { display: none; }
 }
 @media (max-width: 359px) {
-  body .header .brand[href] { width: 108px; }
-  body .header .brand[href] img { width: 84px; height: 40px; }
-  body .header .brand[href] span { display: none; }
+  body :is(.header, .tol-footer-brand) .brand[href] { width: 108px; }
+  body :is(.header, .tol-footer-brand) .brand[href] img { width: 84px; height: 40px; }
+  body :is(.header, .tol-footer-brand) .brand[href] span { display: none; }
 }
 @media (forced-colors: active) {
-  body :is(.header .brand, .login-brand, .document-brand)[href] { border: 1px solid LinkText; }
-  body :is(.header .brand, .login-brand, .document-brand)[href] img { filter: none; background: #211c17; forced-color-adjust: none; }
+  body :is(.header .brand, .tol-footer-brand .brand, .login-brand, .document-brand)[href] { border: 1px solid LinkText; }
+  body :is(.header .brand, .tol-footer-brand .brand, .login-brand, .document-brand)[href] img { filter: none; background: #211c17; forced-color-adjust: none; }
 }

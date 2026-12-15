@@ -11,12 +11,12 @@
   margin-top:8px; padding-top:16px; border-top:1px solid var(--line); border-bottom:0;
   color:var(--ink); font:500 17px/1.4 var(--sans); text-transform:none;
 }
-:is(.parlor-skin,.menu-page,.music-page) .header .brand {
+:is(.parlor-skin,.menu-page,.music-page) :is(.header,.footer-top) .brand {
   display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
-  width:144px; height:66px; padding:4px 5px; background:#a6cc70; border:1px solid #111;
+  width:144px; height:66px; padding:4px 5px; color:#24211c; background:#a6cc70; border:1px solid #111;
 }
-:is(.parlor-skin,.menu-page,.music-page) .header .brand img { width:126px; height:43px; margin:0; object-fit:contain; filter:brightness(0) saturate(100%) invert(27%) sepia(33%) saturate(4500%) hue-rotate(5deg) brightness(90%) contrast(90%); }
-:is(.parlor-skin,.menu-page,.music-page) .header .brand span { font:800 11.5px/12px var(--cond); color:#24211c; letter-spacing:.4px; white-space:nowrap; margin:0; }
+:is(.parlor-skin,.menu-page,.music-page) :is(.header,.footer-top) .brand img { width:126px; height:43px; margin:0; object-fit:contain; filter:brightness(0) saturate(100%) invert(27%) sepia(33%) saturate(4500%) hue-rotate(5deg) brightness(90%) contrast(90%); }
+:is(.parlor-skin,.menu-page,.music-page) :is(.header,.footer-top) .brand span { font:800 11.5px/12px var(--cond); color:#24211c; letter-spacing:.4px; white-space:nowrap; margin:0; }
 .brand-tagline-break { display:none; }
 @media(min-width:761px) {
   :is(.parlor-skin,.menu-page,.music-page) .mobile-nav {
@@ -42,17 +42,17 @@
 }
 @media(max-width:760px) {
   :is(.parlor-skin,.menu-page,.music-page) .header { height:76px; }
-  :is(.parlor-skin,.menu-page,.music-page) .header .brand { width:108px; height:64px; padding:1px 3px; gap:1px; }
+  :is(.parlor-skin,.menu-page,.music-page) :is(.header,.footer-top) .brand { width:108px; height:64px; padding:1px 3px; gap:1px; }
   .brand-tagline-break { display:block; }
   .menu-tools { top:76px; }
   .menu-sidebar { top:96px; }
-  :is(.parlor-skin,.menu-page,.music-page) .header .brand img { width:98px; height:34px; }
-  :is(.parlor-skin,.menu-page,.music-page) .header .brand span { font-size:12px; line-height:12.5px; letter-spacing:.5px; }
+  :is(.parlor-skin,.menu-page,.music-page) :is(.header,.footer-top) .brand img { width:98px; height:34px; }
+  :is(.parlor-skin,.menu-page,.music-page) :is(.header,.footer-top) .brand span { font-size:12px; line-height:12.5px; letter-spacing:.5px; }
 }
 @media(max-width:370px) {
-  :is(.parlor-skin,.menu-page,.music-page) .header .brand { width:98px; }
-  :is(.parlor-skin,.menu-page,.music-page) .header .brand img { width:90px; }
-  :is(.parlor-skin,.menu-page,.music-page) .header .brand span { font-size:12px; letter-spacing:.5px; }
+  :is(.parlor-skin,.menu-page,.music-page) :is(.header,.footer-top) .brand { width:98px; }
+  :is(.parlor-skin,.menu-page,.music-page) :is(.header,.footer-top) .brand img { width:90px; }
+  :is(.parlor-skin,.menu-page,.music-page) :is(.header,.footer-top) .brand span { font-size:12px; letter-spacing:.5px; }
 }
 body.owner-login-open { overflow: hidden; }
 body.owner-login-open .mobile-bottom { visibility: hidden; }
