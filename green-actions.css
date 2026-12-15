@@ -98,9 +98,15 @@
     text-decoration: none !important;
     transform: none !important;
   }
-  .header a.order-link, .header a.order-link > span {
-    color: #ffa13c !important;
-    text-shadow: 0 .5px .45px #481a00, 0 0 2.5px #ff6100b3, 0 0 7px #ff550063 !important;
+  .header a.button.order-link {
+    --order-peak: #ffc16b;
+    --order-glow: 0 .5px .45px #481a00, 0 0 1.5px #ff7800, 0 0 5px #ff6200, 0 0 12px #ff4700d9;
+    color: var(--order-peak);
+    text-shadow: var(--order-glow);
+  }
+  .header a.order-link > span {
+    color: inherit !important;
+    text-shadow: inherit !important;
   }
   .header a.order-link::after {
     content: "";
@@ -112,7 +118,13 @@
                 inset 0 0 4px 1px #87ff22, inset 0 0 11px #55ff006b;
   }
   @media (prefers-reduced-motion: no-preference) {
+    .header a.order-link { animation: order-letters 3s ease-in-out infinite; }
     .header a.order-link::after { animation: order-pulse 3s ease-in-out infinite; }
+  }
+  /* Match both holds on the rim. Keep the letters legible at the low point. */
+  @keyframes order-letters {
+    0%, 5%, 95%, 100% { color: var(--order-peak); text-shadow: var(--order-glow); }
+    45%, 55% { color: #ef852f; text-shadow: 0 .5px .45px #481a00, 0 0 1.5px #ff68004d, 0 0 5px #ff620000, 0 0 12px #ff470000; }
   }
   @keyframes order-pulse {
     0%, 5%, 95%, 100% { opacity: 1; }

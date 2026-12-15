@@ -9,7 +9,7 @@ const {tmpdir} = require('node:os');
 const {execFileSync} = require('node:child_process');
 const root = join(__dirname, '..');
 const assets = join(root, 'assets');
-const fps = 16, frames = 228;
+const fps = 16, cycle = 3 * fps, frames = 5 * cycle;
 
 // The static JPEG already matches the earlier card. Compensate for the
 // difference in the video rendition in Messages. Neither the new concert
@@ -59,6 +59,24 @@ async function render() {
       if (getComputedStyle(caption).color !== 'rgb(166, 255, 49)') throw Error('Missing live neon styles');
     });
     await page.screenshot({path:join(work,'card.png')});
+    // Sample the real lettering and rim together, including the outer glow.
+    // The second half of the site's easing mirrors the first.
+    const orderSlot = {x:712,y:670,width:400,height:140};
+    const orderFrames = [];
+    for (let i=0; i<=cycle/2; ++i) {
+      await page.evaluate(ms => {
+        const sign = document.querySelector('.order-link');
+        const animations = sign.getAnimations({subtree:true});
+        if (animations.length !== 2) throw Error('Missing order sign animation');
+        for (const animation of animations) {
+          animation.pause();
+          animation.currentTime = ms;
+        }
+      }, i*1000/fps);
+      const path = join(work,'order-phase-'+i+'.png');
+      await page.screenshot({clip:orderSlot, path});
+      orderFrames.push(path);
+    }
     const slot = await page.evaluate(() => {
       const brand = document.querySelector('[data-neon-logo]');
       brand.removeAttribute('data-lit');
@@ -110,14 +128,18 @@ async function render() {
     const {link} = require('node:fs/promises');
     for (let i=0; i<frames; ++i) {
       await link(fileAt(i), join(work,'logo-'+String(i).padStart(3,'0')+'.png'));
+      const t = i % cycle;
+      await link(orderFrames[Math.min(t,cycle-t)], join(work,'order-'+String(i).padStart(3,'0')+'.png'));
     }
     await colorTable(join(work,'day.cube'), daylight);
     await colorTable(join(work,'paint.cube'), signPaint);
     const filter = [
-      '[0:v]scale=in_range=full:out_range=full:in_color_matrix=bt601,format=gbrp,lut3d=file=day.cube,split[day][sign]',
+      // Hold the last resting frame for 12 frames to complete the fifth pulse.
+      '[0:v]tpad=stop_mode=clone:stop=12,scale=in_range=full:out_range=full:in_color_matrix=bt601,format=gbrp,lut3d=file=day.cube,split[day][sign]',
       '[sign]crop=48:328:180:40,lut3d=file=paint.cube[paint]',
       '[day][paint]overlay=180:40:format=rgb,scale=in_range=full:out_range=tv:out_color_matrix=bt601,format=yuv420p[base]',
-      '[1:v][2:v]overlay='+2*slot.x+':'+2*slot.y+':format=rgb:shortest=1,scale=800:582:flags=lanczos:out_range=tv,format=yuv420p,split[photo][brand]',
+      '[1:v][2:v]overlay='+2*slot.x+':'+2*slot.y+':format=rgb:shortest=1[withLogo]',
+      '[withLogo][3:v]overlay='+2*orderSlot.x+':'+2*orderSlot.y+':format=rgb:shortest=1,scale=800:582:flags=lanczos:out_range=tv,format=yuv420p,split[photo][brand]',
       '[photo]crop=390:262:402:222[stage]',
       '[brand]crop=800:96:0:486[logo]',
       '[base][stage]overlay=402:222:shortest=1[composite]',
@@ -127,9 +149,10 @@ async function render() {
       '-loglevel','error','-y','-i',join(assets,'tolberts-storefront-pulse-v1.mp4'),
       '-framerate',String(fps),'-loop','1','-i',join(work,'card.png'),
       '-framerate',String(fps),'-i',join(work,'logo-%03d.png'),
+      '-framerate',String(fps),'-i',join(work,'order-%03d.png'),
       '-filter_complex',filter,'-map','[out]','-an','-frames:v',String(frames),
       '-c:v','libx264','-crf','14','-preset','slow','-pix_fmt','yuv420p',
-      '-movflags','+faststart',join(assets,'tolberts-storefront-pulse-v3.mp4')
+      '-movflags','+faststart',join(assets,'tolberts-storefront-pulse-v4.mp4')
     ], {cwd:work});
   } finally {
     await browser.close();

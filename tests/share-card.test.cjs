@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.join(__dirname, '..');
-const version = 'main-street-20261215-lights';
+const version = 'main-street-20261215-order';
 
 test('all public link cards use the time-aware image, with GitHub Pages as the shared URL', () => {
   const host = fs.readFileSync(path.join(root, 'shared-api.js'), 'utf8').match(/const base = '([^']+)'/)[1];
@@ -39,7 +39,7 @@ test('the fallback for every exposure is a separate full-size JPEG', () => {
 });
 
 test('both homepage URLs offer the local, silent animated card and a still fallback', () => {
-  const name = 'tolberts-storefront-pulse-v3.mp4';
+  const name = 'tolberts-storefront-pulse-v4.mp4';
   const video = fs.readFileSync(path.join(root, 'assets', name));
   assert.equal(video.toString('ascii', 4, 8), 'ftyp');
   assert.ok(video.includes('avc1'));
@@ -71,7 +71,7 @@ test('daylight color and Cherry Bomb framing survive the animated preview encode
   }
   // Sample the resting frame at message size. Targets are sRGB region
   // averages of the approved daylight card, allowing for codec rounding.
-  const day = decode('v3', 'trim=end_frame=1,scale=530:386:flags=lanczos');
+  const day = decode('v4', 'trim=end_frame=1,scale=530:386:flags=lanczos');
   assert.equal(day.length, 530*386*3);
   for (const [name,x,y,w,h,target] of [
     ['sky', 179,16,59,24, [0,125,214]],
@@ -90,13 +90,36 @@ test('daylight color and Cherry Bomb framing survive the animated preview encode
   }
   // Compare every frame to the original close-up. Do not grade this panel.
   const crop = 'crop=390:262:402:222,scale=98:66:flags=area';
-  const original = decode('v2', crop), current = decode('v3', crop);
+  const original = decode('v3', crop), current = decode('v4', crop);
   const size = 98*66*3;
-  assert.equal(current.length, 228*size);
-  assert.equal(original.length, current.length);
+  assert.equal(current.length, 240*size);
+  assert.equal(original.length, 228*size);
   for (let i=0; i<current.length; i+=size) {
     let total = 0;
-    for (let j=i; j<i+size; j++) total += Math.abs(original[j] - current[j]);
+    const ref = Math.min(i, original.length-size);
+    for (let j=0; j<size; j++) total += Math.abs(original[ref+j] - current[i+j]);
     assert.ok(total/size < 1, 'Cherry Bomb panel changed at frame ' + i/size + ' by ' + total/size);
+  }
+
+  // Read the lettering and top edge separately so a pulsing border alone fails.
+  function samples(crop, channel) {
+    const pixels = decode('v4', 'crop=' + crop + ',scale=64:8:flags=area');
+    const stride = 64*8*3;
+    return Array.from({length:240}, (_, frame) => {
+      let total = 0;
+      for (let i=channel; i<stride; i+=3) total += pixels[frame*stride+i];
+      return total / (64*8);
+    });
+  }
+  const letters = samples('192:24:554:518', 0);
+  const rim = samples('222:6:540:498', 1);
+  for (const series of [letters, rim]) {
+    for (let i=0; i<240; i+=48) {
+      assert.ok(series[i] > series[i+24]+20, 'Expected a visible pulse at frame ' + i);
+      for (const mid of [i+12, i+36]) {
+        assert.ok(series[i]>series[mid] && series[mid]>series[i+24], 'Expected a smooth fade');
+      }
+    }
+    assert.ok(Math.abs(series[239]-series[0]) < 3, 'First and last frames should match');
   }
 });

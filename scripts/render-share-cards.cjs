@@ -8,7 +8,7 @@ const { join } = require('node:path');
 const { pathToFileURL } = require('node:url');
 
 async function render() {
-  const dest = join(__dirname, '../assets/main-street-20261215-lights');
+  const dest = join(__dirname, '../assets/main-street-20261215-order');
   await mkdir(dest, { recursive: true });
   const browser = await chromium.launch();
   try {

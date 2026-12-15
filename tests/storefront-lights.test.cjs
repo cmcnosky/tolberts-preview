@@ -194,6 +194,9 @@ test('Order Online uses a permanent three-second pulse outside the random sign t
   assert.doesNotMatch(orderStyle, /data-lit|data-ambient/);
   assert.match(orderStyle, /prefers-reduced-motion: no-preference/);
   assert.match(orderStyle, /animation: order-pulse 3s ease-in-out infinite/);
+  assert.match(orderStyle, /animation: order-letters 3s ease-in-out infinite/);
+  assert.match(orderStyle, /0%, 5%, 95%, 100% \{ color: var\(--order-peak\); text-shadow: var\(--order-glow\)/);
+  assert.match(orderStyle, /45%, 55% \{ color: #ef852f/);
 });
 
 test('the CSS cycle remains available until the first visibility report, including without an observer', () => {
