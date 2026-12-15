@@ -65,3 +65,14 @@ test('Each photographed sign has its own light, region, and matching artwork dim
     }
   }
 });
+
+test('each linked logo opts in to hands-free lighting except the direct ordering tile', () => {
+  for (const page of fs.readdirSync(root).filter(name => name.endsWith('.html'))) {
+    const html = fs.readFileSync(path.join(root, page), 'utf8');
+    const marks = [...html.matchAll(/<a\b([^>]*)>\s*<img src="assets\/logo-white\.png"/g)];
+    assert.ok(marks.length > 0, page);
+    for (const [, attrs] of marks) {
+      assert.equal(attrs.includes('data-neon-logo'), !attrs.includes('data-order-direct'), page);
+    }
+  }
+});

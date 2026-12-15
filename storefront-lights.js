@@ -1,14 +1,15 @@
 // Each sign keeps its own irregular on and off times. Manual lighting is handled
 // by CSS and the existing touch feedback, even when automatic lighting is off.
 (() => {
-  if (!('IntersectionObserver' in window)) return;
+  // CSS keeps the lights running if a webview lacks the scheduling APIs.
+  if (typeof IntersectionObserver !== 'function' || typeof matchMedia !== 'function') return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const between = (low, high) => low + Math.random() * (high - low);
 
   // Logos and photo signs have random timing. Order Online pulses continuously in CSS.
   const photo = document.querySelector('.front-sign .sign-neon');
   if (photo) illuminate(photo, [...photo.querySelectorAll('.sign-hit')]);
-  const links = 'a[href]:is(.brand,.login-brand,.document-brand,.sidebar-brand,.comparison-brand,.wordmark)';
+  const links = '[data-neon-logo]';
   for (const link of document.querySelectorAll(links)) {
     illuminate(link, [link]);
   }
@@ -31,7 +32,9 @@
 
     function schedule(sign, delay) {
       timers.set(sign, setTimeout(() => {
-        const lit = sign.toggleAttribute('data-lit');
+        const lit = !sign.hasAttribute('data-lit');
+        if (lit) sign.setAttribute('data-lit', '');
+        else sign.removeAttribute('data-lit');
         schedule(sign, lit ? between(2200, 3900) : between(2100, 5700));
       }, delay));
     }
@@ -73,11 +76,15 @@
 
     // Observing the overlay also stops the timers when a different photo replaces it.
     new IntersectionObserver(entries => {
+      // Hand off only after the first visibility report. Keep this marker
+      // while offscreen so CSS does not start a second clock when we stop.
+      overlay.setAttribute('data-neon-managed', '');
       const entry = entries[entries.length - 1];
       visible = entry.isIntersecting && entry.intersectionRatio >= .2;
       update();
     }, {threshold: [0, .2]}).observe(overlay);
-    reduced.addEventListener('change', () => update());
+    if (reduced.addEventListener) reduced.addEventListener('change', update);
+    else if (reduced.addListener) reduced.addListener(update);
     document.addEventListener('visibilitychange', () => update());
     window.addEventListener('pagehide', stop);
     window.addEventListener('pageshow', () => update());

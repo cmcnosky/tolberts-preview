@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const script = fs.readFileSync(require.resolve('../storefront-lights.js'), 'utf8');
 
-function setup(first = 0, { logoCount = 0, photo = true, orderButton = false } = {}) {
+function setup(first = 0, { logoCount = 0, photo = true, orderButton = false, observer = true, legacyMedia = false } = {}) {
   function element() {
     const attrs = new Set();
     return Object.assign(new EventTarget(), {
@@ -23,6 +23,10 @@ function setup(first = 0, { logoCount = 0, photo = true, orderButton = false } =
     querySelectorAll: selector => order && selector.includes('.order-link') ? [...logos, order] : logos
   });
   const reduced = new EventTarget();
+  if (legacyMedia) {
+    reduced.addListener = fn => EventTarget.prototype.addEventListener.call(reduced, 'change', fn);
+    reduced.addEventListener = undefined;
+  }
   const observers = new Map();
   class IntersectionObserver {
     constructor(fn) { this.notify = fn; }
@@ -36,7 +40,7 @@ function setup(first = 0, { logoCount = 0, photo = true, orderButton = false } =
   let id = 0, now = 0;
   const draws = [first, .1, .2, .9, .6, .7, .8, .5];
   vm.runInNewContext(script, {
-    document, window, IntersectionObserver, matchMedia: () => reduced,
+    document, window, IntersectionObserver: observer ? IntersectionObserver : undefined, matchMedia: () => reduced,
     Math: { floor: Math.floor, random: () => draws.shift() ?? .5 },
     setTimeout(fn, delay) { pending.set(++id, { fn, time: now + delay }); return id; },
     clearTimeout: key => pending.delete(key)
@@ -190,4 +194,43 @@ test('Order Online uses a permanent three-second pulse outside the random sign t
   assert.doesNotMatch(orderStyle, /data-lit|data-ambient/);
   assert.match(orderStyle, /prefers-reduced-motion: no-preference/);
   assert.match(orderStyle, /animation: order-pulse 3s ease-in-out infinite/);
+});
+
+test('the CSS cycle remains available until the first visibility report, including without an observer', () => {
+  for (const observer of [false, true]) {
+    const t = setup(0, {logoCount: 1, observer});
+    const [logo] = t.logos;
+    assert.equal(t.pending.size, 0);
+    assert.ok(!logo.hasAttribute('data-neon-managed'));
+    assert.ok(!t.overlay.hasAttribute('data-neon-managed'));
+    if (!observer) continue;
+    t.view(1);
+    t.inView(logo, 1);
+    t.step();
+    for (const el of [logo, t.overlay]) assert.ok(el.hasAttribute('data-neon-managed'));
+    t.window.dispatchEvent(new Event('pagehide'));
+    assert.equal(t.pending.size, 0);
+    for (const el of [logo, t.overlay]) {
+      assert.ok(el.hasAttribute('data-neon-managed'), 'hidden pages should not start the CSS cycle');
+      assert.ok(!el.hasAttribute('data-ambient'));
+    }
+    t.window.dispatchEvent(new Event('pageshow'));
+    assert.equal(t.pending.size, 4);
+  }
+});
+
+test('webviews with legacy motion preference listeners still pause and resume without touch', () => {
+  const t = setup(0, {logoCount: 1, legacyMedia: true});
+  const [logo] = t.logos;
+  t.inView(logo, 1);
+  t.step();
+  assert.ok(logo.hasAttribute('data-lit'));
+  t.reduced.matches = true;
+  t.reduced.dispatchEvent(new Event('change'));
+  assert.equal(t.pending.size, 0);
+  assert.ok(!logo.hasAttribute('data-lit'));
+  t.reduced.matches = false;
+  t.reduced.dispatchEvent(new Event('change'));
+  t.step();
+  assert.ok(logo.hasAttribute('data-lit'));
 });

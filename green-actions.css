@@ -7,7 +7,7 @@
   /* Page-specific hover colors must not hide the shared feedback. */
   @layer interactions {
     :is(
-      a[href]:where(:not(.header .order-link,.brand,.login-brand,.document-brand,.sidebar-brand,.comparison-brand,.wordmark)),
+      a[href]:where(:not(.header .order-link,[data-neon-logo])),
       button, summary:not(.order-options-toggle),
       input:is([type="button"],[type="submit"],[type="reset"]),
       [role="button"], [role="tab"]
@@ -73,70 +73,6 @@
       &.order-direct img { filter: brightness(0) !important; }
     }
 
-    /* Only the tube pulses. Keep the order label steady and its hit area fixed. */
-    .header a.order-link {
-      position: relative;
-      transition: none !important;
-      background: #242628 !important;
-      /* A thin, unlit edge stays visible as the halo fades completely. */
-      border-color: #499a34 !important;
-      box-shadow: inset 0 0 0 1px #499a34 !important;
-      text-decoration: none !important;
-      transform: none !important;
-      &, & > span {
-        color: #ffa13c !important;
-        text-shadow: 0 .5px .45px #481a00, 0 0 2.5px #ff6100b3, 0 0 7px #ff550063 !important;
-      }
-      &::after {
-        content: "";
-        pointer-events: none;
-        position: absolute;
-        inset: 1px;
-        border: 2px solid #dbff91;
-        box-shadow: 0 0 2px 1px #9aff36, 0 0 7px 2px #63ff00, 0 0 17px 3px #45ff0099,
-                    inset 0 0 4px 1px #87ff22, inset 0 0 11px #55ff006b;
-        @media (prefers-reduced-motion: no-preference) {
-          animation: order-pulse 3s ease-in-out infinite;
-        }
-      }
-    }
-    @keyframes order-pulse {
-      0%, 5%, 95%, 100% { opacity: 1; }
-      45%, 55% { opacity: 0; }
-    }
-
-    /* An enamel sign has two colors. Only its lettering lights up. */
-    a[href]:is(.brand,.login-brand,.document-brand,.sidebar-brand,.comparison-brand,.wordmark) {
-      /* Keep the tint functions in the same order as the resting filters so
-         both the color and the glow can interpolate through the entire fade. */
-      --lit-tint: brightness(.59) sepia(1) saturate(3.44) brightness(1.05) hue-rotate(-15deg);
-      .parlor-skin:not(.editorial-home) & {
-        --lit-tint: brightness(0) saturate(1) invert(.59) sepia(1) saturate(3.44) hue-rotate(-15deg) brightness(1.05) contrast(1);
-      }
-      /* Start with the resting color already painted, even as styles load. */
-      & img, & span { transition: none !important; }
-      @media (prefers-reduced-motion: no-preference) {
-        &[data-ambient] {
-          --glow-time: 1.55s;
-          &[data-lit] { --glow-time: 1.25s; }
-          &:is(:focus-visible,:hover:where(html:not([data-touch-input]) *):not([data-resting])) { --glow-time: .55s; }
-          &:is(:active,[data-touch-press]) { --glow-time: .1s; }
-          & img { transition: filter var(--glow-time) ease-in-out !important; }
-          & span { transition: color var(--glow-time) ease-in-out, text-shadow var(--glow-time) ease-in-out !important; }
-        }
-      }
-      &:is([data-lit],:focus-visible,:active,[data-touch-press],:hover:where(html:not([data-touch-input]) *):not([data-resting])) {
-        text-decoration: none !important;
-        & img {
-          filter: var(--lit-tint) drop-shadow(0 0 .45px #371700)
-            drop-shadow(0 0 1.2px #ff4700) drop-shadow(0 0 3.2px #ff4000cc) !important;
-        }
-        & span {
-          color: #a6ff31 !important;
-          text-shadow: 0 .5px .3px #241600, 0 0 1.3px #8cff3580, 0 0 2.7px #66ff007a !important;
-        }
-      }
-    }
     .order-options-toggle:is(:active,[data-touch-press],:hover:where(html:not([data-touch-input]) *)) .order-options-affordance,
     input[type="file"]:enabled:is(:active,[data-touch-press],:hover:where(html:not([data-touch-input]) *))::file-selector-button {
       background: var(--action-green) !important;
@@ -148,4 +84,99 @@
       outline-offset: 2px !important;
     }
   }
+}
+
+/* Keep automatic lighting independent of CSS nesting and cascade layers.
+   Some in-app browsers can animate but do not parse those newer rules. */
+@media not all and (forced-colors: active) {
+  .header a.order-link {
+    position: relative;
+    transition: none !important;
+    background: #242628 !important;
+    border-color: #499a34 !important;
+    box-shadow: inset 0 0 0 1px #499a34 !important;
+    text-decoration: none !important;
+    transform: none !important;
+  }
+  .header a.order-link, .header a.order-link > span {
+    color: #ffa13c !important;
+    text-shadow: 0 .5px .45px #481a00, 0 0 2.5px #ff6100b3, 0 0 7px #ff550063 !important;
+  }
+  .header a.order-link::after {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    top: 1px; bottom: 1px; right: 1px; left: 1px;
+    border: 2px solid #dbff91;
+    box-shadow: 0 0 2px 1px #9aff36, 0 0 7px 2px #63ff00, 0 0 17px 3px #45ff0099,
+                inset 0 0 4px 1px #87ff22, inset 0 0 11px #55ff006b;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .header a.order-link::after { animation: order-pulse 3s ease-in-out infinite; }
+  }
+  @keyframes order-pulse {
+    0%, 5%, 95%, 100% { opacity: 1; }
+    45%, 55% { opacity: 0; }
+  }
+
+  /* Match the order of the resting filters to keep each tint interpolable. */
+  [data-neon-logo] {
+    --lit-tint: brightness(.59) sepia(1) saturate(3.44) brightness(1.05) hue-rotate(-15deg);
+    --lit-name: var(--lit-tint) drop-shadow(0 0 .45px #371700)
+      drop-shadow(0 0 1.2px #ff4700) drop-shadow(0 0 3.2px #ff4000cc);
+    --lit-caption: #a6ff31;
+    --lit-shadow: 0 .5px .3px #241600, 0 0 1.3px #8cff3580, 0 0 2.7px #66ff007a;
+  }
+  .parlor-skin:not(.editorial-home) [data-neon-logo] {
+    --lit-tint: brightness(0) saturate(1) invert(.59) sepia(1) saturate(3.44) hue-rotate(-15deg) brightness(1.05) contrast(1);
+  }
+  [data-neon-logo] img, [data-neon-logo] span { transition: none !important; }
+
+  /* Only the lettering lights up. All automatic states are independent of hover. */
+  [data-neon-logo][data-lit] img,
+  [data-neon-logo][data-touch-press] img,
+  [data-neon-logo]:active img,
+  html:not([data-touch-input]) [data-neon-logo]:hover:not([data-resting]) img { filter: var(--lit-name) !important; }
+  [data-neon-logo][data-lit] span,
+  [data-neon-logo][data-touch-press] span,
+  [data-neon-logo]:active span,
+  html:not([data-touch-input]) [data-neon-logo]:hover:not([data-resting]) span {
+    color: var(--lit-caption) !important;
+    text-shadow: var(--lit-shadow) !important;
+  }
+  [data-neon-logo]:focus-visible img { filter: var(--lit-name) !important; }
+  [data-neon-logo]:focus-visible span {
+    color: var(--lit-caption) !important;
+    text-shadow: var(--lit-shadow) !important;
+  }
+  [data-neon-logo]:hover, [data-neon-logo]:active { text-decoration: none !important; }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-neon-logo][data-ambient] { --glow-time: 1.55s; }
+    [data-neon-logo][data-ambient][data-lit] { --glow-time: 1.25s; }
+    [data-neon-logo][data-ambient]:focus-visible,
+    html:not([data-touch-input]) [data-neon-logo][data-ambient]:hover:not([data-resting]) { --glow-time: .55s; }
+    [data-neon-logo][data-ambient]:active,
+    [data-neon-logo][data-ambient][data-touch-press] { --glow-time: .1s; }
+    [data-neon-logo][data-ambient] img { transition: filter var(--glow-time) ease-in-out !important; }
+    [data-neon-logo][data-ambient] span {
+      transition: color var(--glow-time) ease-in-out, text-shadow var(--glow-time) ease-in-out !important;
+    }
+
+    /* No script or no observer: CSS drives the same colors, with staggered
+       cycles. Once observed, only the random, visibility-aware timers run. */
+    [data-neon-logo]:not([data-neon-managed]) img { animation: neon-name 5s ease-in-out .7s infinite; }
+    [data-neon-logo]:not([data-neon-managed]) span { animation: neon-caption 5s ease-in-out .7s infinite; }
+    .sign-neon:not([data-neon-managed]) .sign-hit + image { animation: neon-photo 7s ease-in-out .8s infinite; }
+    .sign-neon:not([data-neon-managed]) .sign-hit[data-sign="hanging"] + image {
+      animation-duration: 6.3s;
+      animation-delay: 2.1s;
+    }
+    .sign-neon:not([data-neon-managed]) .sign-hit[data-sign="window"] + image {
+      animation-duration: 7.6s;
+      animation-delay: 3.5s;
+    }
+  }
+  @keyframes neon-name { 26%, 67% { filter: var(--lit-name); } }
+  @keyframes neon-caption { 26%, 67% { color: var(--lit-caption); text-shadow: var(--lit-shadow); } }
+  @keyframes neon-photo { 0%, 51%, 100% { opacity: 0; } 9%, 39% { opacity: 1; } }
 }
