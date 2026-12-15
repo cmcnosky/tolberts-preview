@@ -110,14 +110,14 @@
       /* Pointer feedback is immediate, even midway through an automatic fade. */
       & img, & span { transition: none !important; }
       @media (prefers-reduced-motion: no-preference) {
-        &[data-ambient]:not(:focus-visible,:active,[data-touch-press],:hover:where(html:not([data-touch-input]) *)) {
+        &[data-ambient]:not(:focus-visible,:active,[data-touch-press],:hover:where(html:not([data-touch-input]) *):not([data-resting])) {
           --glow-time: .85s;
           &[data-lit] { --glow-time: .58s; }
           & img { transition: filter var(--glow-time) ease-out !important; }
           & span { transition: color var(--glow-time) ease-out, text-shadow var(--glow-time) ease-out !important; }
         }
       }
-      &:is([data-lit],:focus-visible,:active,[data-touch-press],:hover:where(html:not([data-touch-input]) *)) {
+      &:is([data-lit],:focus-visible,:active,[data-touch-press],:hover:where(html:not([data-touch-input]) *):not([data-resting])) {
         text-decoration: none !important;
         & img {
           filter: brightness(.59) sepia(1) saturate(3.44) brightness(1.05) hue-rotate(-12deg)

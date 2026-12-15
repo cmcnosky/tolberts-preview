@@ -17,47 +17,58 @@
     if (!signs.length) return;
     const timers = new Map();
     let visible = false;
-    let pointing = false;
+    const hoverTimers = new Map();
 
     function stop() {
       for (const timer of timers.values()) clearTimeout(timer);
       timers.clear();
       overlay.removeAttribute('data-ambient');
-      for (const sign of signs) sign.removeAttribute('data-lit');
+      for (const sign of signs) {
+        sign.removeAttribute('data-lit');
+        release(sign);
+      }
     }
 
     function schedule(sign, delay) {
       timers.set(sign, setTimeout(() => {
         const lit = sign.toggleAttribute('data-lit');
-        schedule(sign, lit ? between(2400, 4900) : between(5100, 13900));
+        schedule(sign, lit ? between(2200, 3900) : between(2100, 5700));
       }, delay));
     }
 
-    function update(afterInteraction = false) {
-      if (!visible || document.hidden || reduced.matches || pointing) {
+    function update() {
+      if (!visible || document.hidden || reduced.matches) {
         stop();
         return;
       }
       if (timers.size) return;
       overlay.setAttribute('data-ambient', '');
       const first = signs[Math.floor(Math.random() * signs.length)];
-      const start = afterInteraction ? between(3900, 6500) : between(900, signs.length === 1 ? 4500 : 1850);
+      const start = between(500, signs.length === 1 ? 2200 : 1250);
       for (const sign of signs) {
-        schedule(sign, sign === first ? start : start + between(1550, 9600));
+        schedule(sign, sign === first ? start : start + between(800, 4500));
       }
     }
 
+    // Hover lights the chosen sign instantly. Yield to its running clock
+    // after a short look, even if the cursor stays on it. No mousemove loop.
+    function release(sign) {
+      clearTimeout(hoverTimers.get(sign));
+      hoverTimers.delete(sign);
+      sign.removeAttribute('data-resting');
+    }
+
     for (const sign of signs) {
-      sign.addEventListener('pointerenter', () => {
-        pointing = true;
-        stop();
+      sign.addEventListener('pointerenter', event => {
+        if (event.pointerType === 'touch' || reduced.matches) return;
+        release(sign);
+        hoverTimers.set(sign, setTimeout(() => {
+          sign.setAttribute('data-resting', '');
+          hoverTimers.delete(sign);
+        }, 1800));
       });
-      const release = () => {
-        pointing = false;
-        update(true);
-      };
-      sign.addEventListener('pointerleave', release);
-      sign.addEventListener('pointercancel', release);
+      sign.addEventListener('pointerleave', () => release(sign));
+      sign.addEventListener('pointercancel', () => release(sign));
     }
 
     // Observing the overlay also stops the timers when a different photo replaces it.

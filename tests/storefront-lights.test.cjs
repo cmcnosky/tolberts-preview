@@ -63,12 +63,12 @@ test('the first sign varies, lights can overlap, and each sign fades independent
     t.view(.2);
     assert.equal(t.pending.size, 3);
     const start = t.step();
-    assert.ok(start >= 900 && start <= 1850);
+    assert.ok(start >= 500 && start <= 1250);
     assert.deepEqual(t.lit(), t.signs.map((_, i) => i === first));
     t.step();
     assert.equal(t.lit().filter(Boolean).length, 2);
     const duration = t.step() - start;
-    assert.ok(duration >= 2400 && duration <= 4900);
+    assert.ok(duration >= 2200 && duration <= 3900);
     assert.equal(t.lit()[first], false);
     assert.equal(t.lit().filter(Boolean).length, 1);
     for (let i = 0; i < 40; i++) {
@@ -78,19 +78,41 @@ test('the first sign varies, lights can overlap, and each sign fades independent
   }
 });
 
-test('manual input takes priority and resuming leaves time for the tap to fade', () => {
+test('a stationary cursor never suspends any sign, including the hovered sign', () => {
   const t = setup();
   t.view(1);
-  const start = t.step();
-  t.signs[2].dispatchEvent(new Event('pointerenter'));
-  assert.equal(t.pending.size, 0);
-  assert.equal(t.overlay.hasAttribute('data-ambient'), false);
-  assert.equal(t.lit().some(Boolean), false);
-  t.view(1);
-  assert.equal(t.pending.size, 0);
-  for (const event of ['pointercancel','pointerleave']) t.signs[2].dispatchEvent(new Event(event));
+  t.step();
+  const selected = t.signs[2];
+  const scheduled = [...t.pending.keys()];
+  selected.dispatchEvent(new Event('pointerenter'));
+  assert.ok(scheduled.every(id => t.pending.has(id)));
+  assert.equal(t.overlay.hasAttribute('data-ambient'), true);
+  assert.ok(t.lit().some(Boolean));
+  const changes = [0, 0, 0];
+  for (let i = 0; i < 28; i++) {
+    const before = t.lit();
+    t.step();
+    t.lit().forEach((lit, index) => { if (lit !== before[index]) changes[index]++; });
+  }
+  assert.ok(changes.every(count => count >= 4));
+  assert.ok(selected.hasAttribute('data-resting'));
+  for (const event of ['pointercancel', 'pointerleave']) selected.dispatchEvent(new Event(event));
+  assert.ok(!selected.hasAttribute('data-resting'));
   assert.equal(t.pending.size, 3);
-  assert.ok(t.step() - start >= 3900);
+});
+
+test('automatic lighting stays within the shorter intervals without input', () => {
+  const t = setup(0, { photo: false, logoCount: 1 });
+  const [logo] = t.logos;
+  t.inView(logo, 1);
+  let now = t.step();
+  for (let i = 0; i < 20; i++) {
+    const lit = logo.hasAttribute('data-lit');
+    const previous = now;
+    now = t.step();
+    const [min, max] = lit ? [2200, 3900] : [2100, 5700];
+    assert.ok(now - previous >= min && now - previous <= max);
+  }
 });
 
 test('offscreen, hidden, and reduced-motion states clear all lights and timers', () => {
@@ -147,8 +169,8 @@ test('interacting with a logo leaves the three photo lights alone, and reduced m
   t.step();
   assert.equal(t.pending.size, 4);
   logo.dispatchEvent(new Event('pointerenter'));
-  assert.ok(!logo.hasAttribute('data-ambient'));
-  assert.equal(t.pending.size, 3);
+  assert.ok(logo.hasAttribute('data-ambient'));
+  assert.equal(t.pending.size, 5);
   assert.ok(t.lit().some(Boolean));
   logo.dispatchEvent(new Event('pointerleave'));
   assert.equal(t.pending.size, 4);
