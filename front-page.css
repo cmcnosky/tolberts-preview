@@ -515,6 +515,16 @@
   pointer-events: none;
 }
 .front-sign .sign-hit { fill: transparent; pointer-events: visibleFill; }
+/* The two small wordmarks get some extra finger room without changing the artwork. */
+@media (any-pointer: coarse) {
+  .front-sign .sign-hit[data-sign] {
+    stroke: transparent;
+    stroke-width: 22px;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+    pointer-events: all;
+  }
+}
 .front-sign .sign-neon image { opacity: 0; transition: opacity .32s ease-out; }
 html:not([data-touch-input]) .sign-hit:hover + image,
 .front-sign .sign-hit:is(:active, [data-touch-press]) + image {

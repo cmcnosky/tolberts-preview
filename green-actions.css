@@ -72,10 +72,17 @@
       &.order-direct img { filter: brightness(0) !important; }
       &:is(.brand,.login-brand,.document-brand,.sidebar-brand,.comparison-brand,.wordmark) {
         text-decoration: none !important;
-        /* Map the transparent wordmark to the same #8cff35 as its text. */
+        /* Light the letterforms and let the red enamel show through the soft halo. */
+        --feedback-text: #eeffdf;
         & img {
-          filter: brightness(0) invert(20%) sepia(1) saturate(3.268) hue-rotate(50.97deg) brightness(3.485) !important;
+          filter: brightness(0) invert(20%) sepia(1) saturate(3.268) hue-rotate(50.97deg)
+            brightness(4.844) saturate(.21)
+            drop-shadow(0 0 .4px #afff63) drop-shadow(0 0 1.25px #59ff00)
+            drop-shadow(0 0 3px #4cff00a3) !important;
           transition: none !important;
+        }
+        & span {
+          text-shadow: 0 0 .4px var(--action-green), 0 0 1.3px #65ff03, 0 0 3px #5eff00cf !important;
         }
       }
     }

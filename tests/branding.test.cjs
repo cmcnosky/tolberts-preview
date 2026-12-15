@@ -40,3 +40,24 @@ test('The Main Street light follows the original photo in each homepage layout u
   }
   assert.ok(fs.readFileSync(path.join(root,'front-page.css'),'utf8').includes('img:not([src$="' + asset + '"]) + .sign-neon'));
 });
+
+test('Each photographed sign has its own light, region, and matching artwork dimensions', () => {
+  const positions = [
+    ['main-street', 0, 0, 1277, 1555],
+    ['hanging-sign', 20, 748, 196, 116],
+    ['window-sign', 388, 1230, 98, 100]
+  ];
+  for (const file of ['index.html', 'home-editorial.html']) {
+    const html = fs.readFileSync(path.join(root,file),'utf8');
+    const svg = html.match(/<svg class="sign-neon"[^>]*>([\s\S]*?)<\/svg>/)[1];
+    const pairs = [...svg.matchAll(/<path class="sign-hit"[^>]*\/>\s*<image ([^>]+)\/>/g)];
+    assert.equal(pairs.length, positions.length, file);
+    for (const [i,[name,x,y,w,h]] of positions.entries()) {
+      const attrs = Object.fromEntries([...pairs[i][1].matchAll(/(\w+)="([^"]+)"/g)].map(([,k,v]) => [k,v]));
+      assert.equal(attrs.href,'assets/' + name + '-neon.svg');
+      assert.deepEqual([+(attrs.x || 0), +(attrs.y || 0), +attrs.width, +attrs.height], [x,y,w,h]);
+      const art = fs.readFileSync(path.join(root,attrs.href),'utf8');
+      assert.ok(art.includes('viewBox="' + [x,y,w,h].join(' ') + '"'));
+    }
+  }
+});

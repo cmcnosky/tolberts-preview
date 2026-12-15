@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="196" height="116" viewBox="20 748 196 116" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title>Warm orange light on the hanging Tolbert’s sign</title>
+  <defs>
+    <!-- Follow the strokes and curved baseline of the projecting sign. -->
+    <g id="tubes">
+      <path d="M57 783C49 788 48 775 56 776S72 785 82 780M66.4 779.5V815.5L62.5 816.5"/>
+      <path d="M79.8 784C70.7 784 70.2 813 79.3 813S88.2 784 79.8 784Z"/>
+      <path d="M90 784L94.6 784M92.2 784V811.7L100.3 811 101.5 807"/>
+      <path d="M106.7 784V811M104 784L110.5 784.4C118.5 784.6 116.2 797 109.5 797H107M109.5 797C119.3 797 117.3 811 110.8 811H104"/>
+      <path d="M131.2 789V785L121 784.3M123 784.5V811.2M123 797.3H129.4M121 811L131 811.8 132 807.5"/>
+      <path d="M135.8 785L141.5 785.5C151.1 786 148.4 799 140.8 798.7H137.8M137.8 785.5V812.8M141.3 798.7C148 799 145.2 812 150 814"/>
+      <path d="M142 782C152 788 162 782 168 780S175.8 783 172 786M157 783.5V815L153 814.6M163.8 786L163.4 787.4"/>
+      <path d="M173 795V790C169 785 160 791 166.7 800C172 807 177 810 173.4 818C170.2 825 162.1 824.3 155 822.1Q136 816 112 816M63 821Q80 816.5 98 817"/>
+      <path d="M100 823C100 813 132 813 132 824S100 837 100 823ZM101.5 826Q116 832 130.5 826"/>
+      <path d="M115.2 820.9 116.1 823 118.4 823.1 116.6 824.4 117.2 826.4 115.2 825.1 113.2 826.4 113.9 824.4 112 823.1 114.3 823Z"/>
+    </g>
+    <filter id="halo" x="-25%" y="-40%" width="150%" height="180%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="4.3"/></filter>
+    <filter id="rim" x="-20%" y="-25%" width="140%" height="150%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="1.1"/></filter>
+  </defs>
+  <use href="#tubes" stroke="#ff4b00" stroke-width="7.4" filter="url(#halo)" opacity=".85"/>
+  <use href="#tubes" stroke="#ff5e00" stroke-width="4.4" filter="url(#rim)"/>
+  <use href="#tubes" stroke="#ff8d11" stroke-width="3.9"/>
+  <use href="#tubes" stroke="#fff4b4" stroke-width="1.85"/>
+</svg>
