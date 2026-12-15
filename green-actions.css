@@ -36,7 +36,7 @@
         .front-action, .food-pick, .food-order-links .text-link:not(:first-child),
         .front-page .archive-source, .front-page #menu .heading-aside .text-link,
         #christmas-on-main summary, #christmas-on-main a,
-        .music-page .calendar-top-links .breadcrumb, .music-page .show-expansion a:not(.detail-call),
+        .music-page .calendar-top-links .breadcrumb, .music-page .show-expansion a:not(.detail-call,.performer-link),
         .music-page .detail-utilities button, .stage-film-credit a, .evidence-link, .note a,
         #playing-today .today-calendar, #today-stage-list .today-artist:not(.today-artist-action),
         .editorial-owner #guest-report summary, #inquiry-dialog .text-link
@@ -46,14 +46,14 @@
         & :is(span,b,strong,i,em,small,p,h2,h3,h4) { paint-order: stroke fill; }
       }
 
-      /* Fill only the existing button shapes, framed signs, and icon buttons. */
+      /* Fill only established buttons. Leave the enamel and brass frame intact. */
       &:is(
         .button, .nav-toggle, .close-dialog, .close-show-details, .filter-group button,
         .show-detail, .front-bill-actions a:first-child, .detail-call, #stage-sound,
         .food-order-links .text-link:first-child, .takeout-links li a, .menu-quick-categories a,
         .mobile-bottom a:last-child, .mobile-bottom a[aria-current], .menu-sidebar nav a[aria-current],
-        .social-icon-link, .grl-link, .brand, .login-brand, .document-brand, .sidebar-brand,
-        .comparison-brand, .wordmark, .masthead-action, .comparison-header .back-link,
+        .social-icon-link, .grl-link,
+        .masthead-action, .comparison-header .back-link,
         .comparison-controls button, .viewport-controls button, .direction-controls button,
         .editorial-owner button, #guest-report a, input, .skip, .skip-link, .document-skip
       ) {
@@ -69,15 +69,14 @@
         }
       }
       &.nav-toggle span { background: var(--action-ink) !important; }
-      &:is(.brand,.login-brand,.document-brand,.sidebar-brand,.comparison-brand,.wordmark,.order-direct) img {
-        filter: brightness(0) !important;
-      }
-      &:is(.brand,.login-brand,.document-brand) {
-        clip-path: polygon(5px 0,calc(100% - 5px) 0,100% 5px,100% calc(100% - 5px),calc(100% - 5px) 100%,5px 100%,0 calc(100% - 5px),0 5px);
+      &.order-direct img { filter: brightness(0) !important; }
+      &:is(.brand,.login-brand,.document-brand,.sidebar-brand,.comparison-brand,.wordmark) {
         text-decoration: none !important;
-        &::before, &::after { background: var(--action-green) !important; }
-        &::after { box-shadow: inset 0 0 0 1px var(--action-ink) !important; }
-        & span { border-color: var(--action-ink) !important; }
+        /* Map the transparent wordmark to the same #8cff35 as its text. */
+        & img {
+          filter: brightness(0) invert(20%) sepia(1) saturate(3.268) hue-rotate(50.97deg) brightness(3.485) !important;
+          transition: none !important;
+        }
       }
     }
     .order-options-toggle:is(:active,[data-touch-press],:hover:where(html:not([data-touch-input]) *)) .order-options-affordance,

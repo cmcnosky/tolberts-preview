@@ -26,12 +26,20 @@
   letter-spacing: normal;
   margin: 0 0 4px;
 }
+.performer-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 12px;
+}
+.performer-heading .performer-link::after { content: "↗"; }
 .performer-profile dl { margin: 0; }
 .performer-row {
   display: grid;
   grid-template-columns: 86px minmax(0,1fr);
   gap: 0 10px;
-  align-items: baseline;
+  align-items: center;
   font: 500 16px/1.3 var(--sans, sans-serif);
 }
 .performer-row + .performer-row {border-top: 1px solid #ddc18a4a;}
@@ -46,7 +54,7 @@
   flex-wrap: wrap;
   align-items: center;
   min-width: 0;
-  gap: 0 20px;
+  gap: 2px 16px;
   margin: 0;
 }
 body :is(#show-grid, #playing-today, .music-help) .performer-list a.performer-link,
@@ -55,7 +63,7 @@ body .performer-list a.performer-link {
   align-items: center;
   gap: 7px;
   max-width: 100%;
-  min-height: 40px;
+  min-height: 44px;
   padding: 6px 0;
   border: 0;
   color: #fff1d3;
@@ -67,8 +75,52 @@ body .performer-list a.performer-link {
   letter-spacing: normal;
   text-transform: none;
 }
-.performer-link svg {width: 14px; height: 14px; flex-shrink: 0; color: #f4c16b;}
+
 .performer-link span { min-width: 0; overflow-wrap: anywhere; }
+/* Preserve the platform’s colors. Keep titles for individual clips and interviews. */
+.performer-profile :is(.performer-links,.performer-project) dd { gap: 2px clamp(1px, (100% - 264px) / 5, 7px); padding: 4px 0; }
+.performer-profile :is(.performer-links,.performer-project) a:not(.platform-only) { margin-right: 6px; }
+.performer-link .platform-mark {
+  display: block;
+  width: 33px;
+  height: 33px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+.performer-profile .platform-only {
+  justify-content: center;
+  position: relative;
+  min-width: 44px;
+  box-sizing: border-box;
+}
+.performer-profile .platform-only .platform-mark { width: 36px; height: 36px; }
+.performer-profile .platform-only .platform-caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.performer-link:is([data-platform="X"],[data-platform="TikTok"],[data-platform="KNON NOW"],[data-platform="Apple Podcasts"],[data-platform="GigSalad"],[data-platform="EVA"]) .platform-mark {
+  border-radius: 22%;
+}
+.performer-link[data-platform="YouTube"] .platform-mark {
+  width: 44px;
+  height: 40px;
+  object-fit: cover;
+  background: radial-gradient(circle, #fff 24%, transparent 26%);
+}
+.performer-link[data-platform="Spotify"] .platform-mark { background: radial-gradient(circle,#000 60%,transparent 62%); }
+.performer-link[data-platform="ReverbNation"] .platform-mark { width: 32px; height: 32px; }
+.performer-link[data-platform="EVA"] .platform-mark { background: white; }
+html:not([data-touch-input]) .performer-link:hover .platform-mark,
+.performer-link:is(:active,[data-touch-press],:focus-visible) .platform-mark {
+  filter: drop-shadow(0 0 3px var(--action-green));
+}
+.performer-watch dd, .performer-booking:has(.platform-mark) dd { padding-block: 3px; }
+.performer-profile .performer-booking dd { column-gap: 14px; }
+
 .past-performers { margin-top: 5px; }
 .past-performers summary {
   cursor: pointer;
@@ -83,8 +135,13 @@ body .performer-list a.performer-link {
   .performer-profile { padding-inline: 12px; }
   .performer-row { grid-template-columns: 1fr; padding-top: 8px; }
   .performer-row dd { column-gap: 16px; }
-  body :is(#show-grid, #playing-today, .music-help) .performer-list a.performer-link,
-  body .performer-list a.performer-link { min-height: 44px; }
+}
+@media (max-width: 450px) {
+  /* Avoid a lone icon on a second line when the band has seven profiles. */
+  .performer-links dd:has(> .platform-only:nth-child(7):last-child) {
+    max-width: 210px;
+    column-gap: 6px;
+  }
 }
 
 /* The lead act, calendar, and lineup can have different widths on one page. */

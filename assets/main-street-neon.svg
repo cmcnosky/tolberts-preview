@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1277 1555" width="1277" height="1555">
+  <title>Orange light on the Main Street sign</title>
+  <!-- Letter outlines follow the photographed sign, including its perspective. -->
+  <defs>
+    <g id="letters" fill-rule="evenodd" stroke-linejoin="round">
+      <path d="M603 136 672 145V169L654 167V232L623 229V164L603 161Z"/>
+      <path d="M638 245C670 248 687 268 686.5 298C686 327 669 345 638 342C606 340 589 320 589.5 289C590 259 606 242 638 245Z M638 268C628 267 623 275 623 292C623 309 628 319 638 319.5C648 320 653 313 653 296C653 278 648 269 638 268Z"/>
+      <path d="M613 353.5 645 356.5V426L670 428V453L613 449Z"/>
+      <path d="M602 465L643 467Q674 469 674 492Q674 507 660 513Q680 518 679.5 537Q679 564 644 561L602 558Z M631.5 486V502L636 502C646 503 646 486 636 486.5Z M632 521V540L639 540.5C652 542 651 522 639 521.5Z"/>
+      <path d="M612 574 667 578V601L643 599.5V612L668 613V637L643 636V647L669 649V672L612 669Z"/>
+      <path d="M602.5 684 642 685.5C667 686 678 698 678 715Q678 733 663 740L680 783 647 782 633 738V781L602.5 779Z M632.5 704V727L637 727C651 728 650 705 637 704.5Z"/>
+      <path d="M605 797.5 674 800.5V827L655 826.5V895L624 894.5V825.5L605 825Z"/>
+      <path d="M671.5 914V943Q658 932 645 932C637 931 635 939 644 943C661 951 676.5 956 676.5 979C676.5 1000 662 1012 641 1012Q624 1012 609.5 1003V971Q626 987 640 987C646 987 648 981 640 977C623 970 606.5 964 606.5 940C606.5 920 620 907 641 907Q659 907 671.5 914Z"/>
+    </g>
+    <filter id="spill" x="-110%" y="-15%" width="320%" height="130%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="20"/>
+    </filter>
+    <filter id="rim" x="-50%" y="-10%" width="200%" height="120%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+  </defs>
+  <use href="#letters" fill="#ff5500" stroke="#ff4d00" stroke-width="18" filter="url(#spill)"/>
+  <use href="#letters" fill="#ffa300" stroke="#ff6400" stroke-width="12" filter="url(#rim)"/>
+  <use href="#letters" fill="#ff8212" stroke="#ff4600" stroke-width="3"/>
+  <use href="#letters" fill="none" stroke="#fff8ab" stroke-width="5"/>
+</svg>

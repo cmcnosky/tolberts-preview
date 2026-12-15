@@ -77,3 +77,38 @@ test('Calendar imports keep a supplied artist page, reject unsafe values, and le
     assert.deepEqual(profilesFor('Ashmore', url), profilesFor('Ashmore'));
   }
 });
+
+test('Social, music, and video destinations carry local brand artwork and accessible names', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const icons = new Map();
+  for (const name of names) {
+    const html = render(name, '', escape);
+    for (const [anchor, title, brand, file] of html.matchAll(/<a [^>]*aria-label="([^"]+)"[^>]*data-platform="([^"]+)"[^>]*><img class="platform-mark" src="([^"]+)"/g)) {
+      assert.ok(title.includes(brand), anchor);
+      assert.match(file, /^assets\/(?:platforms\/|social-)[a-z-]+\.(svg|png|jpg)$/);
+      assert.ok(fs.statSync(path.join(__dirname, '..', file)).size > 0, file);
+      if (icons.has(brand)) assert.equal(file, icons.get(brand));
+      icons.set(brand, file);
+    }
+    const watch = html.match(/class="performer-row performer-watch"([\s\S]*?)<\/dd>/)[1];
+    assert.equal((watch.match(/data-platform="(?:Instagram|YouTube)"/g) || []).length, profilesFor(name)[0].watch.length);
+  }
+  const expected = ['Instagram','Facebook','YouTube','Spotify','Apple Music','Apple Podcasts','TikTok','X','Linktree','Bandsintown','Bandcamp','ReverbNation','GigSalad','EVA','KNON NOW'];
+  assert.deepEqual([...icons.keys()].sort(), expected.sort());
+  assert.equal(new Set(icons.values()).size,expected.length);
+});
+
+test('Editor-supplied links use the actual host and keep other websites unbranded', () => {
+  for (const [address, title] of [
+    ['https://open.spotify.com/artist/test','Spotify'],
+    ['https://test.bandcamp.com/','Bandcamp'],
+    ['https://youtu.be/abc','YouTube'],
+    ['https://twitter.com/test','X']
+  ]) assert.ok(render('New band',address,escape).includes('data-platform="' + title + '"'));
+  for (const address of ['https://example.com/youtube.com/', 'https://notinstagram.com/', 'https://spotify.com.example.org/', 'https://spinitron.com/other']) {
+    const html = render('New band', address, escape);
+    assert.match(html, /Website/);
+    assert.doesNotMatch(html, /data-platform|platform-mark/);
+  }
+});

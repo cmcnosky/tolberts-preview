@@ -26,3 +26,17 @@ test('the shared action styles and touch feedback load once on every page', () =
     assert.equal(html.match(/src="green-actions\.js\b/g)?.length, 1, page);
   }
 });
+
+test('The Main Street light follows the original photo in each homepage layout using that photograph', () => {
+  const asset = 'assets/main-street-daylight-aligned.webp';
+  const overlay = 'assets/main-street-neon.svg';
+  assert.match(fs.readFileSync(path.join(root,overlay),'utf8'), /viewBox="0 0 1277 1555"/);
+  for (const page of ['index.html', 'home-editorial.html']) {
+    const source = fs.readFileSync(path.join(root,page),'utf8');
+    const photo = source.match(/<figure class="sign-print front-sign">([\s\S]*?)<\/figure>/)[1];
+    assert.ok(photo.includes('src="' + asset + '"'));
+    assert.match(photo, /class="sign-neon" viewBox="0 0 1277 1555" aria-hidden="true"/);
+    assert.ok(photo.includes('href="' + overlay + '"'));
+  }
+  assert.ok(fs.readFileSync(path.join(root,'front-page.css'),'utf8').includes('img:not([src$="' + asset + '"]) + .sign-neon'));
+});

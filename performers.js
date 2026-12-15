@@ -115,6 +115,7 @@ const Performers = (() => {
     },
     {
       name: "Chad Stockslager",
+      projectName: "Bastards of Soul",
       project: [
         ["Band website", "https://bastardsofsoul.com/"],
         ["Instagram", "https://www.instagram.com/bastardsofsoul/"],
@@ -153,8 +154,11 @@ const Performers = (() => {
         ["Instagram", "https://www.instagram.com/TexasFloodTX"],
         ["X", "https://twitter.com/TexasFloodTX"],
         ["YouTube", "https://www.youtube.com/user/VoodooBlueSRV/"],
-        ["Tommy Katona Instagram", "https://www.instagram.com/tommykatona/"],
-        ["Tommy Katona YouTube", "https://www.youtube.com/c/tommykjr"],
+      ],
+      projectName: "Tommy Katona",
+      project: [
+        ["Instagram", "https://www.instagram.com/tommykatona/"],
+        ["YouTube", "https://www.youtube.com/c/tommykjr"],
       ],
       booking: [
         ["shague@blueravenartists.com", "mailto:shague@blueravenartists.com"],
@@ -199,6 +203,35 @@ const Performers = (() => {
     return null;
   }
 
+  // Match the destination, so videos, artist profiles, and new editor links use
+  // the same local artwork. Never infer a platform from unrelated URL text.
+  const platforms = [
+    ['Instagram', 'social-instagram.svg', 'instagram.com'],
+    ['Facebook', 'social-facebook.svg', 'facebook.com', 'fb.com'],
+    ['YouTube', 'platforms/youtube.png', 'youtube.com', 'youtu.be'],
+    ['Spotify', 'platforms/spotify.svg', 'spotify.com'],
+    ['Apple Music', 'platforms/apple-music.png', 'music.apple.com'],
+    ['Apple Podcasts', 'platforms/apple-podcasts.jpg', 'podcasts.apple.com'],
+    ['TikTok', 'platforms/tiktok.jpg', 'tiktok.com'],
+    ['X', 'platforms/x.jpg', 'x.com', 'twitter.com'],
+    ['Linktree', 'platforms/linktree.png', 'linktr.ee'],
+    ['Bandsintown', 'platforms/bandsintown.svg', 'bandsintown.com'],
+    ['Bandcamp', 'platforms/bandcamp.png', 'bandcamp.com'],
+    ['ReverbNation', 'platforms/reverbnation.svg', 'reverbnation.com'],
+    ['GigSalad', 'platforms/gigsalad.svg', 'gigsalad.com'],
+    ['EVA', 'platforms/eva.svg', 'bookwitheva.com']
+  ];
+
+  function platformFor(url) {
+    if (!url) return null;
+    const host = url.hostname.toLowerCase().replace(/\.$/, '');
+    if (host === 'spinitron.com' && url.pathname.startsWith('/KNON-NOW/')) {
+      return ['KNON NOW', 'platforms/knon.png'];
+    }
+    return platforms.find(([, , ...hosts]) =>
+      hosts.some(domain => host === domain || host.endsWith('.' + domain)));
+  }
+
   function profilesFor(name, suppliedUrl) {
     const exact = byName.get(key(name));
     const parts = exact ? [exact] : String(name || '').split(/\s+\+\s+|\s+(?:with|feat\.?|featuring)\s+/i)
@@ -211,37 +244,46 @@ const Performers = (() => {
       artist[group]?.some(([,href]) => canonical(href) === canonical(supplied.href))))) return found;
 
     // An editor can supply a new artist page without losing existing videos or contacts.
-    const host = supplied.hostname.replace(/^www\./, '');
-    const label = ({__proto__: null, 'facebook.com':'Facebook', 'instagram.com':'Instagram', 'tiktok.com':'TikTok',
-      'youtube.com':'YouTube', 'youtu.be':'YouTube', 'x.com':'X'})[host] || 'Website';
+    const label = platformFor(supplied)?.[0] || 'Website';
     const link = [label, supplied.href];
     if (exact) return [{...exact, links:[link, ...(exact.links || []).filter(([item]) => item !== label)]}];
     return [{name, links:[link]}, ...found];
   }
 
   function render(name, suppliedUrl, escape) {
-    const groups = {watch:'Watch', links:'Links', booking:'Booking', contact:'KNON email', project:'Bastards of Soul'};
     const profiles = profilesFor(name, suppliedUrl);
     if (!profiles.length) return '';
-    const row = (artist, type) => {
-      const items = artist[type];
-      if (!items?.length) return '';
-      const links = items.map(([label, href]) => {
-        const external = !!webLink(href);
-        const protocol = href.split(':')[0];
-        if (!external && !/^(?:mailto:[^?\s]+@[^?\s]+|(?:tel|sms):\+\d{10,15})$/.test(href)) return '';
-        const platform = href.includes('instagram.com/') ? 'Instagram' : 'YouTube';
-        const hint = type === 'watch' ? ' on ' + platform : '';
-        const action = ({tel:'Call ',sms:'',mailto:'Email '})[protocol] || '';
-        const title = action + label + hint + ' — ' + artist.name;
-        const icon = type === 'watch' ? '<svg aria-hidden="true" viewBox="0 0 16 16"><path fill="currentColor" d="M3 1 15 8 3 15Z"/></svg>' : '';
-        return `<a class="performer-link" href="${escape(href)}" aria-label="${escape(title)}"${external ? ' target="_blank" rel="noopener noreferrer"' : ''}>${icon}<span>${escape(label)}</span></a>`;
-      }).join('');
-      return `<div class="performer-row"><dt>${groups[type]}</dt><dd>${links}</dd></div>`;
+
+    const link = ([label, href], type, context) => {
+      const external = webLink(href);
+      const protocol = href.split(':')[0];
+      if (!external && !/^(?:mailto:[^?\s]+@[^?\s]+|(?:tel|sms):\+\d{10,15})$/.test(href)) return '';
+      const platform = platformFor(external);
+      const action = ({tel:'Call ',sms:'',mailto:'Email '})[protocol] || '';
+      const hint = platform && !label.includes(platform[0]) ? ' on ' + platform[0] : '';
+      const title = action + label + hint + ' — ' + context;
+      const compact = platform && label === platform[0] && (type === 'links' || type === 'project');
+      const icon = platform
+        ? `<img class="platform-mark" src="assets/${platform[1]}" alt="" width="36" height="36">` : '';
+      const mark = platform ? ` data-platform="${platform[0]}" title="${escape(title)}"` : '';
+      const caption = `<span${compact ? ' class="platform-caption"' : ''}>${escape(label)}</span>`;
+      return `<a class="performer-link${compact ? ' platform-only' : ''}" href="${escape(href)}" aria-label="${escape(title)}"${mark}${external ? ' target="_blank" rel="noopener noreferrer"' : ''}>${icon}${caption}</a>`;
     };
-    return `<div class="performer-list">${profiles.map(artist =>
-      `<section class="performer-profile" aria-label="${escape(artist.name)}"><h4>${escape(artist.name)}</h4><dl>${Object.keys(groups).map(type => row(artist,type)).join('')}</dl></section>`
-    ).join('')}</div>`;
+    const profile = artist => {
+      const groups = {watch:'Watch', links:'Links', project:artist.projectName, booking:'Booking', contact:'KNON email'};
+      const website = artist.links?.find(([label]) => label === 'Website');
+      const rows = Object.entries(groups).map(([type, heading]) => {
+        const context = type === 'project' ? heading : artist.name;
+        const links = artist[type]?.filter(item => item !== website).map(item => link(item, type, context)).join('');
+        if (!links) return '';
+        return `<div class="performer-row performer-${type}"><dt>${escape(heading)}</dt><dd>${links}</dd></div>`;
+      }).join('');
+      return `<section class="performer-profile" aria-label="${escape(artist.name)}">
+        <div class="performer-heading"><h4>${escape(artist.name)}</h4>${website ? link(website, 'website', artist.name) : ''}</div>
+        ${rows ? `<dl>${rows}</dl>` : ''}
+      </section>`;
+    };
+    return `<div class="performer-list">${profiles.map(profile).join('')}</div>`;
   }
 
   return {profilesFor, render};

@@ -1,7 +1,7 @@
 // Touch browsers may keep :hover on the last link tapped, even after release.
 (() => {
   const root = document.documentElement;
-  const targets = 'a[href], button, summary, input[type="button"], input[type="submit"], input[type="reset"], input[type="file"], [role="button"], [role="tab"]';
+  const targets = '.sign-hit, a[href], button, summary, input[type="button"], input[type="submit"], input[type="reset"], input[type="file"], [role="button"], [role="tab"]';
   let held, timer, started;
 
   function clearPress() {
@@ -25,7 +25,8 @@
   document.addEventListener('pointerup', event => {
     if (!held || !event.isPrimary) return;
     // Make even a very quick tap visible without delaying the action.
-    timer = setTimeout(clearPress, Math.max(0, 120 - (performance.now() - started)));
+    const duration = held.matches('.sign-hit') ? 850 : 120;
+    timer = setTimeout(clearPress, Math.max(0, duration - (performance.now() - started)));
   }, true);
   document.addEventListener('pointercancel', clearPress, true);
   window.addEventListener('blur', clearPress);
