@@ -32,8 +32,24 @@
     <svg class="sign-neon" viewBox="0 0 1277 1555" aria-hidden="true" focusable="false">
       <image data-light="twilight" data-src="assets/main-street-twilight.webp" width="1277" height="1555" preserveAspectRatio="none"/>
       <image data-light="night" data-src="assets/main-street-night.webp" width="1277" height="1555" preserveAspectRatio="none"/>
+      <defs>
+        <filter id="vertical-blade-green" x="0" y="0" width="1277" height="1555" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+          <!-- Mask only the blade’s outer tubing and star. Keep its typography warm. -->
+          <feFlood x="0" y="0" width="575" height="1555" flood-color="white" result="zone0"/>
+          <feFlood x="702" y="0" width="575" height="1555" flood-color="white" result="zone1"/>
+          <feFlood x="575" y="0" width="127" height="130" flood-color="white" result="zone2"/>
+          <feFlood x="575" y="1164" width="127" height="391" flood-color="white" result="zone3"/>
+          <feFlood x="599" y="1082" width="82" height="81" flood-color="white" result="zone4"/>
+          <feMerge result="greenZones"><feMergeNode in="zone0"/><feMergeNode in="zone1"/><feMergeNode in="zone2"/><feMergeNode in="zone3"/><feMergeNode in="zone4"/></feMerge>
+          <feGaussianBlur in="greenZones" stdDeviation="3" result="softZones"/>
+          <feColorMatrix in="SourceGraphic" type="matrix" values=".10 0 .78 0 0  .72 .28 0 0 0  .05 0 .70 0 0  0 0 0 1 0" result="greenNeon"/>
+          <feComposite in="greenNeon" in2="softZones" operator="in" result="greenParts"/>
+          <feComposite in="SourceGraphic" in2="softZones" operator="out" result="warmParts"/>
+          <feComposite in="greenParts" in2="warmParts" operator="arithmetic" k2="1" k3="1" result="twoTone"/>
+        </filter>
+      </defs>
       <path class="sign-hit" d="M559 101 713 120 718 1179 560 1179Z"/>
-      <image href="assets/main-street-neon.webp?v=20261215.4" width="1277" height="1555"/>
+      <image href="assets/main-street-neon.webp?v=20261215.4" width="1277" height="1555" filter="url(#vertical-blade-green)"/>
       <path class="sign-hit" data-sign="hanging" d="M42 768 192 774 190 845 41 840Z"/>
       <image href="assets/hanging-sign-neon.webp?v=20261215.4" x="20" y="748" width="196" height="116"/>
       <path class="sign-hit" data-sign="window" d="M405 1262 465 1244 469 1316 405 1319Z"/>
