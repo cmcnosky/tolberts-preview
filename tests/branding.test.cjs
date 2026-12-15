@@ -83,3 +83,14 @@ test('each linked logo opts in to hands-free lighting except the direct ordering
     }
   }
 });
+
+test('guest pages keep ordering and navigation in the header without a floating second bar', () => {
+  for (const name of ['index.html', 'home-editorial.html', 'home-classic.html', 'menu.html', 'music.html']) {
+    const html = fs.readFileSync(path.join(root, name), 'utf8');
+    assert.doesNotMatch(html, /class="mobile-bottom"/, name);
+    const menu = html.match(/<nav id="mobile-nav"[^>]*>(.*?)<\/nav>/s)?.[1];
+    assert.ok(menu, name);
+    for (const target of ['music.html','menu.html','#visit']) assert.ok(menu.includes(target), name + ' ' + target);
+    assert.match(html, /<header [^>]*>.*?class="[^"]*order-link" href="[^"]*#order-options"/s, name);
+  }
+});

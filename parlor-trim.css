@@ -19,8 +19,7 @@ body .header {
 }
 body .header .desktop-nav a {letter-spacing:.045em}
 body .header .desktop-nav a:is(:hover,:focus-visible){color:var(--house-brass)}
-body .header .order-link.button,
-body .mobile-bottom a[aria-current="page"] {
+body .header .order-link.button {
   color:#221c17;
   background:#f0bc5b;
   border-color:#f0bc5b;
@@ -33,9 +32,6 @@ body .header .nav-toggle span {background:currentColor}
 body nav#mobile-nav {background:#17342c;color:var(--house-pale);border-bottom:3px double var(--house-brass);box-shadow:0 9px 16px #150f0b44}
 body nav#mobile-nav a {color:var(--house-pale);border-color:#d6ae6966;min-height:46px;padding-block:10px}
 body nav#mobile-nav a:is(:hover,:focus-visible){color:#211811;background:var(--house-brass)}
-body .mobile-bottom {background:#17372e;color:var(--house-pale);border-top:2px solid #c39b51}
-body .mobile-bottom a {color:var(--house-pale);border-color:#e5bf754a}
-body .mobile-bottom a:last-child:not([aria-current]) {background:#852e20;color:#fff2da}
 body .street-alert:not([hidden]), body .specials>div {background:#edbf71;color:#271a10;border-bottom:2px solid #9f5e33}
 body .specials>div strong,body .specials>div a{color:#5d1e13}
 body #site-footer.tol-footer {
@@ -57,7 +53,11 @@ body #site-footer .tol-footer-meta>span {color:#ebd3af}
 body #site-footer .social-icon-link {border-color:#cbb78b96}
 @media(max-width:760px){
   :root {--house-gutter:clamp(14px,4.25vw,22px)}
-  body #site-footer.tol-footer {padding-block:19px calc(72px + env(safe-area-inset-bottom))}
+  html:root {scroll-padding-bottom:calc(16px + env(safe-area-inset-bottom, 0px))}
+  body #site-footer.tol-footer,
+  body.parlor-skin:not(.front-page) > footer:not(.tol-footer) {
+    padding-block:19px calc(18px + env(safe-area-inset-bottom, 0px));
+  }
   body #site-footer .tol-footer-main {gap:12px 12px;padding:0 0 10px}
   body #site-footer .tol-footer-main>*,body #site-footer .tol-footer-links {margin:0;padding:0;min-width:0}
   body #site-footer .tol-footer-links>a,body #site-footer .tol-footer-newsletter {font-size:clamp(.93rem,3.9vw,1rem);padding:6px 0;min-height:40px}
@@ -68,4 +68,4 @@ body #site-footer .social-icon-link {border-color:#cbb78b96}
     transition:background-color .15s ease,color .15s ease,border-color .15s ease;
   }
 }
-body :is(.header,#mobile-nav,.mobile-bottom,#site-footer) :is(button,a):focus-visible {outline:3px solid #ffce75;outline-offset:2px}
+body :is(.header,#mobile-nav,#site-footer) :is(button,a):focus-visible {outline:3px solid #ffce75;outline-offset:2px}
