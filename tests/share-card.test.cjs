@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.join(__dirname, '..');
-const version = 'main-street-20261215-focus';
+const version = 'main-street-20261215-lights';
 
 test('all public link cards use the time-aware image, with GitHub Pages as the shared URL', () => {
   const host = fs.readFileSync(path.join(root, 'shared-api.js'), 'utf8').match(/const base = '([^']+)'/)[1];
@@ -36,4 +36,24 @@ test('the fallback for every exposure is a separate full-size JPEG', () => {
     fingerprints.add(require('node:crypto').createHash('sha256').update(img).digest('hex'));
   }
   assert.equal(fingerprints.size,17);
+});
+
+test('both homepage URLs offer the local, silent animated card and a still fallback', () => {
+  const name = 'tolberts-storefront-pulse-v2.mp4';
+  const video = fs.readFileSync(path.join(root, 'assets', name));
+  assert.equal(video.toString('ascii', 4, 8), 'ftyp');
+  assert.ok(video.includes('avc1'));
+  assert.ok(!video.includes('soun'));
+  assert.ok(video.indexOf('moov') < video.indexOf('mdat'));
+  for (const page of ['index.html', 'home-editorial.html']) {
+    const html = fs.readFileSync(path.join(root, page), 'utf8');
+    const properties = new Map([...html.matchAll(/<meta property="(og:video[^"]*)" content="([^"]*)"/g)]
+      .map(([, key, content]) => [key, content]));
+    for (const key of ['og:video', 'og:video:url', 'og:video:secure_url']) {
+      assert.equal(properties.get(key), 'https://cmcnosky.github.io/tolberts-preview/assets/' + name);
+    }
+    assert.equal(properties.get('og:video:type'), 'video/mp4');
+    assert.equal(properties.get('og:video:width'), '800');
+    assert.equal(properties.get('og:video:height'), '582');
+  }
 });
