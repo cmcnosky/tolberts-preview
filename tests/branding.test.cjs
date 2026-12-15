@@ -19,11 +19,12 @@ test('the footer repeats the header’s linked Tolbert’s artwork and tagline',
   }
 });
 
-test('the shared action styles and touch feedback load once on every page', () => {
+test('the shared action styles, touch feedback, and sign lighting load once on every page', () => {
   for (const page of fs.readdirSync(root).filter(name => name.endsWith('.html'))) {
     const html = fs.readFileSync(path.join(root, page), 'utf8');
     assert.equal(html.match(/href="green-actions\.css\b/g)?.length, 1, page);
     assert.equal(html.match(/src="green-actions\.js\b/g)?.length, 1, page);
+    assert.equal(html.match(/src="storefront-lights\.js\?v=\d+\.\d+"/g)?.length, 1, page);
   }
 });
 
@@ -38,7 +39,6 @@ test('The Main Street light follows the original photo in each homepage layout u
     assert.match(photo, /class="sign-neon" viewBox="0 0 1277 1555" aria-hidden="true"/);
     const light = photo.match(/<image href="([^"]+)"/)[1];
     assert.equal(light.split('?')[0], overlay);
-    assert.equal(source.match(/src="storefront-lights\.js\?v=\d+\.\d+"/g)?.length, 1);
   }
   assert.ok(fs.readFileSync(path.join(root,'front-page.css'),'utf8').includes('img:not([src$="' + asset + '"]) + .sign-neon'));
 });

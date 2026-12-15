@@ -7,7 +7,8 @@
   /* Page-specific hover colors must not hide the shared feedback. */
   @layer interactions {
     :is(
-      a[href], button, summary:not(.order-options-toggle),
+      a[href]:where(:not(.brand,.login-brand,.document-brand,.sidebar-brand,.comparison-brand,.wordmark)),
+      button, summary:not(.order-options-toggle),
       input:is([type="button"],[type="submit"],[type="reset"]),
       [role="button"], [role="tab"]
     ):not(:disabled,[aria-disabled="true"]):is(:active,[data-touch-press],:hover:where(html:not([data-touch-input]) *)) {
@@ -70,17 +71,29 @@
       }
       &.nav-toggle span { background: var(--action-ink) !important; }
       &.order-direct img { filter: brightness(0) !important; }
-      &:is(.brand,.login-brand,.document-brand,.sidebar-brand,.comparison-brand,.wordmark) {
+    }
+
+    /* An enamel sign has two colors. Only its lettering lights up. */
+    a[href]:is(.brand,.login-brand,.document-brand,.sidebar-brand,.comparison-brand,.wordmark) {
+      /* Pointer feedback is immediate, even midway through an automatic fade. */
+      & img, & span { transition: none !important; }
+      @media (prefers-reduced-motion: no-preference) {
+        &[data-ambient]:not(:focus-visible,:active,[data-touch-press],:hover:where(html:not([data-touch-input]) *)) {
+          --glow-time: .85s;
+          &[data-lit] { --glow-time: .58s; }
+          & img { transition: filter var(--glow-time) ease-out !important; }
+          & span { transition: color var(--glow-time) ease-out, text-shadow var(--glow-time) ease-out !important; }
+        }
+      }
+      &:is([data-lit],:focus-visible,:active,[data-touch-press],:hover:where(html:not([data-touch-input]) *)) {
         text-decoration: none !important;
-        /* Light the letterforms and let the red enamel show through the soft halo. */
-        --feedback-text: #a6ff31;
         & img {
-          filter: brightness(0) invert(20%) sepia(1) saturate(3.209) hue-rotate(43.76deg)
-            brightness(3.57) drop-shadow(0 0 .42px #231300)
-            drop-shadow(0 0 1.05px #77ff00b8) drop-shadow(0 0 2.6px #58ff0070) !important;
-          transition: none !important;
+          filter: brightness(.59) sepia(1) saturate(3.44) brightness(1.05) hue-rotate(-12deg)
+            drop-shadow(0 0 .45px #371700) drop-shadow(0 0 1.1px #ff4700)
+            drop-shadow(0 0 2.7px #ff4000cc) !important;
         }
         & span {
+          color: #a6ff31 !important;
           text-shadow: 0 .5px .3px #241600, 0 0 1.3px #8cff3580, 0 0 2.7px #66ff007a !important;
         }
       }

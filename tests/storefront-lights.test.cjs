@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const script = fs.readFileSync(require.resolve('../storefront-lights.js'), 'utf8');
 
-function setup(first = 0) {
+function setup(first = 0, { logoCount = 0, photo = true } = {}) {
   function element() {
     const attrs = new Set();
     return Object.assign(new EventTarget(), {
@@ -16,12 +16,19 @@ function setup(first = 0) {
   }
   const signs = [element(), element(), element()];
   const overlay = Object.assign(element(), { querySelectorAll: () => signs });
-  const document = Object.assign(new EventTarget(), { querySelector: () => overlay });
+  const logos = Array.from({ length: logoCount }, element);
+  const document = Object.assign(new EventTarget(), {
+    querySelector: () => photo ? overlay : null,
+    querySelectorAll: () => logos
+  });
   const reduced = new EventTarget();
-  let observe;
+  const observers = new Map();
   class IntersectionObserver {
-    constructor(fn) { observe = fn; }
-    observe(el) { assert.equal(el, overlay); }
+    constructor(fn) { this.notify = fn; }
+    observe(el) { observers.set(el, this.notify); }
+  }
+  function inView(node, ...ratios) {
+    observers.get(node)(ratios.map(r => ({ isIntersecting: r > 0, intersectionRatio: r })));
   }
   const window = Object.assign(new EventTarget(), { IntersectionObserver });
   const pending = new Map();
@@ -42,7 +49,8 @@ function setup(first = 0) {
   }
   return {
     signs, overlay, document, window, reduced, pending, step,
-    view: (...ratios) => observe(ratios.map(r => ({ isIntersecting: r > 0, intersectionRatio: r }))),
+    logos, inView,
+    view: (...ratios) => inView(overlay, ...ratios),
     lit: () => signs.map(sign => sign.hasAttribute('data-lit'))
   };
 }
@@ -109,4 +117,43 @@ test('offscreen, hidden, and reduced-motion states clear all lights and timers',
   t.view(0);
   assert.equal(t.pending.size, 0);
   assert.equal(t.lit().some(Boolean), false);
+});
+
+test('header and footer light independently on pages without a storefront photograph', () => {
+  const t = setup(0, { logoCount: 2, photo: false });
+  const [header, footer] = t.logos;
+  t.inView(header, 1);
+  t.inView(footer, 1);
+  assert.equal(t.pending.size, 2);
+  t.step();
+  assert.ok(header.hasAttribute('data-lit'));
+  assert.ok(!footer.hasAttribute('data-lit'));
+  t.inView(header, 0);
+  assert.equal(t.pending.size, 1);
+  assert.ok(!header.hasAttribute('data-lit'));
+  t.step();
+  assert.ok(footer.hasAttribute('data-lit'));
+  t.step();
+  assert.ok(!footer.hasAttribute('data-lit'));
+  assert.equal(t.pending.size, 1);
+});
+
+test('interacting with a logo leaves the three photo lights alone, and reduced motion stops both', () => {
+  const t = setup(0, { logoCount: 1 });
+  const [logo] = t.logos;
+  t.view(1);
+  t.inView(logo, 1);
+  t.step();
+  assert.equal(t.pending.size, 4);
+  logo.dispatchEvent(new Event('pointerenter'));
+  assert.ok(!logo.hasAttribute('data-ambient'));
+  assert.equal(t.pending.size, 3);
+  assert.ok(t.lit().some(Boolean));
+  logo.dispatchEvent(new Event('pointerleave'));
+  assert.equal(t.pending.size, 4);
+  t.reduced.matches = true;
+  t.reduced.dispatchEvent(new Event('change'));
+  assert.equal(t.pending.size, 0);
+  assert.ok(!logo.hasAttribute('data-ambient'));
+  assert.ok(!t.lit().some(Boolean));
 });
