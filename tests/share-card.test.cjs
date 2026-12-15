@@ -38,24 +38,26 @@ test('the fallback for every exposure is a separate full-size JPEG', () => {
   assert.equal(fingerprints.size,17);
 });
 
-test('both homepage URLs offer the local, silent animated card and a still fallback', () => {
+test('public previews link to web pages without advertising a separate media player', () => {
+  const pages = fs.readdirSync(root).filter(file => file.endsWith('.html'));
+  for (const page of [...pages, 'share/index.html']) {
+    const html = fs.readFileSync(path.join(root, page), 'utf8');
+    const head = html.split('</head>')[0];
+    assert.doesNotMatch(head, /(?:og:video|twitter:player|video_src|video\/mp4|\.mp4\b)/i, page);
+    assert.match(head, /<meta name="twitter:card" content="summary_large_image"/, page);
+    const dest = head.match(/<meta property="og:url" content="([^"]+)"/)?.[1];
+    assert.ok(dest?.startsWith('https://cmcnosky.github.io/tolberts-preview/'), page);
+    assert.match(new URL(dest).pathname, /(?:\/|\.html)$/, page);
+  }
+});
+
+test('the standalone animation remains a silent, playable asset', () => {
   const name = 'tolberts-storefront-pulse-v4.mp4';
   const video = fs.readFileSync(path.join(root, 'assets', name));
   assert.equal(video.toString('ascii', 4, 8), 'ftyp');
   assert.ok(video.includes('avc1'));
   assert.ok(!video.includes('soun'));
   assert.ok(video.indexOf('moov') < video.indexOf('mdat'));
-  for (const page of ['index.html', 'home-editorial.html']) {
-    const html = fs.readFileSync(path.join(root, page), 'utf8');
-    const properties = new Map([...html.matchAll(/<meta property="(og:video[^"]*)" content="([^"]*)"/g)]
-      .map(([, key, content]) => [key, content]));
-    for (const key of ['og:video', 'og:video:url', 'og:video:secure_url']) {
-      assert.equal(properties.get(key), 'https://cmcnosky.github.io/tolberts-preview/assets/' + name);
-    }
-    assert.equal(properties.get('og:video:type'), 'video/mp4');
-    assert.equal(properties.get('og:video:width'), '800');
-    assert.equal(properties.get('og:video:height'), '582');
-  }
 });
 
 test('daylight color and Cherry Bomb framing survive the animated preview encode', t => {
@@ -124,7 +126,7 @@ test('daylight color and Cherry Bomb framing survive the animated preview encode
   }
 });
 
-test('the Messages link preserves the original homepage artwork, animation and destination', () => {
+test('the Messages link preserves the original homepage artwork and destination', () => {
   const share = fs.readFileSync(path.join(root, 'share/index.html'), 'utf8');
   const main = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const og = html => new Map([...html.matchAll(/<meta property="og:([^"]+)" content="([^"]+)"/g)]
@@ -132,8 +134,7 @@ test('the Messages link preserves the original homepage artwork, animation and d
   const card = og(share), home = og(main);
   assert.equal(card.get('url'), home.get('url') + 'share/');
   assert.ok(share.includes('<link rel="canonical" href="' + home.get('url') + '">'));
-  for (const key of ['title','description','image','image:alt','image:width','image:height','image:type',
-    'video','video:url','video:secure_url','video:type','video:width','video:height']) {
+  for (const key of ['title','description','image','image:alt','image:width','image:height','image:type']) {
     assert.ok(card.has(key), key);
     assert.equal(card.get(key), home.get(key), key);
   }
