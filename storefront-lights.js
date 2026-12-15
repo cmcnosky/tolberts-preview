@@ -5,11 +5,12 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const between = (low, high) => low + Math.random() * (high - low);
 
-  // Each logo is one two-color sign. Pointing at one group leaves the others alone.
+  // The logos and Order Online button each run independently of the photo.
   const photo = document.querySelector('.front-sign .sign-neon');
   if (photo) illuminate(photo, [...photo.querySelectorAll('.sign-hit')]);
-  for (const logo of document.querySelectorAll('a[href]:is(.brand,.login-brand,.document-brand,.sidebar-brand,.comparison-brand,.wordmark)')) {
-    illuminate(logo, [logo]);
+  const links = 'a[href]:is(.brand,.login-brand,.document-brand,.sidebar-brand,.comparison-brand,.wordmark,.header .order-link)';
+  for (const link of document.querySelectorAll(links)) {
+    illuminate(link, [link]);
   }
 
   function illuminate(overlay, signs) {

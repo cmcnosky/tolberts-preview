@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const script = fs.readFileSync(require.resolve('../storefront-lights.js'), 'utf8');
 
-function setup(first = 0, { logoCount = 0, photo = true } = {}) {
+function setup(first = 0, { logoCount = 0, photo = true, orderButton = false } = {}) {
   function element() {
     const attrs = new Set();
     return Object.assign(new EventTarget(), {
@@ -17,9 +17,10 @@ function setup(first = 0, { logoCount = 0, photo = true } = {}) {
   const signs = [element(), element(), element()];
   const overlay = Object.assign(element(), { querySelectorAll: () => signs });
   const logos = Array.from({ length: logoCount }, element);
+  const order = orderButton ? element() : null;
   const document = Object.assign(new EventTarget(), {
     querySelector: () => photo ? overlay : null,
-    querySelectorAll: () => logos
+    querySelectorAll: selector => order && selector.includes('.order-link') ? [...logos, order] : logos
   });
   const reduced = new EventTarget();
   const observers = new Map();
@@ -49,7 +50,7 @@ function setup(first = 0, { logoCount = 0, photo = true } = {}) {
   }
   return {
     signs, overlay, document, window, reduced, pending, step,
-    logos, inView,
+    logos, order, inView,
     view: (...ratios) => inView(overlay, ...ratios),
     lit: () => signs.map(sign => sign.hasAttribute('data-lit'))
   };
@@ -156,4 +157,30 @@ test('interacting with a logo leaves the three photo lights alone, and reduced m
   assert.equal(t.pending.size, 0);
   assert.ok(!logo.hasAttribute('data-ambient'));
   assert.ok(!t.lit().some(Boolean));
+});
+
+test('Order Online lights independently, pauses on interaction, and returns to gold between cycles', () => {
+  const t = setup(0, { photo: false, logoCount: 1, orderButton: true });
+  const { order, logos: [logo] } = t;
+  t.inView(order, 1);
+  t.inView(logo, 1);
+  assert.equal(t.pending.size, 2);
+  t.step();
+  assert.ok(order.hasAttribute('data-lit'));
+  assert.ok(!logo.hasAttribute('data-lit'));
+  order.dispatchEvent(new Event('pointerenter'));
+  assert.equal(t.pending.size, 1);
+  assert.ok(!order.hasAttribute('data-lit'));
+  t.step();
+  assert.ok(logo.hasAttribute('data-lit'));
+  t.inView(logo, 0);
+  order.dispatchEvent(new Event('pointerleave'));
+  const start = t.step();
+  assert.ok(order.hasAttribute('data-lit'));
+  const duration = t.step() - start;
+  assert.ok(duration >= 2400 && duration <= 4900);
+  assert.ok(!order.hasAttribute('data-lit'));
+  t.reduced.matches = true;
+  t.reduced.dispatchEvent(new Event('change'));
+  assert.equal(t.pending.size, 0);
 });
