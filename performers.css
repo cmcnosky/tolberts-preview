@@ -1,0 +1,116 @@
+/* These links stay inside each act's expanded details, separate from venue actions. */
+.performer-list {
+  min-width: 0;
+  display: grid;
+  gap: 10px;
+  color: #fcf1d8;
+}
+.show-expansion .detail-layout > .performer-list {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  margin-top: 2px;
+}
+.performer-profile {
+  padding: 10px 16px 8px;
+  min-width: 0;
+  text-align: left;
+  background: #123229;
+  border: 1px solid #ac925c;
+  border-top: 3px solid #edbb65;
+  overflow-wrap: anywhere;
+}
+.performer-list .performer-profile h4 {
+  font: 400 clamp(22px, 2vw, 28px)/1.14 var(--serif, Georgia, serif);
+  color: #fff1d3;
+  text-transform: none;
+  letter-spacing: normal;
+  margin: 0 0 4px;
+}
+.performer-profile dl { margin: 0; }
+.performer-row {
+  display: grid;
+  grid-template-columns: 86px minmax(0,1fr);
+  gap: 0 10px;
+  align-items: baseline;
+  font: 500 16px/1.3 var(--sans, sans-serif);
+}
+.performer-row + .performer-row {border-top: 1px solid #ddc18a4a;}
+.performer-row dt {
+  font: 700 17px/1.1 var(--cond, "Barlow Condensed", sans-serif);
+  letter-spacing: .055em;
+  text-transform: uppercase;
+  color: #f4c16b;
+}
+.performer-row dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
+  gap: 0 20px;
+  margin: 0;
+}
+body :is(#show-grid, #playing-today, .music-help) .performer-list a.performer-link,
+body .performer-list a.performer-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  min-height: 40px;
+  padding: 6px 0;
+  border: 0;
+  color: #fff1d3;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: #e7c88fa8;
+  text-underline-offset: 4px;
+  font: 600 16px/1.4 var(--sans, sans-serif);
+  letter-spacing: normal;
+  text-transform: none;
+}
+.performer-link svg {width: 14px; height: 14px; flex-shrink: 0; color: #f4c16b;}
+.performer-link span { min-width: 0; overflow-wrap: anywhere; }
+.past-performers { margin-top: 5px; }
+.past-performers summary {
+  cursor: pointer;
+  color: #fff0cf;
+  padding-block: 10px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.past-performers .performer-list { margin: 4px 0 14px; }
+.past-performers .performer-row { grid-template-columns: 1fr; padding-top: 8px; }
+@media (max-width:760px) {
+  .performer-profile { padding-inline: 12px; }
+  .performer-row { grid-template-columns: 1fr; padding-top: 8px; }
+  .performer-row dd { column-gap: 16px; }
+  body :is(#show-grid, #playing-today, .music-help) .performer-list a.performer-link,
+  body .performer-list a.performer-link { min-height: 44px; }
+}
+
+/* The lead act, calendar, and lineup can have different widths on one page. */
+.show-expansion:has(.performer-list) {container: show / inline-size;}
+.show-expansion .detail-layout:has(.performer-list) {
+  grid-template-columns: minmax(0,1fr);
+  grid-template-rows: auto;
+  align-items: start;
+  gap: 12px;
+}
+.show-expansion .detail-layout:has(.performer-list) > .detail-information { grid-column: 1; grid-row: 3; }
+.show-expansion .detail-layout:has(.performer-list) > .detail-art { grid-column: 1; grid-row: 4; }
+@container show (min-width: 630px) {
+  .show-expansion .detail-layout:has(.performer-list) .detail-heading { padding-right: 205px; min-height: 34px; }
+  .show-expansion .detail-layout:has(.performer-list) > .detail-art {
+    position: absolute;
+    top: 11px;
+    right: 116px;
+    grid-area: auto;
+  }
+}
+@container show (min-width: 840px) {
+  .show-expansion .detail-layout:has(.performer-list) {
+    grid-template-columns: minmax(0,1.25fr) minmax(340px,1fr);
+    column-gap: 24px;
+  }
+  .show-expansion .detail-layout > .performer-list { grid-column: 1; }
+  .show-expansion .detail-layout:has(.performer-list) > .detail-information { grid-column: 2; grid-row: 2; }
+}

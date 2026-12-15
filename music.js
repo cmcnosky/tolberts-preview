@@ -48,12 +48,20 @@
   const safeHttps = value => {
     try {
       const url = new URL(String(value || ''));
-      return url.protocol === 'https:' ? url.href : '';
+      return url.protocol === 'https:' && !url.username && !url.password ? url.href : '';
     } catch {
       return '';
     }
   };
   const guestCalendar = () => previewLink('music.html');
+  const pastArtists = $('.past-performers');
+  if (pastArtists && window.Performers) {
+    const links = window.Performers.render('Texas Flood + Wes Jeans', '', esc);
+    if (links) {
+      pastArtists.insertAdjacentHTML('beforeend', links);
+      pastArtists.hidden = false;
+    }
+  }
   const previewPhone = previewState?.settings?.phone || '(817) 421-4888';
   const previewPhoneDigits = previewPhone.replace(/\D/g, '');
   const previewPhoneDial = /^\d{10}$/.test(previewPhoneDigits)
@@ -710,8 +718,9 @@
       ? `<dl class="detail-facts">${showFacts.map(([label, value]) => `<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>`
       : '<p class="detail-note">Call Tolbert’s for seating, age-policy, and cover-charge details.</p>';
     const artistUrl = safeHttps(event.artistUrl);
+    const artistLinks = window.Performers?.render(event.name, artistUrl, esc) || '';
     const ticketUrl = safeHttps(event.ticketUrl);
-    const showLinks = `${ticketUrl ? `<a href="${esc(ticketUrl)}" target="_blank" rel="noopener">Tickets ↗</a>` : ''}${artistUrl ? `<a href="${esc(artistUrl)}" target="_blank" rel="noopener">Artist website ↗</a>` : ''}`;
+    const showLinks = `${ticketUrl ? `<a href="${esc(ticketUrl)}" target="_blank" rel="noopener">Tickets ↗</a>` : ''}${artistUrl && !artistLinks ? `<a href="${esc(artistUrl)}" target="_blank" rel="noopener">Artist website ↗</a>` : ''}`;
     const region = document.createElement('section');
     region.className = 'show-expansion';
     region.id = regionId;
@@ -725,6 +734,7 @@
         <div class="detail-heading">${timing}<p class="detail-genre">${esc(event.genre || 'Live music')}</p><h2 id="${titleId}">${esc(event.name)}</h2>
           <div class="detail-meta"><strong>${esc(MusicModel.displayDate(event.date, {long: true, year: true}))}</strong><span>${esc(event.start)}–${esc(event.end)} <small>Central</small></span></div>
         </div>
+        ${artistLinks}
         <div class="detail-information">
           <p class="detail-place"><strong>Tolbert’s Restaurant &amp; Chili Parlor</strong><span>${esc(detailAddress)}</span></p>
           <div class="detail-actions"><a class="detail-call" href="${esc(previewPhoneHref)}">Call for seating <span aria-hidden="true">↗</span></a>${showLinks}<a href="${esc(previewLink('menu.html'))}">View menu</a><a href="${esc(directions)}" target="_blank" rel="noopener">Directions ↗</a></div>

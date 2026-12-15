@@ -38,6 +38,7 @@ const CalendarData = (() => {
       : 'Live music';
     const endDate = fields.end_date ? dateValue(fields.end_date) : null;
     const imageId = Number(fields.image);
+    const artistUrl = optionalHttps(fields.website_url, 500);
     if (
       !Number.isInteger(id) || id <= 0 || !date || !start || !end || !name ||
       (fields.end_date && !endDate) || (endDate && endDate < date)
@@ -50,6 +51,7 @@ const CalendarData = (() => {
       start,
       end,
       endDate,
+      ...(artistUrl ? {artistUrl} : {}),
       imageId: Number.isInteger(imageId) && imageId > 0 ? imageId : 0
     };
   }
@@ -72,7 +74,10 @@ const CalendarData = (() => {
   function optionalHttps(value, limit) {
     const text = String(value || '').trim().slice(0, limit);
     if (!text) return '';
-    try { return new URL(text).protocol === 'https:' ? text : ''; }
+    try {
+      const url = new URL(text);
+      return url.protocol === 'https:' && !url.username && !url.password ? text : '';
+    }
     catch { return ''; }
   }
 
