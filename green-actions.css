@@ -1,36 +1,72 @@
-/* Shared pointer and keyboard feedback. Keep the dimensions of the resting control. */
 :root {
   --action-green: #8cff35;
   --action-ink: #102416;
 }
+
 @media (forced-colors: none) {
-  /* Layered important declarations take precedence over page-specific state colors. */
+  /* Page-specific hover colors must not hide the shared feedback. */
   @layer interactions {
     :is(
-      a[href], button, summary, input:is([type="button"],[type="submit"],[type="reset"]),
+      a[href], button, summary:not(.order-options-toggle),
+      input:is([type="button"],[type="submit"],[type="reset"]),
       [role="button"], [role="tab"]
     ):not(:disabled,[aria-disabled="true"]):is(:active,[data-touch-press],:hover:where(html:not([data-touch-input]) *)) {
-      color: var(--action-ink) !important;
-      background: var(--action-green) !important;
-      border-color: var(--action-green) !important;
+      /* Default to lettering only, including controls styled as text links. */
+      --feedback-text: var(--action-green);
+      color: var(--feedback-text) !important;
       text-decoration-color: currentColor !important;
       text-shadow: none !important;
-      box-shadow: 0 0 0 2px var(--action-green) !important;
-      -webkit-box-decoration-break: clone;
-      box-decoration-break: clone;
       opacity: 1 !important;
       transition: none !important;
 
-      & :is(span,b,strong,i,em,small,mark,svg,time,p,h2,h3,h4), &::before, &::after {
-        color: var(--action-ink) !important;
+      & :is(span,b,strong,i,em,small,mark,svg,time,p,h2,h3,h4), &::before, &::after, &::marker {
+        color: var(--feedback-text) !important;
         text-decoration-color: currentColor !important;
         text-shadow: none !important;
+        transition: none !important;
       }
-      &:is(:active,[data-touch-press]) {
-        box-shadow: inset 0 0 0 2px var(--action-ink),0 0 0 2px var(--action-green) !important;
+
+      /* Cancel the older row highlights on unboxed links. */
+      &:is(#mobile-nav a,.food-pick,.menu-sidebar nav a:not([aria-current]),.text-link) {
+        background-color: transparent !important;
       }
-      &:is([data-action^="remove-"],[data-action^="delete-"],[data-action="cancel-order"],[data-action="cancel-event"]) {
-        box-shadow: inset 0 0 0 3px #8b2b1b,0 0 0 2px var(--action-green) !important;
+
+      /* Give green letters a dark edge against the lighter paper sections. */
+      &:is(
+        .front-action, .food-pick, .food-order-links .text-link:not(:first-child),
+        .front-page .archive-source, .front-page #menu .heading-aside .text-link,
+        #christmas-on-main summary, #christmas-on-main a,
+        .music-page .calendar-top-links .breadcrumb, .music-page .show-expansion a:not(.detail-call),
+        .music-page .detail-utilities button, .stage-film-credit a, .evidence-link, .note a,
+        #playing-today .today-calendar, #today-stage-list .today-artist:not(.today-artist-action),
+        .editorial-owner #guest-report summary, #inquiry-dialog .text-link
+      ) {
+        -webkit-text-stroke: 2px var(--action-ink);
+        paint-order: stroke fill;
+        & :is(span,b,strong,i,em,small,p,h2,h3,h4) { paint-order: stroke fill; }
+      }
+
+      /* Fill only the existing button shapes, framed signs, and icon buttons. */
+      &:is(
+        .button, .nav-toggle, .close-dialog, .close-show-details, .filter-group button,
+        .show-detail, .front-bill-actions a:first-child, .detail-call, #stage-sound,
+        .food-order-links .text-link:first-child, .takeout-links li a, .menu-quick-categories a,
+        .mobile-bottom a:last-child, .mobile-bottom a[aria-current], .menu-sidebar nav a[aria-current],
+        .social-icon-link, .grl-link, .brand, .login-brand, .document-brand, .sidebar-brand,
+        .comparison-brand, .wordmark, .masthead-action, .comparison-header .back-link,
+        .comparison-controls button, .viewport-controls button, .direction-controls button,
+        .editorial-owner button, #guest-report a, input, .skip, .skip-link, .document-skip
+      ) {
+        --feedback-text: var(--action-ink);
+        background: var(--action-green) !important;
+        border-color: var(--action-green) !important;
+        box-shadow: 0 0 0 2px var(--action-green) !important;
+        &:is(:active,[data-touch-press]) {
+          box-shadow: inset 0 0 0 2px var(--action-ink),0 0 0 2px var(--action-green) !important;
+        }
+        &:is([data-action^="remove-"],[data-action^="delete-"],[data-action="cancel-order"],[data-action="cancel-event"]) {
+          box-shadow: inset 0 0 0 3px #8b2b1b,0 0 0 2px var(--action-green) !important;
+        }
       }
       &.nav-toggle span { background: var(--action-ink) !important; }
       &:is(.brand,.login-brand,.document-brand,.sidebar-brand,.comparison-brand,.wordmark,.order-direct) img {
@@ -44,6 +80,7 @@
         & span { border-color: var(--action-ink) !important; }
       }
     }
+    .order-options-toggle:is(:active,[data-touch-press],:hover:where(html:not([data-touch-input]) *)) .order-options-affordance,
     input[type="file"]:enabled:is(:active,[data-touch-press],:hover:where(html:not([data-touch-input]) *))::file-selector-button {
       background: var(--action-green) !important;
       color: var(--action-ink) !important;

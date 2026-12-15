@@ -337,7 +337,8 @@ body.parlor-skin:not(.front-page) footer {padding-block:24px;background:#142e27}
   body.parlor-skin:not(.front-page) footer {padding-bottom:80px}
 }
 body.parlor-skin:not(.front-page) #playing-today :is(#today-stage-heading,.today-card-label,.today-calendar) {color:#591b0f}
-body.parlor-skin:not(.front-page) nav.mobile-bottom a:not(:last-child) {background:#17372e;color:#fff0cd}
+body.parlor-skin:not(.front-page) nav.mobile-bottom {background:#17372e}
+body.parlor-skin:not(.front-page) nav.mobile-bottom a:not(:last-child) {color:#fff0cd}
 body.parlor-skin:not(.front-page) #hours .happy-hour>span {color:#facc77;position:static;margin-right:4px}
 body.parlor-skin:not(.front-page) #hours .happy-hour {display:block}
 body #inquiry-dialog #inquiry-message {background:#f1ce91;color:#271a12;padding:14px;border:1px solid #8b6330;line-height:1.4;font-size:15px}
