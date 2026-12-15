@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="196" height="116" viewBox="20 748 196 116" fill="none" stroke-linecap="round" stroke-linejoin="round">
-  <title>Warm orange light on the hanging Tolbert’s sign</title>
+  <title>Orange neon lettering and illuminated trim on the hanging Tolbert’s sign</title>
   <defs>
     <!-- Follow the strokes and curved baseline of the projecting sign. -->
     <g id="tubes">
@@ -11,14 +11,26 @@
       <path d="M135.8 785L141.5 785.5C151.1 786 148.4 799 140.8 798.7H137.8M137.8 785.5V812.8M141.3 798.7C148 799 145.2 812 150 814"/>
       <path d="M142 782C152 788 162 782 168 780S175.8 783 172 786M157 783.5V815L153 814.6M163.8 786L163.4 787.4"/>
       <path d="M173 795V790C169 785 160 791 166.7 800C172 807 177 810 173.4 818C170.2 825 162.1 824.3 155 822.1Q136 816 112 816M63 821Q80 816.5 98 817"/>
-      <path d="M100 823C100 813 132 813 132 824S100 837 100 823ZM101.5 826Q116 832 130.5 826"/>
-      <path d="M115.2 820.9 116.1 823 118.4 823.1 116.6 824.4 117.2 826.4 115.2 825.1 113.2 826.4 113.9 824.4 112 823.1 114.3 823Z"/>
     </g>
+    <g id="bowl">
+      <path d="M100 823C100 813 132 813 132 824S100 837 100 823ZM101.5 826Q116 832 130.5 826"/>
+    </g>
+    <path id="star" d="M115.2 819.6 116.6 822.1 119.4 822.5 117.2 824.5 117.8 827.1 115.2 825.8 112.7 827.1 113.2 824.5 111 822.5 113.9 822.1Z"/>
+    <!-- Follow the sloping perimeter and turn just inside the diagonal support. -->
+    <path id="frame" d="M44 770 190.5 775 189 838.5 182.5 844 42.5 839Z"/>
     <filter id="halo" x="-25%" y="-40%" width="150%" height="180%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="4.3"/></filter>
     <filter id="rim" x="-20%" y="-25%" width="140%" height="150%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="1.1"/></filter>
   </defs>
-  <use href="#tubes" stroke="#ff4b00" stroke-width="7.4" filter="url(#halo)" opacity="0.6"/>
-  <use href="#tubes" stroke="#ff5e00" stroke-width="4.4" filter="url(#rim)" opacity="0.56"/>
-  <use href="#tubes" stroke="#f35f00" stroke-width="3.9"/>
-  <use href="#tubes" stroke="#ffcf31" stroke-width="2.1"/>
+  <use href="#frame" stroke="#ff5700" stroke-width="15" filter="url(#halo)" opacity="0.86"/>
+  <use href="#frame" stroke="#ff7800" stroke-width="7" filter="url(#rim)"/>
+  <use href="#frame" stroke="#ffab12" stroke-width="5"/>
+  <use href="#frame" stroke="#ffea6b" stroke-width="3"/>
+  <use href="#tubes" stroke="#ff5100" stroke-width="8.4" filter="url(#halo)" opacity="0.78"/>
+  <use href="#tubes" stroke="#ff6500" stroke-width="5.9" filter="url(#rim)" opacity="0.96"/>
+  <use href="#tubes" stroke="#ff8600" stroke-width="4.8"/>
+  <use href="#tubes" stroke="#ffea6b" stroke-width="3.15"/>
+  <use href="#bowl" stroke="#ff5100" stroke-width="6" filter="url(#halo)" opacity=".68"/>
+  <use href="#bowl" stroke="#ff6500" stroke-width="4.6" filter="url(#rim)"/>
+  <use href="#bowl" stroke="#ffea6b" stroke-width="2.1"/>
+  <use href="#star" fill="#ffea6b"/>
 </svg>
