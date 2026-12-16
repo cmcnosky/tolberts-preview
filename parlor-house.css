@@ -427,3 +427,49 @@ body.front-page #playing-today .front-act .front-bill-actions a { min-height: 44
   }
   body.front-page #playing-today .front-act .front-bill-actions { grid-area: 3 / 1 / 4 / -1; }
 }
+
+/* Let the art use the entire bill height, beside the copy rather than above
+   its actions. The text sets the row height; the image never forces extra space. */
+body.front-page #playing-today { padding-block: 6px 8px; }
+body.front-page #playing-today .today-stage-list { margin-top: 4px; }
+body.front-page #playing-today .front-act {
+  grid-template-columns: minmax(0, 1fr) clamp(108px, 26%, 190px);
+  column-gap: clamp(8px, 1.3vw, 18px);
+}
+body.front-page #playing-today .front-act .today-artist-copy {
+  display: grid;
+  grid-area: 1 / 1;
+  gap: 2px;
+}
+body.front-page #playing-today .front-act .today-artist-photo {
+  grid-area: 1 / 2;
+  width: 100%;
+  height: 0;
+  min-height: 100%;
+  max-height: none;
+  aspect-ratio: auto;
+  object-fit: contain;
+  align-self: stretch;
+  box-sizing: border-box;
+  background: #211813;
+}
+@media (max-width: 760px) {
+  body.front-page #playing-today .front-byline .today-stage-label {
+    font-size: clamp(.8rem, 3.5vw, 1rem);
+    letter-spacing: .015em;
+  }
+  body.front-page #playing-today .front-act {
+    grid-template-columns: minmax(0, 1fr) clamp(88px, 28vw, 142px);
+  }
+  body.front-page #playing-today .front-act .today-artist-name,
+  body.front-page #playing-today .front-act.long-bill .today-artist-name {
+    font-size: clamp(1.35rem, 5.8vw, 2.45rem);
+  }
+  body.front-page #playing-today .front-act .front-bill-actions {
+    grid-area: auto;
+    gap: 0 8px;
+  }
+  body.front-page #playing-today .front-act .front-bill-actions a {
+    font-size: clamp(.78rem, 3.25vw, .975rem);
+  }
+}
