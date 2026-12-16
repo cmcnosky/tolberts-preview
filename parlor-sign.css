@@ -1,6 +1,6 @@
 /* The clipped brass frame follows the restaurant name as one home link. */
 body :is(.header .brand, .tol-footer-brand .brand, .login-brand, .document-brand)[href] {
-  --sign-enamel: #8b2b1b;
+  --sign-enamel: #973b1d;
   --sign-cut: 5px;
   color: #ffdc93;
   position: relative;

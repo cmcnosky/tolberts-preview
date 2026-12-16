@@ -42,6 +42,6 @@ html.tolbert-christmas body .header {background-image:none;border-bottom:2px sol
 .front-page #hours,.front-page #lineup,.front-page #visit {scroll-margin-top:0}
 .front-page .visit-summary.with-today>a:focus-visible,.front-page .lineup-name a:focus-visible,.street-alert a:focus-visible {outline:3px solid currentColor;outline-offset:2px}
 .specials>div {display:flex;gap:8px 24px;justify-content:center;align-items:baseline;flex-wrap:wrap;background:#f5ecd8;color:#241f19;padding:12px 4%;font:500 1.05rem/1.4 var(--sans);border-bottom:2px solid #792f23;overflow-wrap:anywhere}
-.specials strong {font:700 1.35rem/1.25 var(--cond);text-transform:uppercase;letter-spacing:.05em;color:#822f25}
+.specials strong {font:700 1.35rem/1.25 var(--cond);text-transform:uppercase;letter-spacing:.05em;color:#8c3c21}
 .specials a {color:#254437;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:640px){.specials>div {display:grid;gap:5px;justify-content:start}}

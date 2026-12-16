@@ -6,7 +6,7 @@
   body:has(> .masthead + main#main) {
     --parlor-green:#203c31;
     --parlor-green-2:#29483a;
-    --parlor-red:#842f22;
+    --parlor-red:#904020;
     --parlor-red-dark:#5f2119;
     --parlor-gold:#edba58;
     --parlor-amber:#dfb980;

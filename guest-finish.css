@@ -1,5 +1,5 @@
 /* The same parlor, from the first visit through dinner and a show. */
-.menu-page,.music-page{--cream:#f3e9d2;--paper:#e8dbbc;--ink:#24211c;--red:#922e20;--gold:#e9b852;--line:#b6a68a;--pad:4%}
+.menu-page,.music-page{--cream:#f3e9d2;--paper:#e8dbbc;--ink:#24211c;--red:#a54323;--gold:#e9b852;--line:#b6a68a;--pad:4%}
 :is(.menu-page,.music-page) .header{height:78px;padding:6px var(--pad);gap:22px;border-bottom:2px solid var(--ink)}
 :is(.menu-page,.music-page) .brand{width:132px;align-items:center}
 :is(.menu-page,.music-page) .brand img{width:128px;height:52px}

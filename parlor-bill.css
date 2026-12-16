@@ -175,13 +175,13 @@ body.front-page #playing-today .show-expansion {
 }
 body.front-page #playing-today .show-expansion :is(.detail-meta,.detail-meta small,.detail-place,.detail-place strong,.detail-note,.detail-source) {color:#342310}
 body.front-page #playing-today .show-expansion :is(a,button) {color:#5c1a0d}
-body.front-page #playing-today .show-expansion .detail-actions .detail-call {color:#fff0ce;background:#78241a}
+body.front-page #playing-today .show-expansion .detail-actions .detail-call {color:#fff0ce;background:#82331c}
 body.front-page #playing-today .show-expansion .close-show-details {border-color:#5c2414}
 body.front-page #playing-today .show-expansion :is(a,button):focus-visible {outline:3px solid #391a0c}
 body.music-page #show-grid .show-card>.show-expansion {background:#e3bb7e;border:1px solid #edbf67;color:#241a0d}
 body.music-page #show-grid .show-expansion :is(.detail-meta,.detail-meta small,.detail-place,.detail-place strong,.detail-note,.detail-source) {color:#342511}
 body.music-page #show-grid .show-expansion :is(.detail-image-link,.detail-actions a,.detail-note a,.detail-utilities button,.close-show-details) {color:#5c1e12}
-body.music-page #show-grid .show-expansion .detail-actions .detail-call {color:#fff1da;background:#742218}
+body.music-page #show-grid .show-expansion .detail-actions .detail-call {color:#fff1da;background:#7e301a}
 body.music-page #show-grid .show-expansion :is(a,button):focus-visible {outline:3px solid #371a0d}
 body.music-page #show-grid .show-expansion .close-show-details {border-color:#61301d}
 body.music-page #show-grid .show-expansion .detail-utilities {border-color:#73322084}

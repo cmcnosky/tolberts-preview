@@ -66,7 +66,7 @@
           box-shadow: inset 0 0 0 2px var(--action-ink),0 0 0 2px var(--action-green) !important;
         }
         &:is([data-action^="remove-"],[data-action^="delete-"],[data-action="cancel-order"],[data-action="cancel-event"]) {
-          box-shadow: inset 0 0 0 3px #8b2b1b,0 0 0 2px var(--action-green) !important;
+          box-shadow: inset 0 0 0 3px #973b1d,0 0 0 2px var(--action-green) !important;
         }
       }
       &.nav-toggle span { background: var(--action-ink) !important; }

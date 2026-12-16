@@ -1,7 +1,7 @@
 /* The front page pairs today's bill with the Main Street portrait and the kitchen. */
 .front-page {
   --front-cream: #f5ebd5;
-  --front-red: #862f23;
+  --front-red: #914020;
   --front-gold: #f2c464;
 }
 .front-spread {
@@ -228,7 +228,7 @@
 .front-page .visit-summary.with-today>a {display:flex;justify-content:center;flex-direction:row;align-items:baseline;gap:14px;padding:0 10px;min-height:0}
 .front-page .visit-summary.with-today>a span {text-transform:uppercase;font-size:16px;line-height:1.25;letter-spacing:.045em}
 .front-page .visit-summary.with-today>a strong{font-size:17px;line-height:1.35}
-.front-page .front-stage {padding:21px 38px 18px;display:flex;flex-direction:column;justify-content:center;background-color:#822f25}
+.front-page .front-stage {padding:21px 38px 18px;display:flex;flex-direction:column;justify-content:center;background-color:#8c3c21}
 .front-page .front-stage .front-byline {padding-bottom:9px}
 .front-page .front-byline .today-stage-label {font-size:21px;letter-spacing:.055em}
 .front-page .front-stage #today-stage-date {font-size:17px}

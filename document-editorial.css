@@ -1,5 +1,5 @@
 /* Shared identity for the supporting review documents. */
-body.editorial-document{--cream:#f3e9d2;--paper:#fff8e9;--ink:#24211c;--red:#922e20;--gold:#e9b852;--sage:#263f34;--line:#b6a68a;margin:0;padding:0;background:var(--cream);color:var(--ink);font:17px/1.72 'DM Sans',Arial,sans-serif}
+body.editorial-document{--cream:#f3e9d2;--paper:#fff8e9;--ink:#24211c;--red:#a54323;--gold:#e9b852;--sage:#263f34;--line:#b6a68a;margin:0;padding:0;background:var(--cream);color:var(--ink);font:17px/1.72 'DM Sans',Arial,sans-serif}
 .editorial-document .document-masthead{display:flex;align-items:center;justify-content:space-between;gap:28px;padding:12px 4%;background:var(--ink);color:var(--cream);border-bottom:4px solid var(--red)}
 .editorial-document .document-brand{display:flex;align-items:center;gap:12px;color:var(--cream);text-decoration:none;flex-shrink:0}
 .editorial-document .document-brand img{width:112px;height:60px;object-fit:contain;filter:none}

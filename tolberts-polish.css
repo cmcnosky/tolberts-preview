@@ -1,7 +1,7 @@
 /* Shared public parlor refinements. Keep the existing music-first structure and media. */
 :root {
   --tol-bone:#fcf6e9; --tol-paper:#f3ead6; --tol-forest:#263f34;
-  --tol-rule:#ccbfa3; --tol-cream:#f7edda; --tol-gold:#f0c474; --tol-red:#922e20;
+  --tol-rule:#ccbfa3; --tol-cream:#f7edda; --tol-gold:#f0c474; --tol-red:#a54323;
 }
 body.editorial-home .parlor-hero {
   background:linear-gradient(117deg,#6c241b 0%,#8a2d20 51%,#75251b 100%);

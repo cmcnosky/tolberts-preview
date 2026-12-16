@@ -2,13 +2,13 @@
 :root {
   --house-black:#201b15;
   --house-pine:#19382f;
-  --house-russet:#842f22;
+  --house-russet:#904020;
   --house-brass:#f4c469;
   --house-pale:#faeccf;
   --house-gutter:max(4vw,(100vw - 1300px)/2);
   --house-dots:radial-gradient(#24170814 .7px,transparent .95px) 0 0 / 4px 4px;
   --house-paper:var(--house-dots),linear-gradient(115deg,#dca95c,#efd095 55%,#e1b472);
-  --house-red:var(--house-dots),linear-gradient(115deg,#70241b,#913323 54%,#74261a);
+  --house-red:var(--house-dots),linear-gradient(115deg,#793019,#9d4225 54%,#7e321b);
   --house-star:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 38'%3E%3Cpath fill='%23f6c66a' d='M20 0l5.1 13.6 14.6.7-11.4 9.2L32.2 38 20 29.8 7.7 38l4-14.5L.3 14.3l14.5-.7z'/%3E%3Cpath fill='%23bb752f' d='M20 0v21l-5.2-7.4zm19.7 14.3L20 21l5.1-7.4zM32.2 38L20 21l8.3 2.5zM7.7 38L20 21v8.8zM.3 14.3L20 21l-8.3 2.5z'/%3E%3C/svg%3E");
 }
 body {background-color:var(--house-black); -webkit-font-smoothing:antialiased}

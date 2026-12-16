@@ -56,7 +56,7 @@ button.today-artist{appearance:none;width:100%;border:0;background:transparent;c
 .show-expansion .detail-actions{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin:0}
 .show-expansion .detail-actions a{display:inline-flex;align-items:center;min-height:44px;color:var(--red);font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
 .show-expansion .detail-actions .detail-call{justify-content:space-between;gap:20px;padding:8px 13px;background:var(--red);color:var(--cream);text-decoration:none}
-.show-expansion .detail-call:hover{background:#702317}
+.show-expansion .detail-call:hover{background:#7a3019}
 .show-expansion .detail-note{margin:6px 0 9px;color:#665d4d;font-size:14px;line-height:1.5}
 .show-expansion .detail-note a{color:var(--red);font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .show-expansion .detail-utilities{display:flex;flex-wrap:wrap;gap:3px 20px;margin-top:1px;padding-top:6px;border-top:1px solid #b6a68a}

@@ -1,5 +1,5 @@
 /* Tolbert’s visual identity: a Main Street chili parlor and printed concert bill. */
-.parlor-skin{--cream:#f3e9d2;--paper:#e8dbbc;--ink:#24211c;--red:#922e20;--gold:#e9b852;--line:#b6a68a;background-color:var(--cream);background-image:radial-gradient(#4d311b0a .6px,transparent .7px);background-size:4px 4px}
+.parlor-skin{--cream:#f3e9d2;--paper:#e8dbbc;--ink:#24211c;--red:#a54323;--gold:#e9b852;--line:#b6a68a;background-color:var(--cream);background-image:radial-gradient(#4d311b0a .6px,transparent .7px);background-size:4px 4px}
 .parlor-skin h2{font-family:var(--cond);font-weight:700;text-transform:uppercase;letter-spacing:-1px;line-height:.94;font-size:clamp(52px,6.4vw,88px)}
 .parlor-skin h2 em{font-family:inherit;font-weight:700;font-style:normal}
 .parlor-skin .eyebrow,.parlor-skin .small-label{font-family:var(--sans);font-size:11px;letter-spacing:1.6px;line-height:1.6}
@@ -8,7 +8,7 @@
 .parlor-skin .brand img{width:148px;height:62px}.parlor-skin .brand span{font-size:9px;letter-spacing:1.5px}
 .parlor-skin .desktop-nav{font-size:13px;gap:24px}.parlor-skin .desktop-nav a{font-weight:700}
 .parlor-skin .button{background:var(--red);border:1px solid var(--red);font-weight:700;box-shadow:3px 3px 0 var(--ink);border-radius:0;transition:background .15s,transform .15s}
-.parlor-skin .button:hover{background:#702317;transform:translate(-1px,-1px)}
+.parlor-skin .button:hover{background:#7a3019;transform:translate(-1px,-1px)}
 .parlor-skin .text-link{font-weight:700;border-bottom:2px solid currentColor}
 .parlor-skin .visit-summary{background:var(--paper);padding:12px 4%;gap:22px;border-bottom:2px solid var(--ink)}
 .parlor-skin .visit-summary>a{min-height:53px;gap:2px;border-color:#b0a084}.parlor-skin .visit-summary strong{font-size:14px}.parlor-skin .visit-summary span{font-size:9px;letter-spacing:1px}.parlor-skin .visit-summary small{font-size:12px;color:#51483a}
