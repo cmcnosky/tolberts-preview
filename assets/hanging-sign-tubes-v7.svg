@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="196" height="116" viewBox="20 748 196 116" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title>Orange neon lettering and illuminated trim on the hanging Tolbert’s sign</title>
+  <defs>
+    <!-- Follow the strokes and curved baseline of the projecting sign. -->
+    <g id="tubes">
+      <path d="M57 783C49 788 48 775 56 776S72 785 82 780M66.4 779.5V815.5L62.5 816.5"/>
+      <path d="M79.8 784C70.7 784 70.2 813 79.3 813S88.2 784 79.8 784Z"/>
+      <path d="M90 784L94.6 784M92.2 784V811.7L100.3 811 101.5 807"/>
+      <path d="M106.7 784V811M104 784L110.5 784.4C118.5 784.6 116.2 797 109.5 797H107M109.5 797C119.3 797 117.3 811 110.8 811H104"/>
+      <path d="M131.2 789V785L121 784.3M123 784.5V811.2M123 797.3H129.4M121 811L131 811.8 132 807.5"/>
+      <path d="M135.8 785L141.5 785.5C151.1 786 148.4 799 140.8 798.7H137.8M137.8 785.5V812.8M141.3 798.7C148 799 145.2 812 150 814"/>
+      <path d="M142 782C152 788 162 782 168 780S175.8 783 172 786M157 783.5V815L153 814.6M163.8 786L163.4 787.4"/>
+      <path d="M173 795V790C169 785 160 791 166.7 800C172 807 177 810 173.4 818C170.2 825 162.1 824.3 155 822.1Q136 816 112 816M63 821Q80 816.5 98 817"/>
+    </g>
+    <g id="bowl">
+      <path d="M100 823C100 813 132 813 132 824S100 837 100 823ZM101.5 826Q116 832 130.5 826"/>
+    </g>
+    <path id="star" d="M115.2 819.6 116.6 822.1 119.4 822.5 117.2 824.5 117.8 827.1 115.2 825.8 112.7 827.1 113.2 824.5 111 822.5 113.9 822.1Z"/>
+    <!-- Follow the sloping perimeter and turn just inside the diagonal support. -->
+    <path id="frame" d="M44 770 190.5 775 189 838.5 182.5 844 42.5 839Z"/>
+    <g id="gas"><use href="#tubes"/><use href="#frame"/><use href="#bowl"/><use href="#star"/></g>
+    <filter id="halo" filterUnits="userSpaceOnUse" x="20" y="748" width="196" height="116" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="5"/></filter>
+    <filter id="rim" filterUnits="userSpaceOnUse" x="20" y="748" width="196" height="116" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="1.45"/></filter>
+  </defs>
+  <use href="#gas" stroke="#ff3500" stroke-width="8.00" filter="url(#halo)" opacity=".72"/>
+  <use href="#gas" stroke="#ff4800" stroke-width="5.00" filter="url(#rim)"/>
+  <use href="#gas" stroke="#ff5200" stroke-width="3.60"/>
+  <use href="#gas" stroke="#ff9438" stroke-width="2.30"/>
+  <use href="#gas" stroke="#ffebba" stroke-width="1.15"/>
+</svg>

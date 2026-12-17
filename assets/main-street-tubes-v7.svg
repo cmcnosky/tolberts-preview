@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1277 1555" width="1277" height="1555">
+  <title>Original orange-lit block lettering with a green perimeter and star</title>
+  <!-- Letter outlines follow the photographed sign, including its perspective. -->
+  <defs>
+    <g id="letters" fill-rule="evenodd" stroke-linejoin="round">
+      <path d="M603 136 672 145V169L654 167V232L623 229V164L603 161Z"/>
+      <path d="M638 245C670 248 687 268 686.5 298C686 327 669 345 638 342C606 340 589 320 589.5 289C590 259 606 242 638 245Z M638 268C628 267 623 275 623 292C623 309 628 319 638 319.5C648 320 653 313 653 296C653 278 648 269 638 268Z"/>
+      <path d="M613 353.5 645 356.5V426L670 428V453L613 449Z"/>
+      <path d="M602 465L643 467Q674 469 674 492Q674 507 660 513Q680 518 679.5 537Q679 564 644 561L602 558Z M631.5 486V502L636 502C646 503 646 486 636 486.5Z M632 521V540L639 540.5C652 542 651 522 639 521.5Z"/>
+      <path d="M612 574 667 578V601L643 599.5V612L668 613V637L643 636V647L669 649V672L612 669Z"/>
+      <path d="M602.5 684 642 685.5C667 686 678 698 678 715Q678 733 663 740L680 783 647 782 633 738V781L602.5 779Z M632.5 704V727L637 727C651 728 650 705 637 704.5Z"/>
+      <path d="M605 797.5 674 800.5V827L655 826.5V895L624 894.5V825.5L605 825Z"/>
+      <path d="M671.5 914V943Q658 932 645 932C637 931 635 939 644 943C661 951 676.5 956 676.5 979C676.5 1000 662 1012 641 1012Q624 1012 609.5 1003V971Q626 987 640 987C646 987 648 981 640 977C623 970 606.5 964 606.5 940C606.5 920 620 907 641 907Q659 907 671.5 914Z"/>
+    </g>
+    <!-- Both long edges taper with the photographed brass trim. -->
+    <path id="trim" d="M565 107 708 124.5 712.5 1173 566 1172.5Z" fill="none" stroke-linejoin="round"/>
+    <!-- Follow the two lines of painted lettering without relying on installed fonts. -->
+    <path id="r" d="M0 0H20Q44 0 43 20Q43 33 34 37L45 59H26L17 40V59H0Z M17 14V27H20Q27 27 27 20Q27 14 20 14Z"/>
+    <path id="t" d="M0 0H42V15H30V59H12V15H0Z"/>
+    <path id="a" d="M0 59 14 0H38L52 59H34L32 50H19L17 59Z M21 37H30L25 16Z"/>
+    <g id="legend" fill-rule="evenodd" stroke-linejoin="round" transform="translate(551 1022) scale(.25)">
+      <g transform="matrix(1 .017 0 1 0 60)">
+        <use href="#r" x="119"/>
+        <path d="M171 0H206V14H188V22H204V36H188V45H207V59H171Z"/>
+        <path d="M251 2V17C239 12 230 12 230 17C230 23 254 19 254 40C254 57 238 64 214 58V42C226 47 237 47 237 42C237 36 214 39 214 19C214 4 226 -4 251 2Z"/>
+        <use href="#t" x="257"/>
+        <use href="#a" x="296"/>
+        <path d="M352 0H369V40Q369 46 374 46Q379 46 379 40V0H396V39Q396 60 374 60T352 39Z"/>
+        <use href="#r" x="404"/>
+        <use href="#a" x="451"/>
+        <path d="M508 0H526L536 29V0H552V59H534L524 31V59H508Z"/>
+        <use href="#t" x="556"/>
+      </g>
+      <g transform="matrix(1 .016 0 1 0 153)">
+        <path d="M155 1V17C141 11 134 17 134 29S139 48 155 41V57C130 66 116 51 116 29S129 -6 155 1Z"/>
+        <path d="M162 0H179V21H188V0H205V59H188V36H179V59H162Z M213 0H230V59H213Z M238 0H255V44H271V59H238Z M276 0H293V59H276Z"/>
+        <path d="M326 0H346Q368 0 368 20T346 40H343V59H326Z M343 14V27H346Q352 27 352 20T346 14Z"/>
+        <use href="#a" transform="translate(366 0) scale(.92 1)"/>
+        <use href="#r" transform="translate(419 0) scale(.94 1)"/>
+        <path d="M467 0H484V44H500V59H467Z M525 0Q548 0 548 30T525 60T502 30T525 0Z M525 14Q519 14 519 30T525 46T531 30T525 14Z"/>
+        <use href="#r" transform="translate(554 0) scale(.95 1)"/>
+      </g>
+    </g>
+    <path id="star" d="M640 1087 649 1113 676 1113 654 1130 662 1156 640 1140 618 1156 626 1129 604 1112 632 1113Z" stroke-linejoin="round"/>
+
+    <!-- Both the lit face and its bright inner edge use the same painted outlines. -->
+    <mask id="face" maskUnits="userSpaceOnUse" x="580" y="130" width="114" height="890"><use href="#letters" fill="white"/></mask>
+    <g id="green"><use href="#trim"/><use href="#star" fill="none"/></g>
+    <filter id="wide" filterUnits="userSpaceOnUse" x="430" y="0" width="420" height="1320" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="18"/></filter>
+    <filter id="near" filterUnits="userSpaceOnUse" x="500" y="40" width="280" height="1200" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="5.5"/></filter>
+  </defs>
+  <use href="#letters" fill="#ff3000" stroke="#ff3600" stroke-width="11" opacity=".61" filter="url(#wide)"/>
+  <use href="#letters" fill="#ff5100" stroke="#ff4400" stroke-width="5" opacity=".86" filter="url(#near)"/>
+  <g mask="url(#face)" opacity=".97">
+    <use href="#letters" fill="#ff6908" stroke="#ff8a19" stroke-width="9"/>
+    <use href="#letters" fill="none" stroke="#ffe7ae" stroke-width="8"/>
+    <use href="#letters" fill="none" stroke="#ff7419" stroke-width="3"/>
+  </g>
+  <use href="#legend" fill="#ff4600" stroke="#ff4500" stroke-width="16" filter="url(#near)"/>
+  <use href="#legend" fill="#ffcc83" stroke="#ff6900" stroke-width="2"/>
+  <use href="#green" stroke="#49ff13" stroke-width="22" opacity=".46" filter="url(#wide)"/>
+  <use href="#green" stroke="#3bff04" stroke-width="14" opacity=".83" filter="url(#near)"/>
+  <use href="#green" stroke="#40fb1a" stroke-width="10"/>
+  <use href="#green" stroke="#b4ff66" stroke-width="5.5"/>
+  <use href="#green" stroke="#e8ffd3" stroke-width="2.2"/>
+</svg>

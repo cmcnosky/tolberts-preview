@@ -30,7 +30,7 @@ test('the shared action styles, touch feedback, and sign lighting load once on e
 
 test('The Main Street light follows the original photo in each homepage layout using that photograph', () => {
   const asset = 'assets/main-street-daylight-aligned.webp';
-  const overlay = 'assets/main-street-neon-crisp-v5.webp';
+  const overlay = 'assets/main-street-tubes-v7.webp';
   for (const page of ['index.html', 'home-editorial.html']) {
     const source = fs.readFileSync(path.join(root,page),'utf8');
     const photo = source.match(/<figure class="sign-print front-sign">([\s\S]*?)<\/figure>/)[1];
@@ -55,11 +55,9 @@ test('Each photographed sign has its own light, region, and matching artwork dim
     assert.equal(pairs.length, positions.length, file);
     for (const [i,[name,x,y,w,h]] of positions.entries()) {
       const attrs = Object.fromEntries([...pairs[i][1].matchAll(/(\w+)="([^"]+)"/g)].map(([,k,v]) => [k,v]));
-      const [artFile, version] = attrs.href.split('?');
-      const hot = file === 'index.html' && i > 0;
-      const suffix = i === 0 ? '-neon-crisp-v5' : hot ? '-red-orange' : '-neon';
-      assert.equal(artFile, 'assets/' + name + suffix + '.webp');
-      if (!hot) assert.match(version, /^v=\d+\.\d+$/);
+      const artFile = attrs.href;
+      assert.equal(artFile, 'assets/' + name + '-tubes-v7.webp');
+      assert.equal(attrs.filter, undefined, 'Do not blur the finished lighting twice');
       assert.deepEqual([+(attrs.x || 0), +(attrs.y || 0), +attrs.width, +attrs.height], [x,y,w,h]);
       // The browser fades lossless transparent layers. Nested SVG blurs
       // corrupted Android Chrome's paint tiles during these transitions.
@@ -68,7 +66,6 @@ test('Each photographed sign has its own light, region, and matching artwork dim
       const dimensions = raster.readUInt32LE(21);
       assert.deepEqual([(dimensions & 0x3fff) + 1, ((dimensions >> 14) & 0x3fff) + 1], [w, h]);
       assert.ok(dimensions & (1 << 28), 'the neon layer needs transparency');
-      if (hot || i === 0) continue; // These effects are composited from the source photo.
       const art = fs.readFileSync(path.join(root, artFile.replace('.webp', '.svg')), 'utf8');
       assert.ok(art.includes('viewBox="' + [x,y,w,h].join(' ') + '"'));
     }

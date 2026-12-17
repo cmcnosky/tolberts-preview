@@ -1,0 +1,53 @@
+// Regenerate after a site change. A review of unrelated page copy can use
+// --review-copy, but it cannot bless a change to the card or its source art.
+const fs = require('node:fs');
+const path = require('node:path');
+const {createHash} = require('node:crypto');
+const assert = require('node:assert/strict');
+const root = path.join(__dirname,'..');
+const file = name => path.join(root,name);
+const read = name => fs.readFileSync(file(name),'utf8');
+const recordFile = file('scripts/share-release.json');
+function digest(files) {
+  const hash = createHash('sha256');
+  for(const f of [...new Set(files)].sort()){
+    hash.update(f+'\0').update(createHash('sha256').update(fs.readFileSync(file(f))).digest());
+  }
+  return hash.digest('hex');
+}
+function snapshot(){
+  const card = read('scripts/main-share-card.html');
+  const layers = s=>[...s.matchAll(/<image href="(?:\.\.\/)?(assets\/[^"]+\.webp"[^>]*)\/>/g)].map(m=>m[1]);
+  const artwork=layers(card);
+  assert.equal(artwork.length,3);
+  for(const name of ['index.html','home-editorial.html']){
+    const html = read(name);
+    const sign=html.match(/<figure class="sign-print front-sign">[\s\S]+?<\/figure>/)[0];
+    assert.deepEqual(layers(sign),artwork,'Preview lights and their positions must match '+name);
+    for(const photo of sign.matchAll(/(?:data-)?src="(assets\/[^"]+\.webp)"/g)) {
+      assert(card.includes('../'+photo[1]),'Missing storefront source in preview: '+photo[1]);
+    }
+  }
+  const publicFiles=fs.readdirSync(root).filter(f=>/\.(html|css|js)$/.test(f));
+  publicFiles.push('share/index.html');
+  const version=read('index.html').match(/\/share\/(storefront-neon-v\d+)\.jpg/)[1];
+  const inputs=['scripts/main-share-card.html','scripts/render-signs.cjs','scripts/render-neon-share.cjs',
+    'storefront-lights.js','storefront-sun.js','front-page.css','green-actions.css','parlor-sign.css',
+    ...[...card.matchAll(/\.\.\/(assets\/[^"?]+)\??[^"]*"/g)].map(m=>m[1]),
+    ...artwork.map(a=>a.split('"')[0].replace(/\.webp$/,'.svg'))];
+  const outputs=['day','twilight','night'].flatMap(p=>['jpg','mp4'].map(ext=>'assets/'+version+'/'+p+'.'+ext));
+  return {version,site:digest(publicFiles),sources:digest(inputs),exports:digest(outputs)};
+}
+function record(current=snapshot()){
+  fs.writeFileSync(recordFile,JSON.stringify(current,null,2)+'\n');
+}
+function verify(copyOnly=false){
+  const expected=JSON.parse(fs.readFileSync(recordFile,'utf8'));
+  const now=snapshot();
+  const message='Update the link image and animation with the website. See AGENTS.md before releasing.';
+  for(const key of ['version','sources','exports']) assert.equal(now[key],expected[key],message);
+  if(copyOnly) record(now);
+  else assert.equal(now.site,expected.site,'Website changed. Review the shared preview alongside it. See AGENTS.md.');
+}
+if(require.main===module) verify(process.argv.includes('--review-copy'));
+module.exports={record,verify};

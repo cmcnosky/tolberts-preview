@@ -15,17 +15,16 @@ test('public link cards use a route-appropriate poster and retain GitHub Pages d
       return tags[0][2];
     }
     assert.ok(meta('og:url').startsWith('https://cmcnosky.github.io/tolberts-preview/'), name);
-    const main = name === 'index.html';
-    assert.equal(meta('og:image'), host + '/api/v1/share/' + (main ? 'storefront-neon-v5' : version) + '.jpg', name);
+    assert.equal(meta('og:image'), host + '/api/v1/share/' + 'storefront-neon-v7' + '.jpg', name);
     assert.equal(meta('twitter:image'), meta('og:image'), name);
     assert.equal(meta('og:image:alt'), meta('twitter:image:alt'), name);
     assert.match(meta('og:image:alt'), /Cherry Bomb/);
     assert.equal(meta('og:image:type'), 'image/jpeg');
-    assert.deepEqual([meta('og:image:width'), meta('og:image:height')], main ? ['800','582'] : ['2224','1620']);
+    assert.deepEqual([meta('og:image:width'), meta('og:image:height')], ['1600','1164']);
   }
 });
 
-test('the fallback for every exposure is a separate full-size JPEG', () => {
+test('the legacy fallback for every exposure is a separate full-size JPEG', () => {
   const fingerprints = new Set();
   for (let i = 0; i <= 16; i++) {
     const img = fs.readFileSync(path.join(root, 'assets', version, String(i).padStart(2,'0') + '.jpg'));
@@ -53,7 +52,7 @@ test('the main and share previews advertise one direct timed MP4; subpages remai
         return tags[0][2];
       };
       for (const key of ['og:video','og:video:url','og:video:secure_url','twitter:player:stream']) {
-        assert.equal(meta(key), host + '/api/v1/share/storefront-neon-v5.mp4', key);
+        assert.equal(meta(key), host + '/api/v1/share/storefront-neon-v7.mp4', key);
       }
       assert.deepEqual([meta('og:video:type'),meta('og:video:width'),meta('og:video:height')], ['video/mp4','800','582']);
       assert.equal(meta('twitter:player:stream:content_type'), 'video/mp4');
@@ -77,7 +76,7 @@ test('the standalone animation remains a silent, playable asset', () => {
   assert.ok(video.indexOf('moov') < video.indexOf('mdat'));
 });
 
-test('daylight color and Cherry Bomb framing survive the animated preview encode', t => {
+test('archived v4 retains its daylight color and Cherry Bomb framing', t => {
   const {execFileSync, spawnSync} = require('node:child_process');
   const ffmpeg = process.env.FFMPEG || 'ffmpeg';
   if (!process.env.FFMPEG && spawnSync(ffmpeg, ['-version']).error?.code === 'ENOENT') {

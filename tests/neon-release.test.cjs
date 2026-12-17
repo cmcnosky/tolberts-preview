@@ -1,0 +1,82 @@
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const {spawnSync,execFileSync} = require('node:child_process');
+const path = require('node:path');
+const fs = require('node:fs');
+const {version}=require('../scripts/share-release.json');
+const dir=path.join(__dirname,'../assets',version);
+const ffmpeg=process.env.FFMPEG||'ffmpeg';
+
+test('public pages and shared artwork are reviewed together',()=>{
+  require('../scripts/check-share-sync.cjs').verify();
+});
+
+for (const phase of ['day','twilight','night']) {
+  test(phase+' preview has the advertised dimensions, fast-start video and no audio',()=>{
+    const jpg=fs.readFileSync(path.join(dir,phase+'.jpg'));
+    const start=jpg.indexOf(Buffer.from([255,192]));
+    assert.ok(start>0);
+    assert.deepEqual([jpg.readUInt16BE(start+7),jpg.readUInt16BE(start+5)],[1600,1164]);
+    const video=fs.readFileSync(path.join(dir,phase+'.mp4'));
+    assert.ok(video.includes('avc1') && !video.includes('soun'));
+    assert.ok(video.indexOf('moov')>0 && video.indexOf('moov')<video.indexOf('mdat'));
+  });
+
+  test(phase+' shows orange tubes and an independent fade on each sign without tinting food or stage', t=>{
+    if(spawnSync(ffmpeg,['-version']).error?.code==='ENOENT') return t.skip('Needs FFMPEG');
+    const frames=execFileSync(ffmpeg,['-v','error','-i',path.join(dir,phase+'.mp4'),'-vf',
+      "select='eq(n,0)+eq(n,24)+eq(n,37)+eq(n,60)+eq(n,239)'",'-fps_mode','passthrough',
+      '-pix_fmt','rgb24','-f','rawvideo','-'],{maxBuffer:800*582*3*6});
+    assert.equal(frames.length,5*800*582*3);
+    const mean=(x,y,w,h,channel)=>[0,1,2,3,4].map(i=>{
+      let sum=0;
+      for(let u=x;u<x+w;u++) for(let v=y;v<y+h;v++) sum+=frames[((i*582+v)*800+u)*3+channel];
+      return sum/(w*h);
+    });
+    const blade=[188,50,30,266];
+    const r=mean(...blade,0),g=mean(...blade,1),b=mean(...blade,2);
+    assert.ok(r[0]>g[0]+95 && g[0]>b[0]+40 && b[0]<40,'warm orange lettering');
+    assert.ok(b[0]+10<b[2] && b[2]+10<b[3],'light fades back to paint');
+    assert.ok(Math.abs(r[0]-r[4])<3,'loop ends on the opening frame');
+    for(const [name,box,channel,dip] of [
+      ['green trim',[180,60,5,280],1,3],['projecting sign',[22,242,44,23],0,1],
+      ['window',[134,389,17,18],0,3],['order letters',[556,515,192,26],0,1],
+      ['order border',[540,498,222,6],1,1]
+    ]) {
+      const values=mean(...box,channel);
+      assert.ok(values[0]>values[dip]+30, name+' must visibly change');
+    }
+    for(const box of [[430,20,300,170],[409,227,374,248]]) for(let c=0;c<3;c++){
+      const values=mean(...box,c);
+      assert.ok(Math.max(...values)-Math.min(...values)<1,'only the signs should pulse');
+    }
+  });
+}
+
+test('the orange faces follow all eight original painted letters, including their cutouts', t=>{
+  if(spawnSync(ffmpeg,['-version']).error?.code==='ENOENT') return t.skip('Needs FFMPEG');
+  function raster(name){
+    return execFileSync(ffmpeg,['-v','error','-i',path.join(dir,'..',name),'-frames:v','1',
+      '-pix_fmt','rgba','-f','rawvideo','-'],{maxBuffer:1277*1555*4+10});
+  }
+  const base=raster('main-street-daylight-aligned.webp');
+  const light=raster('main-street-tubes-v7.webp');
+  const rows=[[135,234],[244,344],[351,455],[463,563],[572,675],[683,785],[796,896],[905,1014]];
+  for(const [idx,[top,bottom]] of rows.entries()){
+    let paint=0,lit=0,both=0;
+    for(let y=top;y<=bottom;y++) for(let x=583;x<693;x++){
+      const i=4*(y*1277+x);
+      // Separate the cream paint from the maroon backing and the orange face
+      // from its translucent halo. Allow for antialiasing at the perimeter.
+      const original=base[i]>194 && base[i+1]>149;
+      const orange=light[i+3]>238 && light[i]>237 && light[i+1]>94;
+      paint+=Number(original);
+      lit+=Number(orange);
+      both+=Number(original && orange);
+    }
+    assert.ok(both/paint>.965 && both/lit>.965,'Letter '+(idx+1)+' in TOLBERTS changed shape');
+  }
+  for(const [x,y] of [[638,293],[636,494],[638,531],[638,716]]){
+    assert.ok(light[4*(y*1277+x)+3]<235,'The lit face must leave the original interior open');
+  }
+});

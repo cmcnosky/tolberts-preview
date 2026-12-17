@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="98" height="100" viewBox="388 1230 98 100" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <title>Orange light in the Tolbert’s window lettering</title>
+  <defs>
+    <!-- The window lettering has a rising baseline and two long end strokes. -->
+    <g id="tubes">
+      <path d="M408.5 1274V1265.8L415.6 1263.7V1270.8M411.5 1265V1312L414.3 1308.8"/>
+      <path d="M419.2 1262.8Q416.9 1263.6 417 1268.3L417.8 1295.4Q418 1301.4 420.1 1297Q421.2 1295.1 421.1 1291.3L420.5 1266Q420.4 1262.5 419.2 1262.8Z"/>
+      <path d="M424.7 1260.7 423.4 1261.4 424.2 1293 428 1289.7V1286.7"/>
+      <path d="M429.8 1289.6 429 1258.6 431.1 1257.7Q433.4 1257.2 433.4 1263.3L433.5 1266.5Q433.5 1271.9 429.6 1272.6Q434 1271.9 434 1278.2V1283.2Q434 1287.7 429.8 1289.6Z"/>
+      <path d="M439.8 1260.6V1255.3L435.9 1256.1 436.5 1286.2 440 1285.7V1281.6M436.2 1271.8 439 1271"/>
+      <path d="M442.9 1286.6 441.7 1254.5 443.8 1253.7Q446.4 1253 446.6 1260L446.7 1262Q446.9 1269.6 442.3 1269.2Q446.9 1268.7 447 1276.5L447.6 1288.4 449 1290"/>
+      <path d="M448.7 1259.7 448.5 1253.2 454.6 1252.1 455 1258.6M451.1 1252.7 451.8 1294M456.1 1247.8 456.1 1250.6"/>
+      <path d="M462.9 1259.2 462.6 1253Q462.3 1248.3 459.4 1250.3C455.1 1253 458.7 1264.7 461.3 1272.9C463.5 1279.9 464.5 1294.4 463.3 1305Q462.6 1313 458.5 1310.3Q455 1308.4 456.3 1296Q456.9 1290.6 459.3 1292.1Q461.3 1293.1 460.4 1304"/>
+    </g>
+    <g id="gas"><use href="#tubes"/></g>
+    <filter id="halo" filterUnits="userSpaceOnUse" x="388" y="1230" width="98" height="100" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="3"/></filter>
+    <filter id="rim" filterUnits="userSpaceOnUse" x="388" y="1230" width="98" height="100" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="0.92"/></filter>
+  </defs>
+  <use href="#gas" stroke="#ff3500" stroke-width="4.88" filter="url(#halo)" opacity=".72"/>
+  <use href="#gas" stroke="#ff4800" stroke-width="3.05" filter="url(#rim)"/>
+  <use href="#gas" stroke="#ff5200" stroke-width="2.20"/>
+  <use href="#gas" stroke="#ff9438" stroke-width="1.40"/>
+  <use href="#gas" stroke="#ffebba" stroke-width="0.70"/>
+</svg>
