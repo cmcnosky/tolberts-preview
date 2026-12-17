@@ -5,7 +5,7 @@ const path = require('node:path');
 const root = path.join(__dirname, '..');
 const version = 'main-street-20261215-order';
 
-test('all public link cards use the time-aware image, with GitHub Pages as the shared URL', () => {
+test('public link cards use a route-appropriate poster and retain GitHub Pages destinations', () => {
   const host = fs.readFileSync(path.join(root, 'shared-api.js'), 'utf8').match(/const base = '([^']+)'/)[1];
   for (const name of fs.readdirSync(root).filter(x => x.endsWith('.html'))) {
     const html = fs.readFileSync(path.join(root, name), 'utf8');
@@ -15,12 +15,13 @@ test('all public link cards use the time-aware image, with GitHub Pages as the s
       return tags[0][2];
     }
     assert.ok(meta('og:url').startsWith('https://cmcnosky.github.io/tolberts-preview/'), name);
-    assert.equal(meta('og:image'), host + '/api/v1/share/' + version + '.jpg', name);
+    const main = name === 'index.html';
+    assert.equal(meta('og:image'), host + '/api/v1/share/' + (main ? 'storefront-neon-v1' : version) + '.jpg', name);
     assert.equal(meta('twitter:image'), meta('og:image'), name);
     assert.equal(meta('og:image:alt'), meta('twitter:image:alt'), name);
     assert.match(meta('og:image:alt'), /Cherry Bomb/);
     assert.equal(meta('og:image:type'), 'image/jpeg');
-    assert.deepEqual([meta('og:image:width'), meta('og:image:height')], ['2224','1620']);
+    assert.deepEqual([meta('og:image:width'), meta('og:image:height')], main ? ['800','582'] : ['2224','1620']);
   }
 });
 
@@ -38,12 +39,27 @@ test('the fallback for every exposure is a separate full-size JPEG', () => {
   assert.equal(fingerprints.size,17);
 });
 
-test('public previews link to web pages without advertising a separate media player', () => {
+test('the main and share previews advertise one direct timed MP4; subpages remain image-only', () => {
   const pages = fs.readdirSync(root).filter(file => file.endsWith('.html'));
   for (const page of [...pages, 'share/index.html']) {
     const html = fs.readFileSync(path.join(root, page), 'utf8');
     const head = html.split('</head>')[0];
-    assert.doesNotMatch(head, /(?:og:video|twitter:player|video_src|video\/mp4|\.mp4\b)/i, page);
+    const isMotion = page === 'index.html' || page === 'share/index.html';
+    if (isMotion) {
+      const host = fs.readFileSync(path.join(root, 'shared-api.js'), 'utf8').match(/const base = '([^']+)'/)[1];
+      const meta = key => {
+        const tags = [...head.matchAll(/<meta (?:property|name)="([^"]+)" content="([^"]*)"/g)].filter(t => t[1] === key);
+        assert.equal(tags.length, 1, page + ' ' + key);
+        return tags[0][2];
+      };
+      for (const key of ['og:video','og:video:url','og:video:secure_url','twitter:player:stream']) {
+        assert.equal(meta(key), host + '/api/v1/share/storefront-neon-v1.mp4', key);
+      }
+      assert.deepEqual([meta('og:video:type'),meta('og:video:width'),meta('og:video:height')], ['video/mp4','800','582']);
+      assert.equal(meta('twitter:player:stream:content_type'), 'video/mp4');
+    } else {
+      assert.doesNotMatch(head, /(?:og:video|twitter:player|video_src|video\/mp4|\.mp4\b)/i, page);
+    }
     assert.match(head, /<meta name="twitter:card" content="summary_large_image"/, page);
     const dest = head.match(/<meta property="og:url" content="([^"]+)"/)?.[1];
     assert.ok(dest?.startsWith('https://cmcnosky.github.io/tolberts-preview/'), page);
@@ -52,7 +68,8 @@ test('public previews link to web pages without advertising a separate media pla
 });
 
 test('the standalone animation remains a silent, playable asset', () => {
-  const name = 'tolberts-storefront-pulse-v4.mp4';
+  // The public backend also checks each exact live variant byte-for-byte.
+  const name = 'tolberts-neon-cherry-bomb-close-up.mp4';
   const video = fs.readFileSync(path.join(root, 'assets', name));
   assert.equal(video.toString('ascii', 4, 8), 'ftyp');
   assert.ok(video.includes('avc1'));
@@ -139,7 +156,7 @@ test('the Messages link preserves the original homepage artwork and destination'
     assert.equal(card.get(key), home.get(key), key);
   }
   const twitterTags = html => html.match(/<meta name="twitter:[^"]+" content="[^"]+">/g);
-  assert.deepEqual(twitterTags(share), twitterTags(main));
+  assert.deepEqual(twitterTags(share).sort(), twitterTags(main).sort());
   assert.equal(share.match(/property="og:image"/g).length, 1);
   assert.match(share, /<a href="\.\.\/">Open Tolbert/);
   assert.ok(share.includes("location.replace('../' + location.search + location.hash)"));
