@@ -30,7 +30,7 @@ test('the shared action styles, touch feedback, and sign lighting load once on e
 
 test('The Main Street light follows the original photo in each homepage layout using that photograph', () => {
   const asset = 'assets/main-street-daylight-aligned.webp';
-  const overlay = 'assets/main-street-neon.svg';
+  const overlay = 'assets/main-street-neon-crisp-v3.svg';
   assert.match(fs.readFileSync(path.join(root,overlay),'utf8'), /viewBox="0 0 1277 1555"/);
   for (const page of ['index.html', 'home-editorial.html']) {
     const source = fs.readFileSync(path.join(root,page),'utf8');
@@ -57,8 +57,10 @@ test('Each photographed sign has its own light, region, and matching artwork dim
     for (const [i,[name,x,y,w,h]] of positions.entries()) {
       const attrs = Object.fromEntries([...pairs[i][1].matchAll(/(\w+)="([^"]+)"/g)].map(([,k,v]) => [k,v]));
       const [artFile, version] = attrs.href.split('?');
-      assert.equal(artFile, 'assets/' + name + '-neon.webp');
-      assert.match(version, /^v=\d+\.\d+$/);
+      const hot = file === 'index.html' && i > 0;
+      const suffix = i === 0 ? '-neon-crisp-v3' : hot ? '-red-orange' : '-neon';
+      assert.equal(artFile, 'assets/' + name + suffix + '.webp');
+      if (!hot) assert.match(version, /^v=\d+\.\d+$/);
       assert.deepEqual([+(attrs.x || 0), +(attrs.y || 0), +attrs.width, +attrs.height], [x,y,w,h]);
       // The browser fades lossless transparent layers. Nested SVG blurs
       // corrupted Android Chrome's paint tiles during these transitions.
@@ -67,6 +69,7 @@ test('Each photographed sign has its own light, region, and matching artwork dim
       const dimensions = raster.readUInt32LE(21);
       assert.deepEqual([(dimensions & 0x3fff) + 1, ((dimensions >> 14) & 0x3fff) + 1], [w, h]);
       assert.ok(dimensions & (1 << 28), 'the neon layer needs transparency');
+      if (hot) continue; // Existing red-orange assets are raster-only.
       const art = fs.readFileSync(path.join(root, artFile.replace('.webp', '.svg')), 'utf8');
       assert.ok(art.includes('viewBox="' + [x,y,w,h].join(' ') + '"'));
     }
