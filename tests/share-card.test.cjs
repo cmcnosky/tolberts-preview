@@ -16,7 +16,7 @@ test('public link cards use a route-appropriate poster and retain GitHub Pages d
     }
     assert.ok(meta('og:url').startsWith('https://cmcnosky.github.io/tolberts-preview/'), name);
     const main = name === 'index.html';
-    assert.equal(meta('og:image'), host + '/api/v1/share/' + (main ? 'storefront-neon-v4' : version) + '.jpg', name);
+    assert.equal(meta('og:image'), host + '/api/v1/share/' + (main ? 'storefront-neon-v5' : version) + '.jpg', name);
     assert.equal(meta('twitter:image'), meta('og:image'), name);
     assert.equal(meta('og:image:alt'), meta('twitter:image:alt'), name);
     assert.match(meta('og:image:alt'), /Cherry Bomb/);
@@ -53,7 +53,7 @@ test('the main and share previews advertise one direct timed MP4; subpages remai
         return tags[0][2];
       };
       for (const key of ['og:video','og:video:url','og:video:secure_url','twitter:player:stream']) {
-        assert.equal(meta(key), host + '/api/v1/share/storefront-neon-v4.mp4', key);
+        assert.equal(meta(key), host + '/api/v1/share/storefront-neon-v5.mp4', key);
       }
       assert.deepEqual([meta('og:video:type'),meta('og:video:width'),meta('og:video:height')], ['video/mp4','800','582']);
       assert.equal(meta('twitter:player:stream:content_type'), 'video/mp4');

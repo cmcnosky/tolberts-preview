@@ -30,7 +30,7 @@ test('the shared action styles, touch feedback, and sign lighting load once on e
 
 test('The Main Street light follows the original photo in each homepage layout using that photograph', () => {
   const asset = 'assets/main-street-daylight-aligned.webp';
-  const overlay = 'assets/main-street-neon-crisp-v4.webp';
+  const overlay = 'assets/main-street-neon-crisp-v5.webp';
   for (const page of ['index.html', 'home-editorial.html']) {
     const source = fs.readFileSync(path.join(root,page),'utf8');
     const photo = source.match(/<figure class="sign-print front-sign">([\s\S]*?)<\/figure>/)[1];
@@ -57,7 +57,7 @@ test('Each photographed sign has its own light, region, and matching artwork dim
       const attrs = Object.fromEntries([...pairs[i][1].matchAll(/(\w+)="([^"]+)"/g)].map(([,k,v]) => [k,v]));
       const [artFile, version] = attrs.href.split('?');
       const hot = file === 'index.html' && i > 0;
-      const suffix = i === 0 ? '-neon-crisp-v4' : hot ? '-red-orange' : '-neon';
+      const suffix = i === 0 ? '-neon-crisp-v5' : hot ? '-red-orange' : '-neon';
       assert.equal(artFile, 'assets/' + name + suffix + '.webp');
       if (!hot) assert.match(version, /^v=\d+\.\d+$/);
       assert.deepEqual([+(attrs.x || 0), +(attrs.y || 0), +attrs.width, +attrs.height], [x,y,w,h]);
