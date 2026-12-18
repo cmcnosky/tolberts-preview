@@ -1,6 +1,5 @@
 /* The clipped brass frame follows the restaurant name as one home link. */
 body :is(.header .brand, .tol-footer-brand .brand, .login-brand, .document-brand)[href] {
-  --sign-enamel: #973b1d;
   --sign-cut: 5px;
   color: #ffdc93;
   position: relative;
@@ -38,7 +37,7 @@ body :is(.header .brand, .tol-footer-brand .brand, .login-brand, .document-brand
 body :is(.header .brand, .tol-footer-brand .brand, .login-brand, .document-brand)[href]::after {
   inset: 1.5px;
   --sign-cut: 4px;
-  background: linear-gradient(165deg,#fdb76b12,transparent 65%,#210d0c24),var(--sign-enamel);
+  background: var(--sign-enamel);
   box-shadow: inset 0 0 0 2px var(--sign-enamel), inset 0 0 0 3px #e5b35980;
 }
 body :is(.header .brand, .tol-footer-brand .brand, .login-brand, .document-brand)[href] img {

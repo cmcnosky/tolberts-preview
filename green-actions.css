@@ -1,6 +1,7 @@
 :root {
   --action-green: #8cff35;
   --action-ink: #102416;
+  --sign-enamel: #782b23;
 }
 
 @media (forced-colors: none) {
@@ -178,7 +179,7 @@
        cycles. Once observed, only the random, visibility-aware timers run. */
     [data-neon-logo]:not([data-neon-managed]) img { animation: neon-name 5s ease-in-out .7s infinite; }
     [data-neon-logo]:not([data-neon-managed]) span { animation: neon-caption 5s ease-in-out .7s infinite; }
-    .sign-neon:not([data-neon-managed]) .sign-hit + image { animation: neon-photo 7s ease-in-out .8s infinite; }
+    .sign-neon:not([data-neon-managed]) .sign-hit + :is(image, .blade-light) { animation: neon-photo 7s ease-in-out .8s infinite; }
     .sign-neon:not([data-neon-managed]) .sign-hit[data-sign="hanging"] + image {
       animation-duration: 6.3s;
       animation-delay: 2.1s;

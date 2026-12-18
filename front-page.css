@@ -528,17 +528,17 @@
     pointer-events: all;
   }
 }
-.front-sign .sign-neon :where(.sign-hit) + image { opacity: 0; transition: opacity .32s ease-out; }
+.front-sign .sign-neon :where(.sign-hit) + :is(image, .blade-light) { opacity: 0; transition: opacity .32s ease-out; }
 /* Slow fades for the unattended signs. Hover and touch take priority. */
 @media (prefers-reduced-motion: no-preference) {
-  .front-sign .sign-neon[data-ambient] :where(.sign-hit) + image { transition-duration: .85s; }
-  .front-sign .sign-neon[data-ambient] .sign-hit[data-lit] + image {
+  .front-sign .sign-neon[data-ambient] :where(.sign-hit) + :is(image, .blade-light) { transition-duration: .85s; }
+  .front-sign .sign-neon[data-ambient] .sign-hit[data-lit] + :is(image, .blade-light) {
     opacity: 1;
     transition-duration: .58s;
   }
 }
-html:not([data-touch-input]) .sign-hit:hover:not([data-resting]) + image,
-.front-sign .sign-hit:is(:active, [data-touch-press]) + image {
+html:not([data-touch-input]) .sign-hit:hover:not([data-resting]) + :is(image, .blade-light),
+.front-sign .sign-hit:is(:active, [data-touch-press]) + :is(image, .blade-light) {
   opacity: 1;
   transition-duration: .13s;
 }
@@ -550,7 +550,7 @@ html:not([data-touch-input]) .sign-hit:hover:not([data-resting]) + image,
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .front-sign .sign-neon image { transition: none; }
+  .front-sign .sign-neon :is(image, .blade-light) { transition: none; }
 }
 @media print, (forced-colors: active) {
   .front-sign .sign-neon { display: none; }

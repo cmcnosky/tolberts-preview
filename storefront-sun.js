@@ -48,6 +48,9 @@
     clearTimeout(timer);
     if (document.hidden) return;
     const levels = lighting(Date.now());
+    // Only the two darker exposures have a lit lamp. Its dimmer shares
+    // the vertical sign’s opacity, so reversing the fade also restores it.
+    scene.style.setProperty('--lamp-power', (1 - (1 - levels.twilight) * (1 - levels.night)).toFixed(4));
     for (const layer of layers) {
       const opacity = levels[layer.dataset.light];
       // The original photograph stays underneath. Only request an exposure

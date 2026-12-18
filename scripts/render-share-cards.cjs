@@ -22,7 +22,7 @@ async function render() {
         img.src = light.getAttribute('href');
         images.push(img);
       }
-      if (images.length !== 9 || !document.fonts.check('800 51px "Barlow Condensed"')) throw Error('Incomplete card');
+      if (images.length !== 10 || !document.fonts.check('800 51px "Barlow Condensed"')) throw Error('Incomplete card');
       await Promise.all(images.map(img => img.decode()));
     });
     const cover = page.locator('.cover');

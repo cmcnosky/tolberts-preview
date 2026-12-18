@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="470" height="420" viewBox="460 0 470 420">
+  <title>Unlit underside of the shade above the vertical sign</title>
+  <!-- Only attenuate the lamp in the twilight and night exposures.
+       The green sign edge and the T are composited on top. -->
+  <defs>
+    <radialGradient id="spill">
+      <stop stop-color="#130f18" stop-opacity=".87"/>
+      <stop offset=".35" stop-color="#1b1218" stop-opacity=".67"/>
+      <stop offset=".72" stop-color="#24191c" stop-opacity=".23"/>
+      <stop offset="1" stop-color="#24191c" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="aperture">
+      <stop stop-color="#0d1016"/>
+      <stop offset=".63" stop-color="#181818"/>
+      <stop offset=".85" stop-color="#28291f"/>
+      <stop offset="1" stop-color="#444532"/>
+    </radialGradient>
+    <radialGradient id="socket">
+      <stop stop-color="#19181c" stop-opacity=".99"/>
+      <stop offset=".57" stop-color="#17161b" stop-opacity=".94"/>
+      <stop offset="1" stop-color="#17161b" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="wall">
+      <stop stop-color="#23161a" stop-opacity=".34"/>
+      <stop offset="1" stop-color="#27161b" stop-opacity="0"/>
+    </radialGradient>
+    <!-- The light falls on the cornice and stucco, never across the sky. -->
+    <clipPath id="facade">
+      <path d="M465 210L555 26L711 48L700 60L697 103L716 121L716 173L930 196V420H465Z"/>
+      <path d="M676 30H694L714 94L648 91Z"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#facade)">
+    <ellipse cx="682" cy="164" rx="183" ry="146" fill="url(#wall)"/>
+    <ellipse cx="742" cy="219" rx="168" ry="192" fill="url(#wall)"/>
+    <ellipse cx="675" cy="111" rx="89" ry="53" fill="url(#spill)"/>
+    <ellipse cx="682" cy="94" rx="50" ry="21" fill="url(#socket)"/>
+  </g>
+  <path d="M645 94C647 85 690 84 713 93Q719 95 719 99C717 109 662 106 648 100Q644 98 645 94Z" fill="url(#aperture)" stroke="#121319" stroke-width="1.2"/>
+  <path d="M647 94Q649 89 672 89Q698 89 716 96" fill="none" stroke="#74644a" stroke-opacity=".68" stroke-width="1.7"/>
+</svg>

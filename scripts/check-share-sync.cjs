@@ -18,11 +18,14 @@ function digest(files) {
 function snapshot(){
   const card = read('scripts/main-share-card.html');
   const layers = s=>[...s.matchAll(/<image href="(?:\.\.\/)?(assets\/[^"]+\.webp"[^>]*)\/>/g)].map(m=>m[1]);
+  const blade = s=>s.match(/<g class="blade-light">[\s\S]*?<\/g>/)?.[0].replaceAll('../','').replace(/\s+/g,' ');
+  assert.ok(blade(card)?.includes('main-street-lamp-v8.svg'), 'Keep the dimmer inside the vertical sign fade');
   const artwork=layers(card);
   assert.equal(artwork.length,3);
   for(const name of ['index.html','home-editorial.html']){
     const html = read(name);
     const sign=html.match(/<figure class="sign-print front-sign">[\s\S]+?<\/figure>/)[0];
+    assert.equal(blade(sign),blade(card),'Lamp and neon must fade together on '+name);
     assert.deepEqual(layers(sign),artwork,'Preview lights and their positions must match '+name);
     for(const photo of sign.matchAll(/(?:data-)?src="(assets\/[^"]+\.webp)"/g)) {
       assert(card.includes('../'+photo[1]),'Missing storefront source in preview: '+photo[1]);

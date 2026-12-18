@@ -1,6 +1,6 @@
 {
-  "version": "storefront-neon-v7",
-  "site": "c1af9433f25faa4e8c99bb6af9b87acc716b5240d829490f6c3c60582fe376fd",
-  "sources": "72e0e28a58bbc54a683a88772a283de5fb78260e7ca63a16b856aff6489b62e4",
-  "exports": "6fb99da357d2724a9d481d3c0fc37ccb649ae3e3f89f092a2bfdb1b4a0aca6d7"
+  "version": "storefront-neon-v8",
+  "site": "bc98f3b38c225b84a9ff01846ad8dabc7eb1397b112f1b63c0482f052ae7bca6",
+  "sources": "9aac1b9ba1ed3c250f34f6a1ad56c1dfdceafcdca48dfda3733b83f11acb212a",
+  "exports": "e633d43db5ecf7ead697597373695690492d007e4fc6500a2c3582e57e8c46d7"
 }

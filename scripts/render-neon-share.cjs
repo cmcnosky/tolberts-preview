@@ -19,15 +19,16 @@ async function scene(browser, phase, dpr) {
   const page=await browser.newPage({viewport:{width:800,height:582},deviceScaleFactor:dpr});
   await page.goto(pathToFileURL(path.join(__dirname,'main-share-card.html')).href);
   await page.evaluate(async phase=>{
-    const lights = [...document.querySelectorAll('.neon image')];
-    const photos = [...document.images,...lights.map(el=>{
+    const lights = [...document.querySelector('.neon').children];
+    const layers = Array.from(document.querySelectorAll('.neon image'), el=>{
       const i = new Image();
       i.src=el.getAttribute('href');
       return i;
-    })];
+    });
+    const photos = [...document.images, ...layers];
     await Promise.all(photos.map(i=>i.decode()));
     await document.fonts.ready;
-    if (photos.length!==9 || !document.fonts.check('800 48px "Barlow Condensed"')) throw Error('Incomplete artwork');
+    if (lights.length!==3 || photos.length!==10 || !document.fonts.check('800 48px "Barlow Condensed"')) throw Error('Incomplete artwork');
     const card = document.querySelector('.cover');
     card.style.setProperty('--night', phase==='night'?'1':'0');
     card.style.setProperty('--twilight',phase==='twilight'?'1':'0');

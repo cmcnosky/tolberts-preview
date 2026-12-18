@@ -36,7 +36,7 @@ test('The Main Street light follows the original photo in each homepage layout u
     const photo = source.match(/<figure class="sign-print front-sign">([\s\S]*?)<\/figure>/)[1];
     assert.ok(photo.includes('src="' + asset + '"'));
     assert.match(photo, /class="sign-neon" viewBox="0 0 1277 1555" aria-hidden="true"/);
-    const light = photo.match(/<image href="([^"]+)"/)[1];
+    const light = photo.match(/<image href="([^"]+\.webp)"/)[1];
     assert.equal(light.split('?')[0], overlay);
   }
   assert.ok(fs.readFileSync(path.join(root,'front-page.css'),'utf8').includes('img:not([src$="' + asset + '"]) + .sign-neon'));
@@ -51,7 +51,7 @@ test('Each photographed sign has its own light, region, and matching artwork dim
   for (const file of ['index.html', 'home-editorial.html']) {
     const html = fs.readFileSync(path.join(root,file),'utf8');
     const svg = html.match(/<svg class="sign-neon"[^>]*>([\s\S]*?)<\/svg>/)[1];
-    const pairs = [...svg.matchAll(/<path class="sign-hit"[^>]*\/>\s*<image ([^>]+)\/>/g)];
+    const pairs = [...svg.replace(/<g class="blade-light">\s*<image [^>]*\/>/, "").matchAll(/<path class="sign-hit"[^>]*\/>\s*<image ([^>]+)\/>/g)];
     assert.equal(pairs.length, positions.length, file);
     for (const [i,[name,x,y,w,h]] of positions.entries()) {
       const attrs = Object.fromEntries([...pairs[i][1].matchAll(/(\w+)="([^"]+)"/g)].map(([,k,v]) => [k,v]));

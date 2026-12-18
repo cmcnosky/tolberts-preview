@@ -33,6 +33,12 @@ for (const phase of ['day','twilight','night']) {
       for(let u=x;u<x+w;u++) for(let v=y;v<y+h;v++) sum+=frames[((i*582+v)*800+u)*3+channel];
       return sum/(w*h);
     });
+    // Check the actual light at the shade, separate from the surrounding neon.
+    const lamp = mean(207,36,22,7,1);
+    if (phase!=='day') {
+      assert.ok(lamp[0]+20<lamp[2] && lamp[2]+20<lamp[3], 'lamp must dim during the vertical sign fade');
+      assert.ok(Math.abs(lamp[4]-lamp[0])<5, 'lamp must return smoothly');
+    }
     const blade=[188,50,30,266];
     const r=mean(...blade,0),g=mean(...blade,1),b=mean(...blade,2);
     assert.ok(r[0]>g[0]+95 && g[0]>b[0]+40 && b[0]<40,'warm orange lettering');
