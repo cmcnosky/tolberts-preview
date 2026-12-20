@@ -1,0 +1,74 @@
+/* A pair of real room views, framed as a single photo spread. */
+.tol-night {
+  box-sizing: border-box;
+  max-width: 1120px;
+  margin: clamp(24px, 4vw, 56px) auto;
+  width: calc(100% - clamp(28px, 6vw, 88px));
+  padding: clamp(12px, 2vw, 24px);
+  color: #fff0d9;
+  background: radial-gradient(ellipse at 2% 5%, #57231c 0%, #341b17 33%, #211613 75%);
+  border: 1px solid #ab7247;
+  border-radius: 18px;
+}
+.tol-night__heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 7px 20px;
+  margin: 0 0 clamp(10px, 2vw, 19px);
+}
+.tol-night__heading p {
+  margin: 0 0 4px;
+  font-size: .69rem;
+  line-height: 1.25;
+  color: #ffc387;
+  text-transform: uppercase;
+  letter-spacing: .18em;
+  font-weight: 750;
+}
+.tol-night__heading h2 {
+  margin: 0;
+  color: #fff0d9;
+  font-size: clamp(1.7rem, 4vw, 3.4rem);
+  line-height: 1;
+}
+.tol-night__heading a {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  color: #ffcc99;
+  text-underline-offset: .22em;
+  font-size: .84rem;
+  font-weight: 700;
+}
+.tol-night__heading a:focus-visible { outline: 2px solid #ffcc99; outline-offset: 4px; }
+.tol-night__spread { margin: 0; position: relative; }
+.tol-night__main {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 1;
+  object-fit: cover;
+  object-position: center 60%;
+  border-radius: 10px;
+}
+.tol-night__print {
+  position: absolute;
+  box-sizing: border-box;
+  display: block;
+  bottom: 4%;
+  left: 2%;
+  width: 28%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border: clamp(2px, .52vw, 6px) solid #eed5ab;
+  border-radius: 3px;
+  transform: rotate(-2deg);
+  box-shadow: 0 9px 22px #170a04a8;
+}
+@media (max-width: 600px) {
+  .tol-night__main { aspect-ratio: 4 / 3; }
+  .tol-night__print { width: 33%; bottom: 3%; }
+}
