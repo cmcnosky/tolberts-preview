@@ -22,20 +22,67 @@
   top: -6.75%;
   width: 100%;
   aspect-ratio: 2 / 1;
+  isolation: isolate;
 }
 .tol-night__main { display: block; width: 100%; height: auto; }
-.tol-night__scene .tol-night__sign {
-  display: block;
+/* The panel follows the beam beside the flag. Only its tubes change intensity. */
+.tol-night__sign {
   position: absolute;
   left: 68.4%;
-  bottom: 50.68%;
-  width: 2.8125%;
-  height: 3.55%;
+  bottom: 50.52%;
+  width: 2.9%;
+  height: 3.8%;
   transform: skewY(-4.7deg);
   transform-origin: left bottom;
-  box-shadow: 0 1px 3px #1e0700ba, 0 0 5px #ffb63475;
-  filter: saturate(.86) brightness(.96);
+  background: linear-gradient(157deg, #341e19, #130e0c 70%, #24170f);
+  box-shadow: 0 1px 3px #1e0700cc;
   pointer-events: none;
+}
+.tol-night__sign img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 2px #ff4d00b3);
+}
+/* Tint the actual stage lettering. Feather both edges inside its dark board
+   so the lamp above and the Christmas tree keep their own light. */
+.tol-night__scene::before,
+.tol-night__scene::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: 84.0625%;
+  top: 47.25%;
+  width: 6.875%;
+  height: 3.75%;
+  pointer-events: none;
+  transform: rotate(-1.6deg);
+}
+.tol-night__scene::before {
+  background: #ffa74d;
+  mix-blend-mode: multiply;
+  mask-image: radial-gradient(ellipse 65% 63%, #000 72%, transparent);
+}
+.tol-night__scene::after {
+  background: radial-gradient(ellipse 54% 52%, #ff580072 10%, #ff4a005c 49%, transparent 98%);
+  mix-blend-mode: screen;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tol-night__sign img { animation: wall-neon 3s ease-in-out infinite; }
+  .tol-night__scene::before { animation: stage-tubes 3.6s ease-in-out -0.65s infinite; }
+  .tol-night__scene::after { animation: stage-halo 3.6s ease-in-out -0.65s infinite; }
+}
+@keyframes wall-neon {
+  0%, 100% { filter: drop-shadow(0 0 2px #ff4d00ed) brightness(1.07); }
+  50% { filter: drop-shadow(0 0 .3px #ff4d0000) brightness(.59) saturate(1.65); }
+}
+@keyframes stage-tubes {
+  0%, 100% { background: #ffbb72; }
+  50% { background: #b54d19; }
+}
+@keyframes stage-halo {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .04; }
 }
 .tol-night__heading {
   position: absolute;

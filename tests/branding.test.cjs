@@ -94,16 +94,23 @@ test('guest pages keep ordering and navigation in the header without a floating 
   }
 });
 
-test('both After Dark panoramas keep the high-resolution wall sign anchored to the room', () => {
+test('both After Dark panoramas use the hanging sign tube shapes and preserve the stage lettering', () => {
   const markup = ['index.html','home-editorial.html'].map(file =>
     fs.readFileSync(path.join(root,file),'utf8').match(/<figure class="tol-night__spread">[\s\S]*?<\/figure>/)[0]
   );
   assert.equal(markup[0],markup[1]);
-  assert.match(markup[0], /class="tol-night__scene">\s*<img class="tol-night__main"[^>]+>\s*<img class="tol-night__sign"/);
-  const sign = markup[0].match(/class="tol-night__sign" src="([^"]+)" alt="" width="(\d+)" height="(\d+)"/);
-  const artwork = fs.readFileSync(path.join(root,sign[1]));
-  assert.equal(artwork.toString('ascii',8,16),'WEBPVP8 ');
-  assert.equal(artwork.readUInt16LE(26)&0x3fff,Number(sign[2]));
-  assert.equal(artwork.readUInt16LE(28)&0x3fff,Number(sign[3]));
-  assert.ok(Number(sign[2])>=320);
+  assert.match(markup[0], /class="tol-night__scene">\s*<img class="tol-night__main" src="assets\/tolberts-after-dark-panorama.webp"[^>]+>\s*<span class="tol-night__sign" aria-hidden="true">/);
+  assert.doesNotMatch(markup[0], /yellow|amber-wordmark/);
+  const sign = markup[0].match(/<img src="([^"]+\.svg)" alt="" width="(\d+)" height="(\d+)"/);
+  const artwork = fs.readFileSync(path.join(root,sign[1]),'utf8');
+  assert.ok(artwork.includes('width="'+sign[2]+'" height="'+sign[3]+'"'));
+  const tubes = text => text.match(/<g id="tubes">[\s\S]*?<\/g>/)[0];
+  const exterior = fs.readFileSync(path.join(root,'assets/hanging-sign-tubes-v7.svg'),'utf8');
+  assert.equal(tubes(artwork),tubes(exterior));
+  const css = fs.readFileSync(path.join(root,'after-dark.css'),'utf8');
+  const motion = css.match(/@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\n\}/)[0];
+  for (const name of ['wall-neon','stage-tubes','stage-halo']) {
+    assert.ok(motion.includes('animation: '+name));
+    assert.ok(css.includes('@keyframes '+name));
+  }
 });

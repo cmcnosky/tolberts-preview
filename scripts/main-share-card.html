@@ -56,7 +56,17 @@
       pointer-events: none;
       zoom: 1.56;
     }
-    .cover .header .brand[href] img { width: 116px; height: 49px; }
+    .cover .header .brand[href] img {
+      width: 116px;
+      height: 49px;
+      animation: parlor-orange 3s ease-in-out infinite;
+    }
+    /* The existing plaque echoes the parlor sign without replacing any photo. */
+    @keyframes parlor-orange {
+      0%,100% { filter: var(--lit-name) brightness(1.1); }
+      50% { filter: var(--lit-tint) drop-shadow(0 0 .45px #371700)
+          drop-shadow(0 0 .3px #ff470000) drop-shadow(0 0 .8px #ff400000) brightness(.82); }
+    }
     .cover .header .brand[href] span {
       max-width: 125px;
       padding-left: 11px;
