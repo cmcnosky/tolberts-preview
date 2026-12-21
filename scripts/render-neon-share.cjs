@@ -60,7 +60,8 @@ async function render(browser, phase) {
   const still = await scene(browser,phase,2);
   await still.screenshot({path:out+'.jpg',type:'jpeg',quality:84});
   await still.close();
-  const page = await scene(browser,phase,1);
+  // Render the fine lettering at poster resolution before scaling for phones.
+  const page = await scene(browser,phase,2);
   const cdp=await page.context().newCDPSession(page);
   const ff=spawn(process.env.FFMPEG||'ffmpeg',[
     '-v','error','-y','-framerate',String(fps),'-f','image2pipe','-vcodec','png','-i','-',

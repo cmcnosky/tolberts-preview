@@ -93,3 +93,17 @@ test('guest pages keep ordering and navigation in the header without a floating 
     assert.match(html, /<header [^>]*>.*?class="[^"]*order-link" href="[^"]*#order-options"/s, name);
   }
 });
+
+test('both After Dark panoramas keep the high-resolution wall sign anchored to the room', () => {
+  const markup = ['index.html','home-editorial.html'].map(file =>
+    fs.readFileSync(path.join(root,file),'utf8').match(/<figure class="tol-night__spread">[\s\S]*?<\/figure>/)[0]
+  );
+  assert.equal(markup[0],markup[1]);
+  assert.match(markup[0], /class="tol-night__scene">\s*<img class="tol-night__main"[^>]+>\s*<img class="tol-night__sign"/);
+  const sign = markup[0].match(/class="tol-night__sign" src="([^"]+)" alt="" width="(\d+)" height="(\d+)"/);
+  const artwork = fs.readFileSync(path.join(root,sign[1]));
+  assert.equal(artwork.toString('ascii',8,16),'WEBPVP8 ');
+  assert.equal(artwork.readUInt16LE(26)&0x3fff,Number(sign[2]));
+  assert.equal(artwork.readUInt16LE(28)&0x3fff,Number(sign[3]));
+  assert.ok(Number(sign[2])>=320);
+});

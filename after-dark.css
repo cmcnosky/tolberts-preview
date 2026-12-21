@@ -9,14 +9,33 @@
   scroll-margin-top: 72px;
   border-block: 1px solid #9e633b;
 }
-.tol-night__spread { margin: 0; }
-.tol-night__main {
-  display: block;
+.tol-night__spread {
+  margin: 0;
+  position: relative;
+  aspect-ratio: 9 / 4;
+  overflow: hidden;
+}
+/* Keep lettering and photo on one 1600 × 800 plane. The frame crops both
+   at once, preserving the original 54% vertical alignment. */
+.tol-night__scene {
+  position: relative;
+  top: -6.75%;
   width: 100%;
-  height: auto;
-  aspect-ratio: 2.25 / 1;
-  object-fit: cover;
-  object-position: 65% 54%;
+  aspect-ratio: 2 / 1;
+}
+.tol-night__main { display: block; width: 100%; height: auto; }
+.tol-night__scene .tol-night__sign {
+  display: block;
+  position: absolute;
+  left: 68.4%;
+  bottom: 50.68%;
+  width: 2.8125%;
+  height: 3.55%;
+  transform: skewY(-4.7deg);
+  transform-origin: left bottom;
+  box-shadow: 0 1px 3px #1e0700ba, 0 0 5px #ffb63475;
+  filter: saturate(.86) brightness(.96);
+  pointer-events: none;
 }
 .tol-night__heading {
   position: absolute;
@@ -59,6 +78,7 @@
 }
 .tol-night__heading a:focus-visible { outline: 2px solid #ffcc99; outline-offset: 4px; }
 @media (max-width: 640px) {
-  .tol-night__main { aspect-ratio: 4 / 3; object-position: 88% 53%; }
+  .tol-night__spread { aspect-ratio: 4 / 3; }
+  .tol-night__scene { width: 150%; top: 0; left: -44%; }
   .tol-night__heading { position: relative; background: none; padding: 13px 16px 8px; }
 }
