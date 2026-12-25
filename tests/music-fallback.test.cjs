@@ -62,7 +62,7 @@ test('the full calendar uses Tolbert’s phone when no current lineup can be con
 });
 
 test('guest music surfaces never refer visitors to the former calendar',()=>{
-  for (const route of ['index.html','home-editorial.html','home-classic.html','music.html']) {
+  for (const route of ['index.html','music.html']) {
     const html=read(route);
     assert.doesNotMatch(html,/tolbertsrestaurant\.com\/calendar/i,route);
     assert.doesNotMatch(html,/official (?:concert )?calendar/i,route);
@@ -110,7 +110,7 @@ test('show details are rendered as inline disclosures instead of a second window
   assert.doesNotMatch(musicSource,/showModal|showDialogFor|#show-dialog/);
   assert.match(musicSource,/preview: ownerViewMode/);
   assert.match(musicSource,/url: previewLink\(MusicModel\.shareUrl\(event, location\.href\)\)/);
-  for (const route of ['index.html','home-editorial.html','home-classic.html','music.html']) {
+  for (const route of ['index.html','music.html']) {
     assert.doesNotMatch(read(route),/<dialog[^>]+show-dialog/);
   }
 });

@@ -3,9 +3,24 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.join(__dirname, '..');
+// Former homepage addresses. Each one only sends visitors to index.html.
+const forwards = ['compare-homepages.html', 'home-classic.html', 'home-editorial.html'];
+const sitePages = () => fs.readdirSync(root).filter(name => name.endsWith('.html') && !forwards.includes(name));
+
+test('former homepage addresses only send visitors to the one homepage', () => {
+  for (const file of forwards) {
+    const html = fs.readFileSync(path.join(root, file), 'utf8');
+    assert.match(html, /new URL\("\.\/", location\.href\)/, file);
+    assert.match(html, /location\.replace\(destination\.href\)/, file);
+    assert.match(html, /<noscript><meta http-equiv="refresh" content="0; url=\.\/"><\/noscript>/, file);
+    assert.match(html, /<link rel="canonical" href="https:\/\/cmcnosky\.github\.io\/tolberts-preview\/">/, file);
+    assert.match(html, /<meta name="robots" content="noindex,nofollow">/, file);
+    assert.doesNotMatch(html, /<link rel="stylesheet"|<header|<main/, file);
+  }
+});
 
 test('the footer repeats the header’s linked Tolbert’s artwork and tagline', () => {
-  for (const file of ['index.html', 'menu.html', 'music.html', 'home-editorial.html', 'home-classic.html', 'proposal.html']) {
+  for (const file of ['index.html', 'menu.html', 'music.html', 'proposal.html']) {
     const html = fs.readFileSync(path.join(root, file), 'utf8');
     const markIn = section => {
       const area = html.match(new RegExp('<' + section + '\\b[^>]*>([\\s\\S]*?)</' + section + '>'))?.[1];
@@ -20,7 +35,7 @@ test('the footer repeats the header’s linked Tolbert’s artwork and tagline',
 });
 
 test('the shared action styles, touch feedback, and sign lighting load once on every page', () => {
-  for (const page of fs.readdirSync(root).filter(name => name.endsWith('.html'))) {
+  for (const page of sitePages()) {
     const html = fs.readFileSync(path.join(root, page), 'utf8');
     assert.equal(html.match(/href="green-actions\.css\b/g)?.length, 1, page);
     assert.equal(html.match(/src="green-actions\.js\b/g)?.length, 1, page);
@@ -31,7 +46,7 @@ test('the shared action styles, touch feedback, and sign lighting load once on e
 test('The Main Street light follows the original photo in each homepage layout using that photograph', () => {
   const asset = 'assets/main-street-daylight-aligned.webp';
   const overlay = 'assets/main-street-tubes-v7.webp';
-  for (const page of ['index.html', 'home-editorial.html']) {
+  for (const page of ['index.html']) {
     const source = fs.readFileSync(path.join(root,page),'utf8');
     const photo = source.match(/<figure class="sign-print front-sign">([\s\S]*?)<\/figure>/)[1];
     assert.ok(photo.includes('src="' + asset + '"'));
@@ -48,7 +63,7 @@ test('Each photographed sign has its own light, region, and matching artwork dim
     ['hanging-sign', 20, 748, 196, 116],
     ['window-sign', 388, 1230, 98, 100]
   ];
-  for (const file of ['index.html', 'home-editorial.html']) {
+  for (const file of ['index.html']) {
     const html = fs.readFileSync(path.join(root,file),'utf8');
     const svg = html.match(/<svg class="sign-neon"[^>]*>([\s\S]*?)<\/svg>/)[1];
     const pairs = [...svg.replace(/<g class="blade-light">\s*<image [^>]*\/>/, "").matchAll(/<path class="sign-hit"[^>]*\/>\s*<image ([^>]+)\/>/g)];
@@ -73,7 +88,7 @@ test('Each photographed sign has its own light, region, and matching artwork dim
 });
 
 test('each linked logo opts in to hands-free lighting except the direct ordering tile', () => {
-  for (const page of fs.readdirSync(root).filter(name => name.endsWith('.html'))) {
+  for (const page of sitePages()) {
     const html = fs.readFileSync(path.join(root, page), 'utf8');
     const marks = [...html.matchAll(/<a\b([^>]*)>\s*<img src="assets\/logo-white\.png"/g)];
     assert.ok(marks.length > 0, page);
@@ -84,7 +99,7 @@ test('each linked logo opts in to hands-free lighting except the direct ordering
 });
 
 test('guest pages keep ordering and navigation in the header without a floating second bar', () => {
-  for (const name of ['index.html', 'home-editorial.html', 'home-classic.html', 'menu.html', 'music.html']) {
+  for (const name of ['index.html', 'menu.html', 'music.html']) {
     const html = fs.readFileSync(path.join(root, name), 'utf8');
     assert.doesNotMatch(html, /class="mobile-bottom"/, name);
     const menu = html.match(/<nav id="mobile-nav"[^>]*>(.*?)<\/nav>/s)?.[1];
@@ -94,11 +109,10 @@ test('guest pages keep ordering and navigation in the header without a floating 
   }
 });
 
-test('both After Dark panoramas use the hanging sign tube shapes and preserve the stage lettering', () => {
-  const markup = ['index.html','home-editorial.html'].map(file =>
+test('the After Dark panorama uses the hanging sign tube shapes and preserves the stage lettering', () => {
+  const markup = ['index.html'].map(file =>
     fs.readFileSync(path.join(root,file),'utf8').match(/<figure class="tol-night__spread">[\s\S]*?<\/figure>/)[0]
   );
-  assert.equal(markup[0],markup[1]);
   assert.match(markup[0], /class="tol-night__scene">\s*<img class="tol-night__main" src="assets\/tolberts-after-dark-panorama.webp"[^>]+>\s*<span class="tol-night__sign" aria-hidden="true">/);
   assert.doesNotMatch(markup[0], /yellow|amber-wordmark/);
   const sign = markup[0].match(/<img src="([^"]+\.svg)" alt="" width="(\d+)" height="(\d+)"/);

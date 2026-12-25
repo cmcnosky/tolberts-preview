@@ -22,7 +22,7 @@ function snapshot(){
   assert.ok(blade(card)?.includes('main-street-lamp-v8.svg'), 'Keep the dimmer inside the vertical sign fade');
   const artwork=layers(card);
   assert.equal(artwork.length,3);
-  for(const name of ['index.html','home-editorial.html']){
+  for(const name of ['index.html']){
     const html = read(name);
     const sign=html.match(/<figure class="sign-print front-sign">[\s\S]+?<\/figure>/)[0];
     assert.equal(blade(sign),blade(card),'Lamp and neon must fade together on '+name);
