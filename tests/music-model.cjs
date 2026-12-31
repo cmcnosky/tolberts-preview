@@ -142,7 +142,7 @@ test('homepage feature promotes active sets today, then the complete next bill',
     show({name: 'Next B', date: '2026-12-14', start: '9:00 pm', end: '11:00 pm'}),
     show({name: 'Later', date: '2026-12-15'})
   ];
-  assert.deepEqual(Music.featuredEvents(events, '2026-12-13T19:00:00-06:00').map(item => item.name), ['First today', 'Second today']);
+  assert.deepEqual(Music.featuredEvents(events, '2026-12-13T19:00:00-06:00').map(item => item.name), ['First today']);
   assert.deepEqual(Music.featuredEvents(events, '2026-12-13T22:00:00-06:00').map(item => item.name), ['Next A', 'Next B']);
 });
 

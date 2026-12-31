@@ -452,7 +452,8 @@
       const key = MusicModel.eventKey(event);
       const phase = MusicModel.eventPhase(event, now);
       const ended = phase === 'ended';
-      const state = ended ? 'Scheduled set ended' : phase === 'live' ? 'Scheduled now · View details ↓' : 'Later today · View details ↓';
+      const closure = /^closed\b/i.test(event.name);
+      const state = closure ? 'Restaurant closure' : ended ? 'Scheduled set ended' : phase === 'live' ? 'Scheduled now · View details ↓' : 'Later today · View details ↓';
       const href = ended ? previewLink('music.html') : previewLink(MusicModel.shareUrl(event, location.href));
       const image = event.image || 'assets/stage.webp';
       const alt = event.image ? (event.imageAlt || `Promotional image for ${event.name}`) : 'The Tolbert’s stage';
@@ -460,9 +461,9 @@
         const bill = splitBill(event.name);
         const support = bill.support ? `<span>with ${esc(bill.support)}</span>` : '';
         const longBill = bill.primary.length > 12 || bill.primary.split(/\s+/).some(word => word.length > 10);
-        return `<article class="front-act${longBill ? ' long-bill' : ''}" data-event="${esc(key)}"><img class="today-artist-photo" src="${esc(image)}" alt="${esc(alt)}" width="900" height="900"><div class="today-artist-copy"><h2 class="today-artist-name">${esc(bill.primary)}${support}</h2><div class="front-set"><span class="today-artist-time" aria-label="${esc(event.start)} to ${esc(event.end)} Central"><span aria-hidden="true">${esc(compactSetTime(event.start, event.end))}</span></span><span class="today-artist-genre">${esc(event.genre || 'Live music')}</span></div><div class="front-bill-actions">${frontEventAction(event, phase)}<a class="front-call-action" href="${esc(previewPhoneHref)}">Call for a table <span aria-hidden="true">↗</span></a></div></div></article>`;
+        return `<article class="front-act${longBill ? ' long-bill' : ''}" data-event="${esc(key)}"><img class="today-artist-photo" src="${esc(image)}" alt="${esc(alt)}" width="900" height="900"><div class="today-artist-copy"><h2 class="today-artist-name">${esc(bill.primary)}${support}</h2><div class="front-set"><span class="today-artist-time" aria-label="${esc(event.start)} to ${esc(event.end)} Central"><span aria-hidden="true">${esc(compactSetTime(event.start, event.end))}</span></span><span class="today-artist-genre">${esc(closure ? 'Restaurant closure' : event.genre || 'Live music')}</span></div><div class="front-bill-actions">${closure ? `<a class="front-call-action" href="${esc(guestCalendar())}">Full music calendar <span aria-hidden="true">↗</span></a>` : `${frontEventAction(event, phase)}<a class="front-call-action" href="${esc(previewPhoneHref)}">Call for a table <span aria-hidden="true">↗</span></a>`}</div></div></article>`;
       }
-      return `<a class="today-artist" data-event="${esc(key)}" data-phase="${phase}" href="${esc(href)}" aria-expanded="false" aria-label="${esc(event.name)}, ${esc(event.start)} to ${esc(event.end)} Central. ${ended ? 'Scheduled set ended. View upcoming shows.' : 'Show details.'}"><img class="today-artist-photo" src="${esc(image)}" alt="${esc(alt)}" width="80" height="80"><span class="today-artist-copy"><span class="today-card-label">Playing today</span><strong class="today-artist-name">${esc(event.name)}</strong><span class="today-artist-time">${esc(event.start)}–${esc(event.end)} <span>Central</span></span><span class="today-artist-state">${esc(state)}</span></span></a>`;
+      return `<a class="today-artist" data-event="${esc(key)}" data-phase="${phase}" href="${esc(href)}" aria-expanded="false" aria-label="${esc(event.name)}, ${esc(event.start)} to ${esc(event.end)} Central. ${ended ? 'Scheduled set ended. View upcoming shows.' : 'Show details.'}"><img class="today-artist-photo" src="${esc(image)}" alt="${esc(alt)}" width="80" height="80"><span class="today-artist-copy"><span class="today-card-label">${closure ? 'Closure notice' : 'Playing today'}</span><strong class="today-artist-name">${esc(event.name)}</strong><span class="today-artist-time">${esc(event.start)}–${esc(event.end)} <span>Central</span></span><span class="today-artist-state">${esc(state)}</span></span></a>`;
     }).join('');
     $$('.today-artist-photo', list).forEach((image, index) => setImageFallback(image, artists[index]));
   }
@@ -524,12 +525,15 @@
       const image = event.image || 'assets/stage.webp';
       const imageAlt = event.imageAlt || `${event.name} — promotional image`;
       const phase = MusicModel.eventPhase(event, now);
-      const timing = phase === 'live'
+      const closure = /^closed\b/i.test(event.name);
+      const timing = closure
+        ? '<span class="show-state">Closure notice</span>'
+        : phase === 'live'
         ? '<span class="show-state show-state-live">Scheduled now</span>'
         : event.date === today
           ? '<span class="show-state">Later today</span>'
           : '';
-      const genre = event.genre && event.genre.trim().toLowerCase() !== 'live music'
+      const genre = !closure && event.genre && event.genre.trim().toLowerCase() !== 'live music'
         ? `<p class="genre">${esc(event.genre)}</p>`
         : '';
       return `<article class="show-card"><div class="show-image"><img src="${esc(image)}" width="900" height="560" alt="${esc(imageAlt)}" loading="lazy"></div><time class="show-date" datetime="${esc(event.date)}"><span>${monthLabel(event.date)}</span><strong>${Number(event.date.slice(8))}</strong><span class="show-weekday">${new Intl.DateTimeFormat('en-US', {weekday: 'short', timeZone: 'UTC'}).format(new Date(`${event.date}T12:00:00Z`))}</span></time><div class="show-copy"><h3>${esc(event.name)}</h3><p class="show-time">${esc(event.start)}–${esc(event.end)}${fullPage ? ' Central' : ''}</p>${genre}${timing}</div><a class="show-detail" data-event="${esc(key)}" href="${esc(link)}" aria-expanded="false" aria-label="Show details for ${esc(event.name)}">Details <span aria-hidden="true">↓</span></a></article>`;

@@ -167,13 +167,15 @@ const MusicModel = (() => {
     ));
   }
 
-  // The homepage promotes every still-active set today. When today has no
-  // remaining set, it promotes the next scheduled date so the bill never
-  // mislabels a future performer as playing tonight.
+  // Promote the currently scheduled performance alone; later sets remain in
+  // the upcoming lineup. Before the first set (or between sets) promote the
+  // remaining bill today, or the next scheduled date if today has ended.
   function featuredEvents(events, now = Date.now()) {
     const pending = pendingEvents(events, now);
     const today = chicagoDate(now);
-    const todayPending = pending.filter(event => event.date === today || eventPhase(event, now) === 'live');
+    const live = pending.filter(event => !/^closed\b/i.test(String(event.name || '').trim()) && eventPhase(event, now) === 'live');
+    if (live.length) return live;
+    const todayPending = pending.filter(event => event.date === today);
     if (todayPending.length) return todayPending;
     if (!pending.length) return [];
     const nextDate = pending[0].date;

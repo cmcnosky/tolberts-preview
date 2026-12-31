@@ -133,3 +133,29 @@ test('homepage holds the current band when the live feed drops it, and switches 
   assert.match(late.today,/Big Mike/);
   assert.match(late.heading,/Scheduled now/);
 });
+
+test('NYE homepage distinguishes the performing set from later artists and the next-day closure',async()=>{
+  const cases = [
+    ['2026-12-31T23:00:00Z',/Babylon Brothers/,/Big Mike/,/Scheduled now/],
+    ['2027-01-01T02:00:00Z',/Big Mike/,/Babylon Brothers/,/Live tonight/],
+    ['2027-01-01T06:15:00Z',/Big Mike/,/Closed for New Year/,/Scheduled now/],
+    ['2027-01-01T06:30:00Z',/Closed for New Year/,/Big Mike/,/Closed today/],
+    ['2027-01-01T07:00:00Z',/Closed for New Year/,/Big Mike/,/Closed today/]
+  ];
+  for(const [at,visible,hidden,heading] of cases){
+    for(const live of [undefined,snapshot]){
+      const page=await render({at,frontMode:true,live});
+      assert.match(page.today,visible,at);
+      assert.doesNotMatch(page.today,hidden,at);
+      assert.match(page.heading,heading,at);
+      if(at==='2026-12-31T23:00:00Z'){
+        assert.match(page.html,/Big Mike/);
+        assert.match(page.html,/Later today/);
+      }
+      if(at>='2027-01-01T06:30:00Z'){
+        assert.match(page.today,/Restaurant closure/);
+        assert.doesNotMatch(page.today,/Call for a table|Live music/);
+      }
+    }
+  }
+});
