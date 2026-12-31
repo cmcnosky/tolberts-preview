@@ -32,8 +32,8 @@
   const resetButton = $('#reset-shows');
   const fullPage = document.body.dataset.musicPage === 'full';
   // Date checked in America/Chicago against the restaurant's published schedule.
-  const snapshotDate = new Date('2026-12-13T12:00:00Z');
-  const snapshotLabel = month => snapshotDate.toLocaleDateString('en-US', {month, day: 'numeric', year: 'numeric', timeZone: 'UTC'});
+  const snapshotDate = new Date('2026-12-31T01:11:00Z');
+  const snapshotLabel = month => snapshotDate.toLocaleDateString('en-US', {month, day: 'numeric', year: 'numeric', timeZone: MusicModel.CHICAGO});
   const savedChecked = snapshotLabel('long');
   const savedStamp = snapshotLabel('short');
   const scheduleCacheKey = 'tolberts:calendar:last-validated:v1';
@@ -77,6 +77,7 @@
     : 'https://www.google.com/maps/dir/?api=1&destination=Tolbert%27s+Restaurant+423+S+Main+St+Grapevine+TX+76051';
 
   let savedEvents = [];
+  let lastVerifiedFeed = [];
   let packagedFallbackLoaded = false;
   let cachedChecked = null;
   let events = [];
@@ -188,7 +189,10 @@
       const cached = scheduleCache();
       const cacheIsNewer = cached && cached.checkedAt.getTime() >= snapshotDate.getTime();
       cachedChecked = cacheIsNewer ? cached.checkedAt : null;
-      const selected = cacheIsNewer ? cached.events : packaged;
+      const selected = cacheIsNewer
+        ? MusicModel.retainRemainingSets(cached.events, packaged).events
+        : packaged;
+      lastVerifiedFeed = selected;
       savedEvents = withOwnerOverrides(selected);
       events = savedEvents;
       const checkedLabel = cachedChecked
@@ -203,6 +207,7 @@
       if (cached) {
         cachedChecked = cached.checkedAt;
         packagedFallbackLoaded = true;
+        lastVerifiedFeed = cached.events;
         events = savedEvents = withOwnerOverrides(cached.events);
         renderShows();
       }
@@ -397,7 +402,9 @@
     const artists = frontMode
       ? MusicModel.featuredEvents(events, now)
       : MusicModel.todayEvents(events, now);
-    const futureBill = Boolean(frontMode && artists[0] && artists[0].date !== today);
+    const activeBill = artists.some(event => !/^closed\b/i.test(event.name) && MusicModel.eventPhase(event, now) === 'live');
+    const closedBill = artists.length > 0 && artists.every(event => /^closed\b/i.test(event.name));
+    const futureBill = Boolean(frontMode && !activeBill && artists[0] && artists[0].date !== today);
     const dateLabel = $('#today-stage-date');
     const heading = $('#today-stage-heading');
     const status = $('#today-stage-source');
@@ -407,7 +414,11 @@
       dateLabel.title = MusicModel.displayDate(displayedDate, {long: true, year: true});
     }
     if (heading && frontMode) {
-      heading.textContent = futureBill
+      heading.textContent = closedBill && !futureBill
+        ? 'Closed today at Tolbert’s'
+        : activeBill
+        ? 'Scheduled now at Tolbert’s'
+        : futureBill
         ? 'Next live at Tolbert’s'
         : artists.length
           ? 'Live tonight at Tolbert’s'
@@ -420,7 +431,7 @@
         ? `${cachedChecked ? 'Last checked' : 'Saved'} ${cachedChecked ? new Intl.DateTimeFormat('en-US', {timeZone: MusicModel.CHICAGO, month: 'short', day: 'numeric'}).format(cachedChecked) : savedStamp} · ${liveResolved ? 'Call to confirm.' : 'Checking updates…'}`
         : sourceText;
       if (status.textContent !== note) status.textContent = note;
-      status.hidden = (!liveResolved || sharedScheduleActive || Boolean(liveChecked)) && !/unavailable|could not refresh/i.test(sourceText);
+      status.hidden = (!liveResolved || sharedScheduleActive || Boolean(liveChecked)) && !/unavailable|could not refresh|last verified set/i.test(sourceText);
     }
     if (!artists.length) {
       lastTodaySignature = '';
@@ -913,8 +924,10 @@
       const liveEvents = validateSchedule(keepPackagedArtwork(await CalendarData.fetchEvents(savedEvents)));
       if (!liveEvents.length) throw new Error('The calendar returned no valid shows');
       const checkedAt = new Date();
-      storeScheduleCache(liveEvents, checkedAt);
-      events = withOwnerOverrides(liveEvents);
+      const merged = MusicModel.retainRemainingSets(liveEvents, lastVerifiedFeed, checkedAt);
+      lastVerifiedFeed = merged.events;
+      storeScheduleCache(merged.events, checkedAt);
+      events = withOwnerOverrides(merged.events);
       liveChecked = checkedAt;
       const checked = new Intl.DateTimeFormat('en-US', {
         timeZone: MusicModel.CHICAGO,
@@ -923,7 +936,7 @@
         hour: 'numeric',
         minute: '2-digit'
       }).format(liveChecked);
-      setSource(`Checked ${checked} Central.`);
+      setSource(merged.retained ? `Checked ${checked} Central. Showing the last verified set time; call to confirm.` : `Checked ${checked} Central.`);
     } catch {
       if (!liveChecked) events = savedEvents;
       if (liveChecked) {

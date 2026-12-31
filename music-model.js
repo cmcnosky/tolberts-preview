@@ -180,6 +180,26 @@ const MusicModel = (() => {
     return pending.filter(event => event.date === nextDate);
   }
 
+  // Some upstream calendars remove a listing as its set begins. Keep today's
+  // last verified set until its scheduled end unless the refreshed feed replaces
+  // it, explicitly closes the venue, or the owner cancels it.
+  function retainRemainingSets(fresh, previous, now = Date.now()) {
+    const incoming = Array.isArray(fresh) ? fresh : [];
+    const today = chicagoDate(now);
+    const sameSlot = (a, b) => (a.id && b.id && String(a.id) === String(b.id)) ||
+      (a.date === b.date && (
+        normalizeText(a.name) === normalizeText(b.name) || a.start === b.start
+      )) || (hasUsableSchedule(a) && hasUsableSchedule(b) &&
+        eventStart(a) < eventEnd(b) && eventStart(b) < eventEnd(a));
+    const isClosed = event => /^closed\b/i.test(String(event.name || '').trim());
+    const missing = pendingEvents(previous, now).filter(event =>
+      !isClosed(event) && (event.date === today || eventPhase(event, now) === 'live') &&
+      !incoming.some(other => sameSlot(event, other) ||
+        (other.date === event.date && isClosed(other)))
+    );
+    return {events: sortEvents([...incoming, ...missing]), retained: missing.length};
+  }
+
   function withoutEvents(events, excluded, now = Date.now()) {
     const keys = new Set((Array.isArray(excluded) ? excluded : []).map(eventKey));
     return pendingEvents(events, now).filter(event => !keys.has(eventKey(event)));
@@ -346,6 +366,7 @@ const MusicModel = (() => {
     normalizeText,
     pendingEvents,
     publishedLineupNeedsRefresh,
+    retainRemainingSets,
     shareUrl,
     sortEvents,
     stamp,

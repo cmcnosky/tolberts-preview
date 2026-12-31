@@ -178,7 +178,7 @@ test('owner overrides merge with the source calendar while a deliberately empty 
   assert.match(music, /excludeCancelledEvents\(feed, cancelledEvents\)/);
   assert.match(music, /loadSavedCalendar\(\)\.finally\(refreshCalendar\)/);
   assert.match(music, /tolberts:calendar:last-validated:v1/);
-  assert.match(music, /storeScheduleCache\(liveEvents, checkedAt\)/);
+  assert.match(music, /storeScheduleCache\(merged\.events, checkedAt\)/);
   assert.doesNotMatch(music, /When checked November 16|promotional artwork showed 3:00 pm/);
   assert.match(music, /if \(!sharedScheduleActive && !document\.hidden/);
 });
