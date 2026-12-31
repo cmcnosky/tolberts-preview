@@ -120,13 +120,16 @@ test('homepage holds the current band when the live feed drops it, and switches 
   const tomorrow = snapshot.filter(item=>item.date > '2026-12-30');
   const before = await render({live:tomorrow,at:'2026-12-31T01:15:00Z',frontMode:true});
   assert.match(before.today,/Incognito/);
+  assert.match(before.html.match(/<article class="show-card">[\s\S]*?<\/article>/)[0],/Incognito[\s\S]*Later today/);
   assert.match(before.heading,/Live tonight/);
   const active = await render({live:tomorrow,at:'2026-12-31T02:31:00Z',frontMode:true});
   assert.match(active.today,/Incognito/);
+  assert.match(active.html.match(/<article class="show-card">[\s\S]*?<\/article>/)[0],/Incognito[\s\S]*Scheduled now/);
   assert.match(active.heading,/Scheduled now/);
   assert.match(active.source,/last verified set/);
   const after = await render({live:tomorrow,at:'2026-12-31T05:30:00Z',frontMode:true});
   assert.doesNotMatch(after.today,/Incognito/);
+  assert.doesNotMatch(after.html,/Incognito/);
   assert.match(after.today,/Babylon Brothers/);
   const noMidnight = snapshot.filter(item=>item.id !== 5800);
   const late = await render({live:noMidnight,at:'2027-01-01T06:15:00Z',frontMode:true});
@@ -156,6 +159,20 @@ test('NYE homepage distinguishes the performing set from later artists and the n
         assert.match(page.today,/Restaurant closure/);
         assert.doesNotMatch(page.today,/Call for a table|Live music/);
       }
+    }
+  }
+});
+
+test('the default homepage lineup starts with tonight’s featured act, including before the set',async()=>{
+  for(const [at,label] of [['2026-12-31T01:50:00Z','Later today'],['2026-12-31T02:35:00Z','Scheduled now']]){
+    for(const live of [undefined,snapshot]){
+      const page=await render({at,frontMode:true,live});
+      assert.match(page.today,/Incognito/);
+      const first=page.html.match(/<article class="show-card">[\s\S]*?<\/article>/)[0];
+      assert.match(first,/Incognito/);
+      assert.ok(first.includes(label),label);
+      assert.match(page.html,/Babylon Brothers/);
+      assert.ok(page.html.indexOf('Incognito')<page.html.indexOf('Babylon Brothers'));
     }
   }
 });

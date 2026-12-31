@@ -481,12 +481,7 @@
       date: selectedDate,
       now
     });
-    const defaultHomepageLineup = !fullPage && filter === 'all' && !query && !selectedDate;
-    if (defaultHomepageLineup) {
-      const featured = MusicModel.featuredEvents(events, now);
-      const featuredKeys = new Set(featured.map(MusicModel.eventKey));
-      matching = matching.filter(event => !featuredKeys.has(MusicModel.eventKey(event)));
-    }
+    // The full lineup includes today's featured performer as well as later acts.
     const requestedKey = new URL(location.href).searchParams.get('show') || '';
     const requestedEvent = requestedKey
       ? events.find(event => MusicModel.eventKey(event) === requestedKey && MusicModel.isPending(event, now))
@@ -497,8 +492,7 @@
     const visible = linkedShowNeedsExtraRow ? [requestedEvent, ...matchingVisible] : matchingVisible;
     const available = MusicModel.pendingEvents(events, now);
     const hasFilters = filter !== 'all' || Boolean(query) || Boolean(selectedDate);
-    const emptyMessage = defaultHomepageLineup && available.length ? 'No additional shows are listed yet.'
-      : available.length ? 'No shows match these filters.'
+    const emptyMessage = available.length ? 'No shows match these filters.'
       : sharedScheduleActive || liveChecked ? 'No upcoming shows are listed.'
       : liveResolved ? 'Upcoming show times could not be confirmed.'
       : 'Checking upcoming show times…';
@@ -508,9 +502,9 @@
       count.textContent = linkedShowOutsideFilters
         ? `Shared show · ${matching.length} ${matching.length === 1 ? 'show matches' : 'shows match'} your filters`
         : linkedShowNeedsExtraRow
-          ? `Shared show · ${matchingVisible.length} of ${matching.length} other upcoming shows shown`
+          ? `Shared show · ${matchingVisible.length} of ${matching.length} other scheduled shows shown`
         : matching.length
-          ? `${matchingVisible.length} of ${matching.length} upcoming ${matching.length === 1 ? 'show' : 'shows'}`
+          ? `${matchingVisible.length} of ${matching.length} scheduled ${matching.length === 1 ? 'show' : 'shows'}`
           : emptyMessage;
     }
 
