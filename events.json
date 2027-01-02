@@ -8,7 +8,7 @@
     "end": "11:30 pm",
     "endDate": null,
     "imageId": 1770,
-    "image": "https://tolbertscms.com/wp-content/uploads/2024/10/Incognito.jpg",
+    "image": "assets/calendar-incognito.jpg",
     "imageAlt": "Incognito — promotional image"
   },
   {
@@ -20,7 +20,7 @@
     "end": "6:00 pm",
     "endDate": null,
     "imageId": 5242,
-    "image": "https://tolbertscms.com/wp-content/uploads/2026/07/1000017666.jpg",
+    "image": "assets/calendar-5799.jpg",
     "imageAlt": "Babylon Brothers NYE Matinee — promotional image"
   },
   {
@@ -32,7 +32,7 @@
     "end": "12:30 am",
     "endDate": "2027-01-01",
     "imageId": 981,
-    "image": "https://tolbertscms.com/wp-content/uploads/2023/06/bigmike-e1740693423485.jpg",
+    "image": "assets/calendar-5800.jpg",
     "imageAlt": "Big Mike's Box of Rock NYE EDITION — promotional image"
   },
   {
@@ -44,7 +44,7 @@
     "end": "11:59 pm",
     "endDate": null,
     "imageId": 2029,
-    "image": "https://tolbertscms.com/wp-content/uploads/2024/12/tolberts-restaurant-Google-Search-1.png",
+    "image": "assets/calendar-5801.png",
     "imageAlt": "Closed for New Year's Day — promotional image"
   },
   {
@@ -56,7 +56,7 @@
     "end": "11:59 pm",
     "endDate": null,
     "imageId": 946,
-    "image": "https://tolbertscms.com/wp-content/uploads/2023/06/thealternatives-1.jpg",
+    "image": "assets/calendar-5802.jpg",
     "imageAlt": "The Alternatives — promotional image"
   },
   {
@@ -68,7 +68,7 @@
     "end": "9:00 pm",
     "endDate": null,
     "imageId": 128,
-    "image": "https://tolbertscms.com/wp-content/uploads/2022/01/DavidCarrJr.jpg",
+    "image": "assets/calendar-david-carr-jr.jpg",
     "imageAlt": "David Carr Jr. — promotional image"
   },
   {
@@ -80,7 +80,7 @@
     "end": "9:00 pm",
     "endDate": null,
     "imageId": 2909,
-    "image": "https://tolbertscms.com/wp-content/uploads/2025/08/ZurielMerek.avif",
+    "image": "assets/calendar-5804.avif",
     "imageAlt": "Zuriel Merek — promotional image"
   },
   {
@@ -92,7 +92,7 @@
     "end": "9:45 pm",
     "endDate": null,
     "imageId": 1497,
-    "image": "https://tolbertscms.com/wp-content/uploads/2024/07/JetPoets.jpg",
+    "image": "assets/calendar-5805.jpg",
     "imageAlt": "Jet Poets — promotional image"
   },
   {
@@ -104,7 +104,7 @@
     "end": "10:45 pm",
     "endDate": null,
     "imageId": 337,
-    "image": "https://tolbertscms.com/wp-content/uploads/2022/05/JDLoe.jpg",
+    "image": "assets/calendar-jackie-don-loe.jpg",
     "imageAlt": "Jackie Don Loe Band — promotional image"
   },
   {
@@ -116,7 +116,7 @@
     "end": "10:45 pm",
     "endDate": null,
     "imageId": 5809,
-    "image": "https://tolbertscms.com/wp-content/uploads/2026/12/BTB.webp",
+    "image": "assets/calendar-5807.webp",
     "imageAlt": "The Brad Thompson Band — promotional image"
   },
   {
@@ -128,7 +128,7 @@
     "end": "11:59 pm",
     "endDate": null,
     "imageId": 1166,
-    "image": "https://tolbertscms.com/wp-content/uploads/2023/11/CTA.jpg",
+    "image": "assets/calendar-5810.jpg",
     "imageAlt": "Chicago Tribute Authority — promotional image"
   },
   {
@@ -140,7 +140,7 @@
     "end": "11:59 pm",
     "endDate": null,
     "imageId": 480,
-    "image": "https://tolbertscms.com/wp-content/uploads/2022/08/EscapeJourney.jpg",
+    "image": "assets/calendar-5811.jpg",
     "imageAlt": "Escape — promotional image"
   },
   {
@@ -152,7 +152,7 @@
     "end": "9:00 pm",
     "endDate": null,
     "imageId": 404,
-    "image": "https://tolbertscms.com/wp-content/uploads/2022/06/JDBfriends.jpeg",
+    "image": "assets/calendar-5812.jpeg",
     "imageAlt": "Jerry Don Branch — promotional image"
   }
 ]

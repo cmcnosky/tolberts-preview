@@ -771,3 +771,11 @@
     box-shadow: none;
   }
 }
+
+/* Phones have a native category selector. Keep the first dish close to it. */
+@media screen and (max-width: 760px) {
+  .menu-page .menu-tools:has(#category-select) + .menu-quick-categories {display:none}
+  .menu-page .menu-tools select {font-size:16px;min-height:44px}
+  .menu-page .menu-dietary-brief {font-size:14px;line-height:1.4}
+  .menu-page .order-options-description {font-size:14px;line-height:1.25}
+}

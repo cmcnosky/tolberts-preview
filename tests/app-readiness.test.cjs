@@ -71,6 +71,7 @@ test('group inquiry binds before shared content resolves and refreshes authorita
     Date,
     Promise,
     URLSearchParams,
+    document: new FakeElement(),
     window: {OwnerPreview},
     navigator: {clipboard: {writeText: async () => {}}},
     FormData: class {},
@@ -112,6 +113,7 @@ test('visit date uses Chicago hours, owner exceptions, regular-hours fallback an
   const link = select('#visit-date-music');
   const owner = {ready: Promise.resolve(), state: null};
   vm.runInNewContext(source, {
+    document: new FakeElement(),
     window:{OwnerPreview:owner}, Date, Intl, setInterval() {},
     $:select, $$:selector => selector === '.hours > div' ? [{}] : []
   });

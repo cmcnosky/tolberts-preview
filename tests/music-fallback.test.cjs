@@ -13,7 +13,7 @@ async function render({state, live, at = '2026-12-01T18:00:00Z', fullPage = fals
     constructor(...args) { super(...(args.length ? args : [now])); }
     static now() { return now; }
   }
-  const selectors = ['show-query-status','show-parking-status','show-grid','show-count','lineup-source','next-show','next-show-label','next-show-name','next-show-time','today-stage-list','today-stage-heading','today-stage-date','today-stage-source'];
+  const selectors = ['lineup-closure','show-query-status','show-parking-status','show-grid','show-count','lineup-source','next-show','next-show-label','next-show-name','next-show-time','today-stage-list','today-stage-heading','today-stage-date','today-stage-source'];
   const nodes = new Map(selectors.map(id => ['#'+id,{contains:()=>false}]));
   if (frontMode) nodes.get('#today-stage-list').closest = () => ({});
   let fallbackCalls = 0, liveCalls = 0;
@@ -29,7 +29,7 @@ async function render({state, live, at = '2026-12-01T18:00:00Z', fullPage = fals
   vm.runInContext(read('music-model.js'),sandbox);
   await vm.runInContext(read('music.js'),sandbox);
   await new Promise(setImmediate);
-  return {html:nodes.get('#show-grid').innerHTML, hero:nodes.get('#next-show'),
+  return {closure:nodes.get('#lineup-closure').textContent, count:nodes.get('#show-count').textContent,html:nodes.get('#show-grid').innerHTML, hero:nodes.get('#next-show'),
     today:nodes.get('#today-stage-list').innerHTML, heading:nodes.get('#today-stage-heading').textContent, parking:nodes.get('#show-parking-status'), source:nodes.get('#lineup-source').textContent, fallbackCalls, liveCalls};
 }
 
@@ -174,5 +174,19 @@ test('the default homepage lineup starts with tonight’s featured act, includin
       assert.match(page.html,/Babylon Brothers/);
       assert.ok(page.html.indexOf('Incognito')<page.html.indexOf('Babylon Brothers'));
     }
+  }
+});
+
+test('closures carry no set times or show actions and never count as performers', async () => {
+  const at = '2027-01-01T18:00:00Z';
+  for (const live of [undefined,snapshot]) {
+    const calendar = await render({live,at,fullPage:true});
+    assert.match(calendar.closure, /Closed for New Year/);
+    assert.doesNotMatch(calendar.html, /Closed for New Year|1:00 am/);
+    assert.equal(calendar.count, '9 of 9 scheduled shows');
+    const front = await render({live,at,frontMode:true});
+    assert.doesNotMatch(front.today,/1 am|11:59 pm|Show details|Call for a table/);
+    assert.match(front.html, /The Alternatives/);
+    assert.equal(front.count, '3 of 9 scheduled shows');
   }
 });

@@ -11,10 +11,21 @@ function inquiryEmail() {
   }
   return 'tolbertsrestaurant@gmail.com';
 }
+function calendarClosure(date, schedule) {
+  return schedule?.exception ? '' : window.tolbertsClosures?.get(date) || '';
+}
 function updateHours() {
   const day = new Intl.DateTimeFormat('en-US', {timeZone:'America/Chicago',weekday:'long'}).format(new Date());
   const ownerSchedule = window.OwnerPreview?.state ? window.OwnerPreview.getTodaySchedule?.() : null;
-  if (ownerSchedule) {
+  const notice = calendarClosure(chicagoDate(), ownerSchedule);
+  const status = $('#service-exception');
+  if (status) {
+    status.textContent = notice;
+    status.hidden = !notice;
+  }
+  if (notice) {
+    $('#today-hours').textContent = 'Closed today';
+  } else if (ownerSchedule) {
     const label = ownerSchedule.exception && ownerSchedule.label ? ` · ${ownerSchedule.label}` : '';
     $('#today-hours').textContent = ownerSchedule.closed
       ? `Closed today${label}`
@@ -22,8 +33,9 @@ function updateHours() {
   } else {
     $('#today-hours').textContent = `11\u00a0am–${closing[day].replace(' ', '\u00a0')}`;
   }
-  $$('.hours>div').forEach(row => row.classList.toggle('current-day', $('dt', row).textContent === day));
+  $$('.hours>div').forEach(row => row.classList.toggle('current-day', !notice && !ownerSchedule?.exception && $('dt', row).textContent === day));
 }
+document.addEventListener('tolberts:closures', updateHours);
 updateHours();
 (window.OwnerPreview?.ready || Promise.resolve()).then(updateHours);
 
@@ -44,19 +56,25 @@ if (visitDate) {
     const owner = window.OwnerPreview;
     const schedule = owner?.getTodaySchedule?.(date);
     const day = formatDate.format(date);
+    const calendar = 'music.html?date=' + visitDate.value;
+    musicLink.href = owner?.guestUrl?.(calendar) || calendar;
+    const notice = calendarClosure(visitDate.value, schedule);
+    if (notice || schedule?.closed) {
+      result.textContent = day + ' · ' + (notice || (schedule.label ? 'Closed · ' + schedule.label : 'Closed'));
+      return;
+    }
     if (schedule) {
-      const hours = schedule.closed ? 'Closed' : owner.displayTime(schedule.open) + '–' + owner.displayTime(schedule.close);
+      const hours = owner.displayTime(schedule.open) + '–' + owner.displayTime(schedule.close);
       result.textContent = day + ' · ' + hours + (schedule.exception ? ' · ' + schedule.label : '') + '.';
     } else {
       const weekday = new Intl.DateTimeFormat('en-US', {weekday: 'long', timeZone: 'America/Chicago'}).format(date);
       const row = $$('.hours > div').find(row => $('dt', row).textContent === weekday);
       result.textContent = day + (row ? ' · Regular hours: ' + $('dd', row).textContent + '. ' : '. ') + 'Call to confirm special hours.';
     }
-    const calendar = 'music.html?date=' + visitDate.value;
-    musicLink.href = owner?.guestUrl?.(calendar) || calendar;
     musicLink.hidden = false;
   }
   visitDate.value = chicagoDate();
+  document.addEventListener('tolberts:closures', showVisitDate);
   visitDate.addEventListener('input', showVisitDate);
   visitDate.closest('details').addEventListener('toggle', showVisitDate);
   showVisitDate();

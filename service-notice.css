@@ -1,0 +1,16 @@
+/* A change to restaurant hours is separate from the list of performers. */
+.lineup-closure:not([hidden]) {
+  margin: .6rem 0;
+  padding: .6rem .9rem;
+  background: #572620;
+  color: #fff0d3;
+  border-inline-start: .3rem solid #ebba56;
+  font: 700 1rem/1.4 var(--sans, sans-serif);
+}
+.front-page .front-stage .front-act.closure-bill .today-artist-photo {
+  object-fit: contain;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+}
