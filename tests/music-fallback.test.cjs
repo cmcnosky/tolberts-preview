@@ -27,6 +27,7 @@ async function render({state, live, at = '2026-12-01T18:00:00Z', fullPage = fals
     CalendarData:{async fetchEvents() { liveCalls++; if (live === undefined) throw Error('Unavailable'); return live; }}
   });
   vm.runInContext(read('music-model.js'),sandbox);
+  vm.runInContext(read('performers.js'),sandbox);
   await vm.runInContext(read('music.js'),sandbox);
   await new Promise(setImmediate);
   return {closure:nodes.get('#lineup-closure').textContent, count:nodes.get('#show-count').textContent,html:nodes.get('#show-grid').innerHTML, hero:nodes.get('#next-show'),
@@ -189,4 +190,35 @@ test('closures carry no set times or show actions and never count as performers'
     assert.match(front.html, /The Alternatives/);
     assert.equal(front.count, '3 of 9 scheduled shows');
   }
+});
+
+test('today, homepage lineup and full calendar use the same curated pictures for saved and refreshed shows',async()=>{
+  const at='2027-01-02T18:00:00Z';
+  const photos=require('../performers.js');
+  const dates=snapshot.filter(e=>e.date>='2027-01-02');
+  const refreshed=dates.map(e=>({...e,image:'https://tolbertscms.com/logo.jpg',imageId:48131}));
+  for (const live of [undefined,refreshed]){
+    const home=await render({live,at,frontMode:true});
+    const calendar=await render({live,at,fullPage:true});
+    for (const markup of [home.today,home.html,calendar.html]){
+      assert.match(markup,/src="assets\/bill\/the-alternatives.webp"/);
+      assert.doesNotMatch(markup,/calendar-5802.jpg|logo.jpg|calendar-581[01].jpg/);
+    }
+    for(const event of dates){
+      const photo=photos.photoFor(event.name);
+      assert.ok(photo && calendar.html.includes('src="'+photo.file+'"'),event.name);
+    }
+  }
+});
+
+test('custom uploads for a show still win, and a tribute act never inherits another band’s photo',async()=>{
+  const name='The Alternatives',date='2027-01-02',at='2027-01-02T18:00:00Z';
+  const upload='https://images.example/api/v1/images/'+'1'.repeat(64)+'.jpg';
+  const state={events:[{...show(name,date),image:upload}],cancelledEvents:[]};
+  const home=await render({at,state,frontMode:true,live:snapshot});
+  assert.ok(home.today.includes(upload) && home.html.includes(upload));
+  assert.doesNotMatch(home.today,/the-alternatives.webp/);
+  const unknown=await render({at,live:[{...show('The Alternatives Tribute',date),image:'assets/unique.jpg'}]});
+  assert.match(unknown.html,/assets\/unique.jpg/);
+  assert.doesNotMatch(unknown.html,/the-alternatives.webp/);
 });

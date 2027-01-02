@@ -195,6 +195,56 @@ const Performers = (() => {
     for (const name of [artist.name, ...(artist.aliases || [])]) byName.set(key(name), artist);
   }
 
+  // Exact identities, never a fuzzy match against another tribute act. X/Y are
+  // CSS focal points. Keep groups together when a thumbnail is narrower than the band.
+  const photos = new Map([
+    // Grapevine Rocks Live, Gary's Rock Run, DbNA6WHtFmB, and GRL's Jackie Don Loe archive.
+    ['the alternatives', ['bill/the-alternatives.webp', 50, 37, 'stage']],
+    ['jackie don loe', ['bill/jackie-don-loe.webp', 50, 32, 'guitar']],
+    // https://chicagotributeband.com/wp-content/uploads/waco05102024-scaled.jpg
+    ['chicago tribute authority', ['bill/chicago-tribute-authority.jpg', 50, 64, 'wide']],
+    // http://www.escaperocks.com/images/13_esc_lc.jpg
+    ['escape', ['bill/escape.jpg', 36, 50, 'wide']],
+    // Other return bookings in the GRL and restaurant photo archives.
+    ['incognito', ['bill/incognito.webp', 50, 30]],
+    ['byron haynie', ['artist-byron-haynie.jpg', 50, 9]],
+    ['jade nickol', ['artist-jade-nickol.jpg', 50, 50]],
+    ['james hinds band', ['artist-james-hinds-band.jpg', 50, 20]],
+    ['jason elmore', ['artist-jason-elmore.webp', 50, 50]],
+    ['jordan whitmore', ['artist-jordan-whitmore.webp', 50, 10]],
+    ['mad world', ['artist-mad-world.webp', 50, 50, 'wide']],
+    ['michael king band', ['artist-michael-king-band.jpg', 50, 20]],
+    ['trinity river ramblers', ['artist-trinity-river-ramblers.webp', 50, 72, 'wide']],
+    ['zoe cimino band', ['calendar-zoe-cimino-band.webp', 50, 5]],
+    ['shaken not stirred', ['calendar-shaken-not-stirred.jpg', 50, 50]],
+    ['honkytwang', ['calendar-honkytwang.jpg', 50, 0]],
+    ['texas flood', ['texas-flood-enhanced-artwork.webp', 50, 95, 'wide']],
+    // Photographs in the restaurant's own event listings.
+    ['david carr jr', ['calendar-david-carr-jr.jpg', 50, 4]],
+    ['zuriel merek', ['calendar-5804.avif', 50, 14]],
+    ['jet poets', ['calendar-5805.jpg', 50, 33, 'wide']],
+    ['the brad thompson band', ['calendar-5807.webp', 50, 1]],
+    ['jerry don branch', ['calendar-5812.jpeg', 50, 4]],
+    ['cherry bomb', ['cherry-bomb-stage-lights.png', 50, 50, 'wide']],
+  ]);
+
+  const photoAliases = new Map([
+    ['jackie don loe band', 'jackie don loe'],
+    ['cherry bomb texas', 'cherry bomb']
+  ]);
+  const reviewedPhotos = [...new Set([...photos.values()].map(([file]) => 'assets/' + file))];
+
+  // Shared with the scheduled preview. Use exact artist names and confirmed
+  // aliases so separate acts on a joint bill never inherit each other's photo.
+  function photoFor(name) {
+    const normalized = key(name).normalize('NFD').replace(/[\u0300-\u036f.]/g, '');
+    const canonical = photoAliases.get(normalized) || key(byName.get(normalized)?.name || normalized);
+    const asset = photos.get(canonical);
+    if (!asset) return null;
+    const [file, x, y, frame = 'standard'] = asset;
+    return {file: 'assets/' + file, position: x + '% ' + y + '%', frame};
+  }
+
   function webLink(value) {
     try {
       const url = new URL(value);
@@ -286,7 +336,7 @@ const Performers = (() => {
     return `<div class="performer-list">${profiles.map(profile).join('')}</div>`;
   }
 
-  return {profilesFor, render};
+  return {profilesFor, render, photoFor, reviewedPhotos};
 })();
 if (typeof window !== 'undefined') window.Performers = Performers;
 if (typeof module !== 'undefined' && module.exports) module.exports = Performers;

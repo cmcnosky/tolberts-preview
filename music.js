@@ -256,30 +256,54 @@
     history[mode]({}, '', url);
   }
 
-  function setImageFallback(image, event) {
-    function useArtwork(src, alt) {
-      event.image = src;
-      event.imageAlt = alt;
-      image.alt = alt;
-      const fullImageLink = image.closest('.detail-image-link');
-      if (fullImageLink) fullImageLink.href = src;
-      image.src = src;
+  const room = {src: 'assets/tolberts-dining-room-stage.jpg', alt: 'The dining room and stage at Tolbert’s'};
+  function artworkFor(event) {
+    const photo = window.Performers?.photoFor?.(event.name);
+    const src = event.image || 'assets/stage.webp';
+    const uploaded = /^(?:shared:|data:image[/]|blob:)|[/]api[/]v1[/]images[/]/.test(src);
+    if (photo && !uploaded) {
+      return {src: photo.file, alt: event.name, frame: photo.frame, position: photo.position};
     }
-
-    const useStagePhoto = () => useArtwork('assets/stage.webp', 'Live music at Tolbert’s');
-    image.addEventListener('error', () => {
-      const saved = !sharedScheduleActive && packagedArt.find(item =>
-        item.date === event.date && item.name === event.name
-      );
-      if (saved?.image?.startsWith('assets/calendar-') && saved.image !== image.getAttribute('src')) {
-        image.addEventListener('error', useStagePhoto, {once: true});
-        useArtwork(saved.image, saved.imageAlt);
-      } else {
-        useStagePhoto();
-      }
-    }, {once: true});
+    return {src, alt: event.imageAlt || (src === 'assets/stage.webp' ? room.alt : event.name)};
   }
 
+  function artworkAttributes(art) {
+    const focal = art.frame ? ' data-performer-photo="' + art.frame + '" style="--act-position:' + art.position + '"' : '';
+    return 'src="' + esc(art.src) + '" alt="' + esc(art.alt) + '"' + focal;
+  }
+
+  function setImageFallback(image, event) {
+    const saved = !sharedScheduleActive && packagedArt.find(item =>
+      item.date === event.date && item.name === event.name
+    );
+    const photo = window.Performers?.photoFor?.(event.name);
+    const options = [];
+    // A failed upload can use the reviewed photograph. Never fall back to
+    // the old logo when a reviewed photo fails, or change stored event data.
+    if (photo) options.push({src: photo.file, alt: event.name, ...photo});
+    else if (saved?.image?.startsWith('assets/calendar-')) {
+      options.push({src: saved.image, alt: saved.imageAlt || event.name});
+    }
+    options.push(room);
+    function next() {
+      const art = options.shift();
+      if (!art) return;
+      if (art.src === image.getAttribute('src')) return next();
+      image.alt = art.alt;
+      if (art.frame) {
+        image.dataset.performerPhoto = art.frame;
+        image.style.setProperty('--act-position', art.position);
+      } else {
+        delete image.dataset.performerPhoto;
+        image.style.removeProperty('--act-position');
+      }
+      const fullImageLink = image.closest('.detail-image-link');
+      if (fullImageLink) fullImageLink.href = art.src;
+      if (options.length) image.addEventListener('error', next, {once: true});
+      image.src = art.src;
+    }
+    image.addEventListener('error', next, {once: true});
+  }
   function monthLabel(date) {
     return new Intl.DateTimeFormat('en-US', {month: 'short', timeZone: 'UTC'})
       .format(new Date(`${date}T12:00:00Z`))
@@ -479,15 +503,14 @@
       }
       const state = ended ? 'Scheduled set ended' : phase === 'live' ? 'Scheduled now · View details ↓' : 'Later today · View details ↓';
       const href = ended ? previewLink('music.html') : previewLink(MusicModel.shareUrl(event, location.href));
-      const image = event.image || 'assets/stage.webp';
-      const alt = event.image ? (event.imageAlt || `Promotional image for ${event.name}`) : 'The Tolbert’s stage';
+      const art = artworkFor(event);
       if (frontMode) {
         const bill = splitBill(event.name);
         const support = bill.support ? `<span>with ${esc(bill.support)}</span>` : '';
         const longBill = bill.primary.length > 12 || bill.primary.split(/\s+/).some(word => word.length > 10);
-        return `<article class="front-act${longBill ? ' long-bill' : ''}" data-event="${esc(key)}"><img class="today-artist-photo" src="${esc(image)}" alt="${esc(alt)}" width="900" height="900"><div class="today-artist-copy"><h2 class="today-artist-name">${esc(bill.primary)}${support}</h2><div class="front-set"><span class="today-artist-time" aria-label="${esc(event.start)} to ${esc(event.end)} Central"><span aria-hidden="true">${esc(compactSetTime(event.start, event.end))}</span></span><span class="today-artist-genre">${esc(event.genre || 'Live music')}</span></div><div class="front-bill-actions">${frontEventAction(event, phase)}<a class="front-call-action" href="${esc(previewPhoneHref)}">Call for a table <span aria-hidden="true">↗</span></a></div></div></article>`;
+        return `<article class="front-act${longBill ? ' long-bill' : ''}" data-event="${esc(key)}"><img class="today-artist-photo" ${artworkAttributes(art)} width="900" height="900"><div class="today-artist-copy"><h2 class="today-artist-name">${esc(bill.primary)}${support}</h2><div class="front-set"><span class="today-artist-time" aria-label="${esc(event.start)} to ${esc(event.end)} Central"><span aria-hidden="true">${esc(compactSetTime(event.start, event.end))}</span></span><span class="today-artist-genre">${esc(event.genre || 'Live music')}</span></div><div class="front-bill-actions">${frontEventAction(event, phase)}<a class="front-call-action" href="${esc(previewPhoneHref)}">Call for a table <span aria-hidden="true">↗</span></a></div></div></article>`;
       }
-      return `<a class="today-artist" data-event="${esc(key)}" data-phase="${phase}" href="${esc(href)}" aria-expanded="false" aria-label="${esc(event.name)}, ${esc(event.start)} to ${esc(event.end)} Central. ${ended ? 'Scheduled set ended. View upcoming shows.' : 'Show details.'}"><img class="today-artist-photo" src="${esc(image)}" alt="${esc(alt)}" width="80" height="80"><span class="today-artist-copy"><span class="today-card-label">Playing today</span><strong class="today-artist-name">${esc(event.name)}</strong><span class="today-artist-time">${esc(event.start)}–${esc(event.end)} <span>Central</span></span><span class="today-artist-state">${esc(state)}</span></span></a>`;
+      return `<a class="today-artist" data-event="${esc(key)}" data-phase="${phase}" href="${esc(href)}" aria-expanded="false" aria-label="${esc(event.name)}, ${esc(event.start)} to ${esc(event.end)} Central. ${ended ? 'Scheduled set ended. View upcoming shows.' : 'Show details.'}"><img class="today-artist-photo" ${artworkAttributes(art)} width="80" height="80"><span class="today-artist-copy"><span class="today-card-label">Playing today</span><strong class="today-artist-name">${esc(event.name)}</strong><span class="today-artist-time">${esc(event.start)}–${esc(event.end)} <span>Central</span></span><span class="today-artist-state">${esc(state)}</span></span></a>`;
     }).join('');
     $$('.today-artist-photo', list).forEach((image, index) => setImageFallback(image, artists[index]));
   }
@@ -550,8 +573,7 @@
     const gridMarkup = visible.length ? visible.map(event => {
       const key = MusicModel.eventKey(event);
       const link = previewLink(MusicModel.shareUrl(event, location.href));
-      const image = event.image || 'assets/stage.webp';
-      const imageAlt = event.imageAlt || `${event.name} — promotional image`;
+      const art = artworkFor(event);
       const phase = MusicModel.eventPhase(event, now);
       const timing = phase === 'live'
         ? '<span class="show-state show-state-live">Scheduled now</span>'
@@ -561,7 +583,7 @@
       const genre = event.genre && event.genre.trim().toLowerCase() !== 'live music'
         ? `<p class="genre">${esc(event.genre)}</p>`
         : '';
-      return `<article class="show-card"><div class="show-image"><img src="${esc(image)}" width="900" height="560" alt="${esc(imageAlt)}" loading="lazy"></div><time class="show-date" datetime="${esc(event.date)}"><span>${monthLabel(event.date)}</span><strong>${Number(event.date.slice(8))}</strong><span class="show-weekday">${new Intl.DateTimeFormat('en-US', {weekday: 'short', timeZone: 'UTC'}).format(new Date(`${event.date}T12:00:00Z`))}</span></time><div class="show-copy"><h3>${esc(event.name)}</h3><p class="show-time">${esc(event.start)}–${esc(event.end)}${fullPage ? ' Central' : ''}</p>${genre}${timing}</div><a class="show-detail" data-event="${esc(key)}" href="${esc(link)}" aria-expanded="false" aria-label="Show details for ${esc(event.name)}">Details <span aria-hidden="true">↓</span></a></article>`;
+      return `<article class="show-card"><div class="show-image"><img ${artworkAttributes(art)} width="900" height="560" loading="lazy"></div><time class="show-date" datetime="${esc(event.date)}"><span>${monthLabel(event.date)}</span><strong>${Number(event.date.slice(8))}</strong><span class="show-weekday">${new Intl.DateTimeFormat('en-US', {weekday: 'short', timeZone: 'UTC'}).format(new Date(`${event.date}T12:00:00Z`))}</span></time><div class="show-copy"><h3>${esc(event.name)}</h3><p class="show-time">${esc(event.start)}–${esc(event.end)}${fullPage ? ' Central' : ''}</p>${genre}${timing}</div><a class="show-detail" data-event="${esc(key)}" href="${esc(link)}" aria-expanded="false" aria-label="Show details for ${esc(event.name)}">Details <span aria-hidden="true">↓</span></a></article>`;
     }).join('') : `<div class="no-results"><p>${emptyMessage}</p>${hasFilters ? '<button type="button" class="reset-shows" data-reset-shows>Clear filters</button>' : ''}${unavailableAction}</div>`;
     const gridChanged = gridMarkup !== lastGridMarkup;
     if (gridChanged) {
@@ -732,8 +754,7 @@
 
     removeExpandedRegion();
     const share = previewLink(MusicModel.shareUrl(event, location.href));
-    const image = event.image || 'assets/stage.webp';
-    const imageAlt = event.imageAlt || `${event.name} — promotional image`;
+    const art = artworkFor(event);
     const fallbackChecked = cachedChecked
       ? new Intl.DateTimeFormat('en-US', {timeZone: MusicModel.CHICAGO, month: 'long', day: 'numeric', year: 'numeric'}).format(cachedChecked)
       : savedChecked;
@@ -770,7 +791,7 @@
     region.setAttribute('aria-labelledby', titleId);
     region.innerHTML = `<div class="show-expansion-bar"><span>Show details</span><button type="button" class="close-show-details" aria-label="Close show details">Close <span aria-hidden="true">×</span></button></div>
       <div class="detail-layout">
-        <figure class="detail-art"><a class="detail-image-link" href="${esc(image)}" target="_blank" rel="noopener" aria-label="Open full-size image for ${esc(event.name)}"><img class="detail-image" src="${esc(image)}" alt="${esc(imageAlt)}"><span>Full image ↗</span></a></figure>
+        <figure class="detail-art"><a class="detail-image-link" href="${esc(art.src)}" target="_blank" rel="noopener" aria-label="Open full-size image for ${esc(event.name)}"><img class="detail-image" ${artworkAttributes(art)}><span>Full image ↗</span></a></figure>
         <div class="detail-heading">${timing}<p class="detail-genre">${esc(event.genre || 'Live music')}</p><h2 id="${titleId}">${esc(event.name)}</h2>
           <div class="detail-meta"><strong>${esc(MusicModel.displayDate(event.date, {long: true, year: true}))}</strong><span>${esc(event.start)}–${esc(event.end)} <small>Central</small></span></div>
         </div>

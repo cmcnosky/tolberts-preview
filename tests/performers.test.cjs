@@ -112,3 +112,18 @@ test('Editor-supplied links use the actual host and keep other websites unbrande
     assert.doesNotMatch(html, /data-platform|platform-mark/);
   }
 });
+
+test('the bill and daily renderer share exact photo identities, approved aliases and usable framing',()=>{
+  const {photoFor,reviewedPhotos}=require('../performers.js');
+  const daily=require('../scripts/daily-bill.cjs');
+  assert.equal(daily.reviewedPhotos,reviewedPhotos);
+  assert.ok(reviewedPhotos.length>=23);
+  assert.deepEqual(photoFor('Tommy Katona and Texas Flood'),photoFor('Texas Flood'));
+  assert.deepEqual(photoFor('Jackie Don Loe Band'),photoFor('Jackie Don Loe'));
+  assert.deepEqual(photoFor('Zoe Cimino Band'),photoFor('Zoë Cimino Band'));
+  assert.equal(photoFor('Dávid  Carr Jr.').file,'assets/calendar-david-carr-jr.jpg');
+  assert.equal(photoFor('Unrelated Escape Band'),null);
+  assert.equal(photoFor('The Alternatives').file,'assets/bill/the-alternatives.webp');
+  assert.equal(photoFor('Escape').frame,'wide');
+  assert.equal(photoFor('Chicago Tribute Authority').frame,'wide');
+});

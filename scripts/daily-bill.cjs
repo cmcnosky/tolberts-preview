@@ -6,41 +6,7 @@ const music=require('../music-model.js');
 const root=path.join(__dirname,'..');
 const service=fs.readFileSync(path.join(root,'shared-api.js'),'utf8').match(/const base = '([^']+)'/)[1];
 
-// Exact identities, never a fuzzy match against another tribute act. X/Y are
-// CSS object-position percentages, reviewed at the 3:2 size in the card.
-const photos=new Map([
-  // Grapevine Rocks Live, Gary's Rock Run, DbNA6WHtFmB, and GRL's Jackie Don Loe archive.
-  ['the alternatives',['bill/the-alternatives.webp',50,37]],
-  ['jackie don loe band',['bill/jackie-don-loe.webp',50,32]],
-  ['jackie don loe',['bill/jackie-don-loe.webp',50,32]],
-  // https://chicagotributeband.com/wp-content/uploads/waco05102024-scaled.jpg
-  ['chicago tribute authority',['bill/chicago-tribute-authority.jpg',50,64]],
-  // http://www.escaperocks.com/images/13_esc_lc.jpg
-  ['escape',['bill/escape.jpg',36,50]],
-  // Other return bookings in the GRL and restaurant photo archives.
-  ['incognito',['bill/incognito.webp',50,30]],
-  ['byron haynie',['artist-byron-haynie.jpg',50,9]],
-  ['jade nickol',['artist-jade-nickol.jpg',50,50]],
-  ['james hinds band',['artist-james-hinds-band.jpg',50,20]],
-  ['jason elmore',['artist-jason-elmore.webp',50,50]],
-  ['jordan whitmore',['artist-jordan-whitmore.webp',50,10]],
-  ['mad world',['artist-mad-world.webp',50,50]],
-  ['michael king band',['artist-michael-king-band.jpg',50,20]],
-  ['trinity river ramblers',['artist-trinity-river-ramblers.webp',50,72]],
-  ['zoe cimino band',['calendar-zoe-cimino-band.webp',50,5]],
-  ['shaken not stirred',['calendar-shaken-not-stirred.jpg',50,50]],
-  ['honkytwang',['calendar-honkytwang.jpg',50,0]],
-  ['texas flood',['texas-flood-enhanced-artwork.webp',50,95]],
-  ['tommy katona & texas flood',['texas-flood-enhanced-artwork.webp',50,95]],
-  // Photographs in the restaurant's own event listings.
-  ['david carr jr',['calendar-david-carr-jr.jpg',50,4]],
-  ['zuriel merek',['calendar-5804.avif',50,14]],
-  ['jet poets',['calendar-5805.jpg',50,33]],
-  ['the brad thompson band',['calendar-5807.webp',50,1]],
-  ['jerry don branch',['calendar-5812.jpeg',50,4]],
-  ['cherry bomb',['cherry-bomb-stage-lights.png',50,50]],
-  ['cherry bomb texas',['cherry-bomb-stage-lights.png',50,50]]
-]);
+const {photoFor, reviewedPhotos}=require('../performers.js');
 const key=s=>music.normalizeText(s).replace(/\./g,'').replace(/\s+/g,' ').trim();
 function toClock(value) {
   if(/^([01]\d|2[0-3]):[0-5]\d$/.test(value)) return calendar.clockValue(value);
@@ -121,13 +87,13 @@ async function load(){
   return choose(feed,published);
 }
 async function candidate(browser,event) {
-  const reviewed=photos.get(key(event.name));
+  const reviewed=photoFor(event.name);
   const id=String(event.image||'').match(/^shared:([a-f0-9]{64}\.(?:webp|png|jpg))$/);
   const remote=id ? service+'/api/v1/images/'+id[1] : calendar.officialImage(event.image);
   const local=/^assets\/[\w-]+\.(?:jpe?g|png|webp|avif)$/i.test(event.image) && event.image!=='assets/stage.webp';
   const candidates=[
     ...(id?[{url:remote}]:[]),
-    ...(reviewed?[{file:'assets/'+reviewed[0],position:reviewed[1]+'% '+reviewed[2]+'%',verified:true}]:[]),
+    ...(reviewed?[{...reviewed,verified:true}]:[]),
     ...(remote&&!id?[{url:remote}]:[]),
     ...(local?[{file:event.image}]:[])
   ];
@@ -173,5 +139,4 @@ async function prepare(browser,event){
   const date=new Intl.DateTimeFormat('en-US',{timeZone:music.CHICAGO,month:'short',day:'numeric'}).format(music.eventStart(event));
   return {...photo,name:event.name.trim(),date,time:event.start.replace(':00','').toUpperCase()};
 }
-const reviewedPhotos=[...new Set([...photos.values()].map(([file])=>'assets/'+file))];
 module.exports={service,choose,load,prepare,fromGuide,reviewedPhotos};

@@ -171,3 +171,78 @@ html:not([data-touch-input]) .performer-link:hover .platform-mark,
   .show-expansion .detail-layout > .performer-list { grid-column: 1; }
   .show-expansion .detail-layout:has(.performer-list) > .detail-information { grid-column: 2; grid-row: 2; }
 }
+
+/* Curated photography only. Posters and editor-supplied art stay uncropped. */
+body.front-page #playing-today .front-act img.today-artist-photo[data-performer-photo],
+body.front-page #music #show-grid .show-card .show-image img[data-performer-photo],
+body.music-page #show-grid .show-card .show-image img[data-performer-photo] {
+  object-fit: cover;
+  object-position: var(--site-focus, var(--act-position, center));
+}
+
+@media (min-width: 761px) {
+  body.front-page #playing-today .front-act:has(> [data-performer-photo]) {
+    grid-template-columns: minmax(0, 1fr) clamp(140px, 38%, 375px);
+    align-items: center;
+  }
+  body.front-page #playing-today .front-act img.today-artist-photo[data-performer-photo] {
+    min-height: 118px;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    align-self: center;
+  }
+}
+@media (min-width: 1100px) {
+  body.music-page #show-grid .show-card:has([data-performer-photo]):not(:has(.show-expansion)) {
+    grid-template-columns: 50px clamp(148px, 13vw, 204px) minmax(0,1fr);
+  }
+  body.music-page #show-grid .show-card:where(:not(:has(.show-expansion))) .show-image:has([data-performer-photo]) {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+  }
+}
+/* Leave room for both ends of the stage in landscape group photographs. */
+body.music-page #show-grid .show-card .show-image:has(img[data-performer-photo="wide"]),
+body.front-page #music #show-grid .show-card .show-image:has([data-performer-photo="wide"]) {
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 3 / 2;
+}
+@media (max-width: 760px) {
+  /* In WebKit, percentage heights include the calendar status row. Let the
+     grid stretch the photo only alongside the artist and their actions. */
+  body.front-page #playing-today .front-act img.today-artist-photo[data-performer-photo] {
+    height: auto;
+    min-height: 0;
+    align-self: stretch;
+    contain: size;
+  }
+  body.front-page #playing-today .front-act img.today-artist-photo[data-performer-photo="wide"] {
+    aspect-ratio: 3 / 2;
+    align-self: center;
+  }
+}
+
+/* The guitar sits lower than the face on this portrait. */
+img[data-performer-photo="guitar"] { --site-focus: 50% 42%; }
+img[data-performer-photo="stage"] { --site-focus: 50% 40%; }
+@media (min-width: 761px) and (max-width: 959px) {
+  body.front-page #playing-today .front-act:has(> [data-performer-photo]) {
+    grid-template-columns: minmax(0,1fr) 35%;
+    column-gap: 9px;
+  }
+  body.front-page #playing-today .front-act:has(> [data-performer-photo]) .today-artist-name {
+    font-size: clamp(1.65rem, 3.85vw, 2.125rem);
+  }
+  body.front-page #playing-today .front-act:has(> [data-performer-photo]) .front-bill-actions { gap: 0 9px; }
+  body.front-page #playing-today .front-act:has(> [data-performer-photo]) .front-bill-actions a { font-size: 15px; }
+}
+@media (min-width: 1360px) {
+  body.front-page #playing-today .front-act:only-child:has(> [data-performer-photo]) {
+    grid-template-columns: minmax(0,1fr) min(43%, 420px);
+  }
+  body.front-page #playing-today .front-act:only-child img.today-artist-photo[data-performer-photo]:not([data-performer-photo="wide"]) {
+    min-height: clamp(220px, 17vw, 302px);
+  }
+}
