@@ -77,6 +77,56 @@ body.front-page .front-dish .front-action:focus-visible {outline:3px solid #281a
   body.front-page .front-stage .front-act .front-bill-actions a >span {display:none}
 }
 
+@media (min-width: 360px) and (max-width: 374px) {
+  body.front-page #playing-today .front-bill-actions a.today-artist-action:first-child {
+    padding-inline: 5px;
+    gap: .25em;
+  }
+}
+
+/* Tonight's ticket. The light follows the offset shadow, leaving the gold face intact. */
+@media (forced-colors: none) {
+  #playing-today .today-artist-action { position: relative; }
+  body.front-page #playing-today .today-artist-action > span {
+    display: inline-block;
+    position: static;
+    font-size: 1.16em;
+    line-height: 1;
+    --arrow-light: #ff7b0a;
+    --arrow-halo: 0 0 2px #ff5700, 0 0 5px #ff5900, 0 0 9px #ff6000;
+    color: var(--arrow-light);
+    text-shadow: var(--arrow-halo);
+    -webkit-text-stroke: .105em #622205;
+    paint-order: stroke fill;
+  }
+  #playing-today .today-artist-action > span::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    inset: 3px -4px -4px 3px;
+    border-right: 3px solid var(--action-green);
+    border-bottom: 3px solid var(--action-green);
+    filter: drop-shadow(0 0 1px #a2ff40) drop-shadow(0 0 3px #68ff04) drop-shadow(0 0 6px #64ff008c);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    #playing-today .today-artist-action > span { animation: ticket-arrow 3s ease-in-out infinite; }
+    #playing-today .today-artist-action > span::after { animation: order-pulse 3s ease-in-out infinite; }
+    @keyframes ticket-arrow {
+      0%, 5%, 95%, 100% { color: var(--arrow-light); text-shadow: var(--arrow-halo); }
+      45%, 55% { color: #271b12; text-shadow: none; }
+    }
+  }
+  @layer interactions {
+    #playing-today .today-artist-action:is(:focus-visible,:active,[data-touch-press],:hover:where(html:not([data-touch-input]) *)) > span {
+      color: var(--arrow-light) !important;
+      text-shadow: var(--arrow-halo) !important;
+    }
+    #playing-today .today-artist-action:is(:focus-visible,:active,[data-touch-press],:hover:where(html:not([data-touch-input]) *)) > span::after {
+      opacity: 1 !important;
+    }
+  }
+}
+
 /* Menu selections use the same warm stock as the full menu. */
 body.parlor-skin #menu {
   padding:26px var(--house-gutter) 24px;
