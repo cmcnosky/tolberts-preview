@@ -100,7 +100,7 @@ test('Franklin and Main use the same clock on the storefront and its animated pr
   for (const file of ['index.html','scripts/main-share-card.html']){
     const html=fs.readFileSync(path.join(dir,'../..',file),'utf8');
     assert.match(html,/href="(?:\.\.\/)?street-names\.css\?v=\d+"/);
-    assert.match(html,/street-names-v2\.webp" x="919" y="671" width="360" height="234" class="street-names"/);
+    assert.match(html,/street-names-v3\.webp" x="919" y="671" width="360" height="234" class="street-names"/);
     assert.doesNotMatch(html,/franklin-mural-v1|class="wall-corner"/);
     assert.match(html,/class="wall-yucca"[^>]+mask="url\(#lower-wall\)"/);
     assert.match(html,/class="wall-grain"[^>]+mask="url\(#vine-stucco\)"/);
@@ -111,7 +111,7 @@ test('Franklin and Main use the same clock on the storefront and its animated pr
 });
 
 for(const phase of ['day','twilight','night']){
-  test(phase+' clip pulses both street names from green to paint and back without a seam', t=>{
+  test(phase+' clip pulses both orange street names and green rims back to paint and back without a seam', t=>{
     if(spawnSync(ffmpeg,['-version']).error?.code==='ENOENT') return t.skip('Needs FFMPEG');
     const stride=800*582*3;
     const frames=execFileSync(ffmpeg,['-v','error','-i',path.join(dir,phase+'.mp4'),'-vf',
@@ -127,17 +127,32 @@ for(const phase of ['day','twilight','night']){
         for(let u=x;u<x+w;u++)for(let v=y;v<y+h;v++)sum+=frames[frame*stride+(v*800+u)*3+c];
         return sum/(w*h);
       };
-      if(name.endsWith('rim')){
-        const [lit,mid,dim,repeat,last]=[0,1,2,3,4].map(i=>mean(i,0));
-        assert.ok(lit>mean(0,1)+85 && mean(0,1)>mean(0,2)+30, name+' glows orange');
-        assert.ok(lit>mid+20 && mid>dim+20, name+' dims with the name');
-        assert.ok(Math.abs(lit-repeat)<9 && Math.abs(lit-last)<9, name+' pulse loops');
-        continue;
-      }
-      const [lit,mid,dim,repeat,last]=[0,1,2,3,4].map(i=>mean(i,1));
-      assert.ok(lit>mean(0,0)+60 && lit>mean(0,2)+40,name+' glows green');
-      assert.ok(lit>mid+30 && mid>dim+30,name+' visibly dims');
+      const green = name.endsWith('rim');
+      const [lit,mid,dim,repeat,last]=[0,1,2,3,4].map(i=>mean(i,green?1:0));
+      if (green) assert.ok(lit>mean(0,0)+40 && lit>mean(0,2)+80, name+' glows green');
+      else assert.ok(lit>mean(0,1)+85 && mean(0,1)>mean(0,2)+30, name+' glows orange');
+      assert.ok(lit>mid+20 && mid>dim+20,name+' visibly dims');
       assert.ok(Math.abs(lit-repeat)<9 && Math.abs(lit-last)<9,name+' pulse loops');
     }
+  });
+
+  test(phase+' yucca glows gently over five seconds without lighting the grapes', t=>{
+    if(spawnSync(ffmpeg,['-version']).error?.code==='ENOENT') return t.skip('Needs FFMPEG');
+    const stride=800*582*3;
+    const frames=execFileSync(ffmpeg,['-v','error','-i',path.join(dir,phase+'.mp4'),'-vf',
+      "select='eq(n,0)+eq(n,20)+eq(n,40)+eq(n,80)+eq(n,239)'",'-fps_mode','passthrough',
+      '-pix_fmt','rgb24','-f','rawvideo','-'],{maxBuffer:stride*6});
+    const greens=(x,y,w,h)=>[0,1,2,3,4].map(n=>{
+      let sum=0;
+      for(let u=x;u<x+w;u++)for(let v=y;v<y+h;v++)sum+=frames[n*stride+(v*800+u)*3+1];
+      return sum/(w*h);
+    });
+    for(const area of [[289,348,41,61],[356,348,27,60]]){
+      const [peak,mid,low,repeat,last]=greens(...area);
+      assert.ok(peak-mid>2 && mid-low>2 && peak-low<23,'small rhythmic change across the leaves');
+      assert.ok(Math.abs(peak-repeat)<3 && Math.abs(peak-last)<3,'smooth five-second loop');
+    }
+    const vine=greens(237,352,22,73);
+    assert.ok(Math.max(...vine)-Math.min(...vine)<1.5,'vine stays still');
   });
 }

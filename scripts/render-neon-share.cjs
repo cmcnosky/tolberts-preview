@@ -39,7 +39,7 @@ async function scene(browser, phase, dpr) {
     brand.removeAttribute('data-neon-managed');
     brand.removeAttribute('data-lit');
     const animations = document.getAnimations();
-    if(animations.length!==5 || !animations.some(a=>a.animationName==='street-pulse')) throw Error('Check the live logo and Order Online animations');
+    if(animations.length!==6 || !animations.some(a=>a.animationName==='yucca-breathe') || !animations.some(a=>a.animationName==='street-pulse')) throw Error('Check the live logo and Order Online animations');
     // Capture each component on its own clock. All loops meet at the lit state.
     for(const a of animations) a.pause();
     window.draw = t=>{

@@ -113,7 +113,7 @@
     /* Stills use the illuminated state. The movie samples the live site's CSS. */
     .cover .header .order-link, .cover .header .order-link::after { animation-play-state: paused; }
   </style>
-<link rel="stylesheet" href="../street-names.css?v=1">
+<link rel="stylesheet" href="../street-names.css?v=3">
 </head>
 <body>
   <!-- Cherry Bomb Texas live performance photo from the band's gallery at
@@ -177,6 +177,15 @@
               <path d="M663 390L856 385L1007 374L1061 313L1135 255L1328 265V892L1258 883L1206 1009L1182 992L1220 873L1130 824L1095 873L988 897L906 885L869 785L875 695L830 667L809 622L720 588L678 627Z"/>
             </g>
           </mask>
+          <!-- Light follows the bright leaf blades. The plant stays still. -->
+          <mask id="yucca-crown" maskUnits="userSpaceOnUse" x="805" y="960" width="480" height="530">
+            <path fill="white" filter="url(#wall-edge)" d="M870 1190 Q908 1042 988 1036 Q1054 1021 1108 1070 Q1209 1010 1265 1082 L1300 1203 L1253 1309 L1174 1335 L1130 1388 L1030 1426 Q922 1369 884 1276Z"/>
+          </mask>
+          <filter id="leaf-light" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" x="801" y="947" width="530" height="549">
+            <feColorMatrix type="matrix" values="0 0 0 0 .83  0 0 0 0 1  0 0 0 0 .35  .38 1.16 .08 0 -.28" result="leaf"/>
+            <feGaussianBlur stdDeviation="7" result="aura"/>
+            <feMerge><feMergeNode in="aura"/><feMergeNode in="leaf"/></feMerge>
+          </filter>
           <radialGradient id="mural-shade" cx="0" cy="0" r="1.12">
             <stop stop-color="#ffad49" stop-opacity=".18"/>
             <stop offset=".42" stop-color="#321f18" stop-opacity=".32"/>
@@ -197,10 +206,13 @@
                 <use href="#mural-oak" style="filter:brightness(.86) contrast(1.24) sepia(.09)"/>
               </g>
             </g>
-            <image class="wall-yucca" href="../assets/franklin-yucca-v1.webp" x="720" y="865" width="557" height="690" preserveAspectRatio="none" mask="url(#lower-wall)"/>
+            <image class="wall-yucca" id="yucca-source" href="../assets/franklin-yucca-v1.webp" x="720" y="865" width="557" height="690" preserveAspectRatio="none" mask="url(#lower-wall)"/>
             <image class="wall-grain" href="../assets/main-street-daylight-aligned.webp" width="1277" height="1555" mask="url(#vine-stucco)" style="mix-blend-mode:soft-light;filter:grayscale(1) brightness(.76) contrast(2.6);opacity:.40"/>
           </g>
           <path fill="url(#mural-shade)" d="M712 198 H1278 V1560 H712 Z" style="opacity:calc(.35 * var(--twilight,0) + var(--night,0) - .35 * var(--twilight,0) * var(--night,0))"/>
+          <g class="yucca-light" mask="url(#yucca-crown)">
+            <use href="#yucca-source" filter="url(#leaf-light)"/>
+          </g>
         </g>
       </g><!-- end mural -->
       </svg>
@@ -211,7 +223,7 @@
         </g>
         <image href="../assets/hanging-sign-tubes-v8.webp" x="20" y="748" width="196" height="116"/>
         <image href="../assets/window-sign-tubes-v7.webp" x="388" y="1230" width="98" height="100"/>
-      <image href="../assets/street-names-v2.webp" x="919" y="671" width="360" height="234" class="street-names"/>
+      <image href="../assets/street-names-v3.webp" x="919" y="671" width="360" height="234" class="street-names"/>
       </svg>
     </div>
     <img class="photo chili" src="../assets/bowl-of-red-enhanced.webp" alt="The Bowl of Red with cheddar, onion, and a green pepper">

@@ -7,3 +7,13 @@
 @media (prefers-reduced-motion: no-preference) {
   .street-names { animation: street-pulse 2.5s ease-in-out infinite; }
 }
+
+/* Three slow swells per 15-second share loop. Reduced motion keeps a low, steady light. */
+@keyframes yucca-breathe {
+  0%, 100% { opacity: .19; }
+  50% { opacity: .012; }
+}
+.yucca-light { pointer-events: none; mix-blend-mode: screen; opacity: .085; }
+@media (prefers-reduced-motion: no-preference) {
+  .yucca-light { animation: yucca-breathe 5s ease-in-out infinite; }
+}
