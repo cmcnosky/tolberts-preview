@@ -71,7 +71,7 @@ test('Each photographed sign has its own light, region, and matching artwork dim
     for (const [i,[name,x,y,w,h]] of positions.entries()) {
       const attrs = Object.fromEntries([...pairs[i][1].matchAll(/(\w+)="([^"]+)"/g)].map(([,k,v]) => [k,v]));
       const artFile = attrs.href;
-      assert.equal(artFile, 'assets/' + name + '-tubes-v7.webp');
+      assert.equal(artFile, 'assets/' + name + (name === 'hanging-sign' ? '-tubes-v8.webp' : '-tubes-v7.webp'));
       assert.equal(attrs.filter, undefined, 'Do not blur the finished lighting twice');
       assert.deepEqual([+(attrs.x || 0), +(attrs.y || 0), +attrs.width, +attrs.height], [x,y,w,h]);
       // The browser fades lossless transparent layers. Nested SVG blurs
@@ -119,7 +119,7 @@ test('the After Dark panorama uses the hanging sign tube shapes and preserves th
   const artwork = fs.readFileSync(path.join(root,sign[1]),'utf8');
   assert.ok(artwork.includes('width="'+sign[2]+'" height="'+sign[3]+'"'));
   const tubes = text => text.match(/<g id="tubes">[\s\S]*?<\/g>/)[0];
-  const exterior = fs.readFileSync(path.join(root,'assets/hanging-sign-tubes-v7.svg'),'utf8');
+  const exterior = fs.readFileSync(path.join(root,'assets/hanging-sign-tubes-v8.svg'),'utf8');
   assert.equal(tubes(artwork),tubes(exterior));
   const css = fs.readFileSync(path.join(root,'after-dark.css'),'utf8');
   const motion = css.match(/@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\n\}/)[0];

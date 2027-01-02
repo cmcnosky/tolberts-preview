@@ -153,6 +153,17 @@
           <mask id="trunk" maskUnits="userSpaceOnUse" x="700" y="420" width="400" height="970">
             <path fill="white" filter="url(#wall-edge)" d="M681 435H1060L1031 812L982 1053L915 1160L831 1243L783 1307L690 1310Z"/>
           </mask>
+          <filter id="repair-edge" color-interpolation-filters="sRGB" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="22"/>
+          </filter>
+          <!-- Feather the repair into the damaged canopy and lower vine.
+               The sky, silhouette, trunk, yucca, wall and shadows stay photographic. -->
+          <mask id="paint-wear" maskUnits="userSpaceOnUse" x="700" y="190" width="600" height="1380">
+            <g filter="url(#repair-edge)" fill="white">
+              <path d="M663 390L856 385L1007 374L1061 313L1135 255L1328 265V892L1258 883L1206 1009L1182 992L1220 873L1130 824L1095 873L988 897L906 885L869 785L875 695L830 667L809 622L720 588L678 627Z"/>
+              <path d="M670 1230L780 1253L833 1221L864 1323L850 1448L657 1452Z"/>
+            </g>
+          </mask>
           <radialGradient id="mural-shade" cx="0" cy="0" r="1.12">
             <stop stop-color="#ffad49" stop-opacity=".18"/>
             <stop offset=".42" stop-color="#321f18" stop-opacity=".32"/>
@@ -160,13 +171,19 @@
           </radialGradient>
         </defs>
         <g clip-path="url(#south-wall)" mask="url(#base-edge)">
-          <g class="wall-paint" style="opacity:calc(.90 - .14 * var(--twilight,0) - .26 * var(--night,0) + .14 * var(--twilight,0) * var(--night,0))">
+          <g class="wall-paint" style="isolation:isolate;opacity:calc(.97 - .16 * var(--twilight,0) - .29 * var(--night,0) + .16 * var(--twilight,0) * var(--night,0))">
             <image class="wall-corner" href="../assets/franklin-tolberts.webp" width="1360" height="861" transform="matrix(3.46 .06 .003 2.715 -1554 -331.7)" style="filter:brightness(1.56) sepia(.46) contrast(.94)"/>
             <g mask="url(#trunk)">
-              <image class="wall-west" href="../assets/franklin-west-detail.webp" width="3024" height="4032" transform="matrix(.298 -.046 -.002 .331 106 72)" style="filter:saturate(.77) sepia(.095) brightness(1.17) contrast(.84)"/>
+              <image class="wall-west" href="../assets/franklin-west-detail.webp" width="3024" height="4032" transform="matrix(.298 -.046 -.002 .331 106 72)" style="filter:saturate(1.18) brightness(1.04) contrast(1.03) sepia(.13)"/>
             </g>
             <g mask="url(#unobstructed-wall)">
-              <image class="wall-oak" href="../assets/franklin-oak-grapevine.webp" width="875" height="1819" transform="matrix(.724 -.018 .004 .755 718 206)" style="filter:contrast(1.08) saturate(1.14) brightness(.95)"/>
+              <image id="mural-oak" class="wall-oak" href="../assets/franklin-oak-grapevine.webp" width="875" height="1819" transform="matrix(.724 -.018 .004 .755 718 206)" style="filter:contrast(1.15) saturate(1.4) brightness(.98)"/>
+            </g>
+            <g mask="url(#paint-wear)">
+              <image class="paint-repair" href="../assets/franklin-paint-restoration-v1.webp" x="722" y="211" width="555" height="1344" preserveAspectRatio="none" style="mix-blend-mode:darken;opacity:.97"/>
+              <g mask="url(#unobstructed-wall)" style="mix-blend-mode:darken;opacity:.53">
+                <use href="#mural-oak" style="filter:brightness(.86) contrast(1.24) sepia(.09)"/>
+              </g>
             </g>
           </g>
           <path fill="url(#mural-shade)" d="M712 198 H1278 V1560 H712 Z" style="opacity:calc(.35 * var(--twilight,0) + var(--night,0) - .35 * var(--twilight,0) * var(--night,0))"/>
@@ -178,9 +195,9 @@
           <image href="../assets/main-street-lamp-v8.svg" x="460" y="0" width="470" height="420" style="opacity:var(--lamp-power,0)"/>
           <image href="../assets/main-street-tubes-v7.webp" width="1277" height="1555"/>
         </g>
-        <image href="../assets/hanging-sign-tubes-v7.webp" x="20" y="748" width="196" height="116"/>
+        <image href="../assets/hanging-sign-tubes-v8.webp" x="20" y="748" width="196" height="116"/>
         <image href="../assets/window-sign-tubes-v7.webp" x="388" y="1230" width="98" height="100"/>
-      <image href="../assets/street-names-v1.webp" x="968" y="700" width="252" height="186" class="street-names"/>
+      <image href="../assets/street-names-v2.webp" x="919" y="671" width="360" height="234" class="street-names"/>
       </svg>
     </div>
     <img class="photo chili" src="../assets/bowl-of-red-enhanced.webp" alt="The Bowl of Red with cheddar, onion, and a green pepper">

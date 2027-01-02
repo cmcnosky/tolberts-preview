@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="234" viewBox="919 671 360 234">
+  <title>Green neon on Franklin and Main with orange trim on both signs</title>
+  <defs>
+    <!-- Traced on the 4x detail at (980,714). The lower blade cuts across the last two letters above it. -->
+    <g id="letters" transform="translate(980 714) scale(.25)" fill-rule="evenodd" stroke-linejoin="round">
+      <path id="franklin" d="
+        M119 48L192 50L193 84L186 84Q182 58 166 58L144 58L145 119L164 119Q172 118 173 100H181L182 148H174Q172 127 162 127H145L146 183Q146 191 160 193V199L121 198V193Q132 191 132 182L129 62Q129 55 119 53Z
+        M209 50L251 51Q287 53 287 92Q287 122 261 132Q267 135 271 144L289 186Q293 195 304 196V203L281 202L256 143Q252 134 236 134L237 185Q237 194 249 195V202L212 201V195Q222 194 222 185L219 65Q219 57 209 56Z M234 61L235 126L248 126Q270 126 270 93Q270 61 248 61Z
+        M305 197L315 192L350 55L364 55L397 194L408 202V207L372 206V200L381 195L371 155L336 154L327 193L342 198V204L305 203Z M339 144L369 145L355 78Z
+        M418 57L443 58L494 171L490 72L480 65V59L508 60V66L500 71L503 211L493 210L435 85L438 193L451 202V208L420 207V200L429 194L426 70L418 63Z
+        M531 60L564 61V67L556 74L557 132L589 78Q595 71 585 68V63L620 64V70L607 76L575 129L616 202L627 208V213L591 212V206L595 201L561 137L557 141L558 199L569 205V211L535 210V204L542 198L540 74L531 67Z
+        M632 64L669 65V71L659 77L663 205H686Q698 205 701 172H709V212L704 215L636 214V208L647 202L643 77L632 70Z
+        M720 67L755 68V74L747 80L750 197L735 202L732 82L720 73Z
+        M773 68L799 69L849 176L845 85L836 77V71L863 72V78L855 85L858 184L838 191L794 98L797 184L787 188L784 82L773 75Z"/>
+      <path id="main" d="
+        M350 451L369 444L385 540L398 434L416 428V434L410 440L415 564L422 564V571L400 579V572L405 567L402 459L387 566L381 568L363 465L367 580L372 581V588L353 595V588L361 582L357 457L350 457Z
+        M429 562L435 557L453 414L461 411L485 542L491 543V550L469 557V550L475 544L468 510L445 516L440 554L450 555V562L429 570Z M446 507L466 501L456 439Z
+        M494 399L519 391V398L512 405L516 532L523 534V541L498 548V541L505 534L501 409L494 406Z
+        M531 387L548 381L582 483L578 381L572 380V373L592 365V372L585 378L590 520L584 522L544 406L548 522L555 524V531L536 537V530L541 524L537 397L531 394Z"/>
+    </g>
+    <filter id="bloom" filterUnits="userSpaceOnUse" x="919" y="671" width="360" height="234" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="6"/></filter>
+    <filter id="mist" filterUnits="userSpaceOnUse" x="919" y="671" width="360" height="234" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="2.1"/></filter>
+    <!-- The Main blade sits in front. Stop the far rim at either side of it. -->
+    <path id="street-edges" fill="none" stroke-linecap="round" stroke-linejoin="round"
+      d="M1128 779 L946 774 L944 703 L1024 705 Q1099 675 1182 710 L1256 713 L1259 781 L1196 780
+         M1026 822 L1180 764 L1182 839 L1027 884 Z"/>
+  </defs>
+  <use href="#street-edges" stroke="#ff3500" stroke-width="10" opacity=".72" filter="url(#bloom)"/>
+  <use href="#street-edges" stroke="#ff4600" stroke-width="7" filter="url(#mist)"/>
+  <use href="#street-edges" stroke="#ff6406" stroke-width="4.6"/>
+  <use href="#street-edges" stroke="#ffcb77" stroke-width="1.8"/>
+  <use href="#letters" fill="#49ff13" stroke="#49ff13" stroke-width="27" opacity=".76" filter="url(#bloom)"/>
+  <use href="#letters" fill="#3bff04" stroke="#3bff04" stroke-width="14" filter="url(#mist)"/>
+  <use href="#letters" fill="#b4ff66" stroke="#40fb1a" stroke-width="5.5"/>
+  <use href="#letters" fill="#dcffc0" stroke="#b4ff66" stroke-width=".8"/>
+</svg>

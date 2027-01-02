@@ -45,12 +45,21 @@ for (const phase of ['day','twilight','night']) {
     assert.ok(b[0]+10<b[2] && b[2]+10<b[3],'light fades back to paint');
     assert.ok(Math.abs(r[0]-r[4])<3,'loop ends on the opening frame');
     for(const [name,box,channel,dip] of [
-      ['green trim',[180,60,5,280],1,3],['projecting sign',[22,242,44,23],0,1],
+      ['green trim',[180,60,5,280],1,3],['projecting sign lettering',[25,246,36,12],0,1],
       ['window',[134,389,17,18],0,3],['order letters',[556,515,192,26],0,1],
       ['order border',[540,498,222,6],1,1]
     ]) {
       const values=mean(...box,channel);
       assert.ok(values[0]>values[dip]+30, name+' must visibly change');
+    }
+    // Sample the wordmark and the two exposed edges separately. The two
+    // colors cancel each other when averaged across the entire sign.
+    const mark = [25,246,36,12];
+    assert.ok(mean(...mark,0)[0] > mean(...mark,1)[0]+80 && mean(...mark,1)[0] > mean(...mark,2)[0]+40, 'orange projecting wordmark');
+    for (const edge of [[21,244,2,15],[21,262,40,2]]) {
+      const green = mean(...edge,1);
+      assert.ok(green[0]>mean(...edge,0)[0]+40 && green[0]>mean(...edge,2)[0]+80, 'green projecting sign border');
+      assert.ok(green[0]>green[1]+60 && Math.abs(green[0]-green[4])<6, 'green border fades with the wordmark');
     }
     for(const box of [[430,20,300,170],[409,227,374,248]]) for(let c=0;c<3;c++){
       const values=mean(...box,c);
@@ -91,30 +100,40 @@ test('Franklin and Main use the same clock on the storefront and its animated pr
   for (const file of ['index.html','scripts/main-share-card.html']){
     const html=fs.readFileSync(path.join(dir,'../..',file),'utf8');
     assert.match(html,/href="(?:\.\.\/)?street-names\.css\?v=\d+"/);
-    assert.match(html,/street-names-v1\.webp" x="968" y="700" width="252" height="186" class="street-names"/);
+    assert.match(html,/street-names-v2\.webp" x="919" y="671" width="360" height="234" class="street-names"/);
     assert.doesNotMatch(html,/franklin-mural-v1/);
-    for (const view of ['oak-grapevine','west-detail','tolberts']) assert.ok(html.includes('franklin-'+view+'.webp'));
+    for (const view of ['oak-grapevine','west-detail','tolberts','paint-restoration-v1']) assert.ok(html.includes('franklin-'+view+'.webp'));
   }
   const css=fs.readFileSync(path.join(dir,'../../street-names.css'),'utf8');
   assert.match(css,/prefers-reduced-motion: no-preference[^}]+street-pulse 2\.5s ease-in-out infinite/);
 });
 
 for(const phase of ['day','twilight','night']){
-  test(phase+' clip pulses both street names from cyan to paint and back without a seam', t=>{
+  test(phase+' clip pulses both street names from green to paint and back without a seam', t=>{
     if(spawnSync(ffmpeg,['-version']).error?.code==='ENOENT') return t.skip('Needs FFMPEG');
     const stride=800*582*3;
     const frames=execFileSync(ffmpeg,['-v','error','-i',path.join(dir,phase+'.mp4'),'-vf',
       "select='eq(n,0)+eq(n,10)+eq(n,20)+eq(n,40)+eq(n,239)'",'-fps_mode','passthrough',
       '-pix_fmt','rgb24','-f','rawvideo','-'],{maxBuffer:stride*6});
     assert.equal(frames.length,stride*5);
-    for (const [name,x,y,w,h] of [['Franklin',316,229,57,14],['Main',333,256,19,13]]){
+    for (const [name,x,y,w,h] of [
+      ['Franklin',316,229,57,14], ['Main',333,256,19,13],
+      ['Franklin rim',296,221,2,21], ['Main rim',322,261,2,13]
+    ]){
       const mean=(frame,c)=>{
         let sum=0;
         for(let u=x;u<x+w;u++)for(let v=y;v<y+h;v++)sum+=frames[frame*stride+(v*800+u)*3+c];
         return sum/(w*h);
       };
-      const [lit,mid,dim,repeat,last]=[0,1,2,3,4].map(i=>mean(i,2));
-      assert.ok(lit>mean(0,0)+90 && mean(0,1)>mean(0,0)+60,name+' glows cyan');
+      if(name.endsWith('rim')){
+        const [lit,mid,dim,repeat,last]=[0,1,2,3,4].map(i=>mean(i,0));
+        assert.ok(lit>mean(0,1)+85 && mean(0,1)>mean(0,2)+30, name+' glows orange');
+        assert.ok(lit>mid+20 && mid>dim+20, name+' dims with the name');
+        assert.ok(Math.abs(lit-repeat)<9 && Math.abs(lit-last)<9, name+' pulse loops');
+        continue;
+      }
+      const [lit,mid,dim,repeat,last]=[0,1,2,3,4].map(i=>mean(i,1));
+      assert.ok(lit>mean(0,0)+60 && lit>mean(0,2)+40,name+' glows green');
       assert.ok(lit>mid+30 && mid>dim+30,name+' visibly dims');
       assert.ok(Math.abs(lit-repeat)<9 && Math.abs(lit-last)<9,name+' pulse loops');
     }

@@ -24,7 +24,7 @@ function snapshot(){
   assert.ok(blade(card)?.includes('main-street-lamp-v8.svg'), 'Keep the dimmer inside the vertical sign fade');
   const artwork=layers(card);
   assert.equal(artwork.length,4);
-  assert(artwork[3].startsWith('assets/street-names-v1.webp'));
+  assert(artwork[3].startsWith('assets/street-names-v2.webp'));
   for(const name of ['index.html']){
     const html = read(name);
     const sign=html.match(/<figure class="sign-print front-sign">[\s\S]+?<\/figure>/)[0];
