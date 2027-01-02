@@ -24,6 +24,13 @@
   const grid = $('#show-grid');
   if (!grid || typeof MusicModel === 'undefined') return;
 
+  // Loading the local link index never blocks the schedule or a shared show.
+  let listingRows = [];
+  const listingsReady = window.fetch?.('assets/show-links.json', {cache:'no-cache'})
+    .then(r => r.ok ? r.json() : [])
+    .then(rows => { if (Array.isArray(rows)) listingRows = rows; })
+    .catch(() => { /* Artist and venue links still work offline. */ });
+
   const count = $('#show-count');
   const source = $('#lineup-source');
   const showMore = $('#show-more');
@@ -779,9 +786,17 @@
       ? `<dl class="detail-facts">${showFacts.map(([label, value]) => `<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>`
       : '<p class="detail-note">Call Tolbert’s for seating, age-policy, and cover-charge details.</p>';
     const artistUrl = safeHttps(event.artistUrl);
-    const artistLinks = window.Performers?.render(event.name, artistUrl, esc) || '';
     const ticketUrl = safeHttps(event.ticketUrl);
-    const showLinks = `${ticketUrl ? `<a href="${esc(ticketUrl)}" target="_blank" rel="noopener">Tickets ↗</a>` : ''}${artistUrl && !artistLinks ? `<a href="${esc(artistUrl)}" target="_blank" rel="noopener">Artist website ↗</a>` : ''}`;
+    const time = MusicModel.hour24(event.start).map(v=>String(v).padStart(2,'0')).join(':');
+    const initialRows = listingRows;
+    const venueProfiles = $$('#social-links .social-icon-link').filter(a => safeHttps(a.href) && a.href !== ticketUrl);
+    const artistPanel = rows => window.Performers?.render(event.name, artistUrl, esc, {
+      listings: window.Performers.showLinks({...event,time}, rows),
+      reserved: [ticketUrl, ...venueProfiles.map(a=>a.href)]
+    }) || '';
+    const artistLinks = artistPanel(initialRows);
+    const tickets = ticketUrl ? `<a href="${esc(ticketUrl)}" target="_blank" rel="noopener noreferrer">Tickets ↗</a>` : '';
+    const calendarLink = fullPage ? '' : `<a href="${esc(previewLink('music.html'))}">Full calendar</a>`;
     const region = document.createElement('section');
     region.className = 'show-expansion';
     region.id = regionId;
@@ -797,14 +812,33 @@
         </div>
         ${artistLinks}
         <div class="detail-information">
-          <p class="detail-place"><strong>Tolbert’s Restaurant &amp; Chili Parlor</strong><span>${esc(detailAddress)}</span></p>
-          <div class="detail-actions"><a class="detail-call" href="${esc(previewPhoneHref)}">Call for seating <span aria-hidden="true">↗</span></a>${showLinks}<a href="${esc(previewLink('menu.html'))}">View menu</a><a href="${esc(directions)}" target="_blank" rel="noopener">Directions ↗</a></div>
+          <div class="detail-venue"><p class="detail-place"><strong>Tolbert’s Restaurant &amp; Chili Parlor</strong><span>${esc(detailAddress)}</span></p></div>
+          <div class="detail-actions"><a class="detail-call" href="${esc(previewPhoneHref)}">Call for seating <span aria-hidden="true">↗</span></a>${tickets}<a href="${esc(previewLink('menu.html'))}">View menu</a><a href="${esc(directions)}" target="_blank" rel="noopener">Directions ↗</a>${calendarLink}</div>
           ${factsMarkup}
           <div class="detail-utilities"><button id="save-show" type="button"><span aria-hidden="true">↓</span> Add to calendar</button><button id="copy-show-link" type="button"><span aria-hidden="true">↗</span> Copy show link</button></div>
           <div class="show-share-fallback" hidden><label for="${shareId}">Select and copy this show link</label><input id="${shareId}" type="text" readonly value="${esc(share)}"></div>
           <p id="show-action-status" role="status"></p>${savedScheduleNote}
         </div>
       </div>`;
+
+    if (venueProfiles.length) {
+      const socials = document.createElement('div');
+      socials.className = 'venue-profiles';
+      for (const anchor of venueProfiles) socials.append(anchor.cloneNode(true));
+      $('.detail-venue',region).append(socials);
+    }
+
+    // A direct ?show= URL can open before the local index arrives.
+    if (!initialRows.length) listingsReady?.then(() => {
+      if (!region.isConnected || !listingRows.length) return;
+      const next = artistPanel(listingRows);
+      if (next === artistLinks || !next) return;
+      const old = $('.performer-list',region);
+      const focused = old?.contains(document.activeElement) && document.activeElement.href;
+      if (old) old.outerHTML = next;
+      else $('.detail-information',region).insertAdjacentHTML('beforebegin',next);
+      if (focused) $$('.performer-link',region).find(a=>a.href === focused)?.focus({preventScroll:true});
+    });
 
     const card = opener?.closest?.('.show-card');
     const frontAct = opener?.closest?.('.front-act');

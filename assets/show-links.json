@@ -1,0 +1,65 @@
+[
+  {
+    "name": "The Alternatives",
+    "date": "2027-01-02",
+    "time": "21:00",
+    "grl": "grl-tolberts-2027-01-02-2100",
+    "local": "the-alternatives-2027-01-02-tolbert-s-restaurant-chili-parlor"
+  },
+  {
+    "name": "David Carr Jr.",
+    "date": "2027-01-03",
+    "time": "19:00",
+    "grl": "grl-tolberts-2027-01-03-1900",
+    "local": "david-carr-jr-2027-01-03-tolbert-s-restaurant-chili-parlor"
+  },
+  {
+    "name": "Zuriel Merek",
+    "date": "2027-01-04",
+    "time": "19:00",
+    "grl": "grl-tolberts-2027-01-04-1900",
+    "local": "zuriel-merek-2027-01-04-tolbert-s-restaurant-chili-parlor"
+  },
+  {
+    "name": "Jet Poets",
+    "date": "2027-01-05",
+    "time": "19:30",
+    "grl": "grl-tolberts-2027-01-05-1930",
+    "local": "jet-poets-2027-01-05-tolbert-s-restaurant-chili-parlor"
+  },
+  {
+    "name": "Jackie Don Loe Band",
+    "date": "2027-01-06",
+    "time": "20:00",
+    "grl": "grl-tolberts-2027-01-06-2000",
+    "local": "jackie-don-loe-band-2027-01-06-tolbert-s-restaurant-chili-parlor"
+  },
+  {
+    "name": "The Brad Thompson Band",
+    "date": "2027-01-07",
+    "time": "20:00",
+    "grl": "grl-tolberts-2027-01-07-2000",
+    "local": "brad-thompson-2027-01-07-tolbert-s-restaurant-chili-parlor"
+  },
+  {
+    "name": "Chicago Tribute Authority",
+    "date": "2027-01-08",
+    "time": "21:00",
+    "grl": "grl-tolberts-2027-01-08-2100",
+    "local": "chicago-tribute-authority-2027-01-08-tolbert-s-restaurant-chili-parlor"
+  },
+  {
+    "name": "Escape",
+    "date": "2027-01-09",
+    "time": "21:00",
+    "grl": "grl-tolberts-2027-01-09-2100",
+    "local": "escape-2027-01-09-tolbert-s-restaurant-chili-parlor"
+  },
+  {
+    "name": "Jerry Don Branch",
+    "date": "2027-01-10",
+    "time": "19:00",
+    "grl": "grl-tolberts-2027-01-10-1900",
+    "local": "jerry-don-branch-2027-01-10-tolbert-s-restaurant-chili-parlor"
+  }
+]

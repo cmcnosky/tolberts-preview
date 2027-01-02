@@ -1,0 +1,57 @@
+name: Refresh Tolbert’s show links
+on:
+  schedule:
+    # Leave time for the daily image job to update the Pages branch first.
+    - cron: '20 6,14 * * *'
+      timezone: 'America/Chicago'
+  workflow_dispatch:
+
+concurrency:
+  group: tolberts-show-links
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Compare the venue and show listings
+        run: |
+          node --test tests/show-links.test.cjs tests/performers.test.cjs
+          node scripts/show-links.cjs
+      - name: Publish only the link index and verify the public copy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          file=assets/show-links.json
+          git add -- "$file"
+          if ! git diff --cached --quiet; then
+            git diff --cached --check
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Refresh verified concert listings"
+            gh auth setup-git
+            git push origin HEAD:main
+            gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
+          fi
+          for attempt in {1..24}; do
+            if curl -fsSL --max-time 10 "https://cmcnosky.github.io/tolberts-preview/$file?revision=$(git rev-parse HEAD)" -o "$RUNNER_TEMP/published.json" && cmp -s "$file" "$RUNNER_TEMP/published.json"; then
+              echo "Verified the public show links"
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1

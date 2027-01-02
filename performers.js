@@ -3,9 +3,74 @@
 // The calendar controls dates and lineups. Only verified names and aliases inherit profiles.
 const Performers = (() => {
   const artists = [
+    // Websites and profiles are independent of the dates below. A returning
+    // act keeps its own links without inheriting a previous concert listing.
+    {
+      name: 'The Alternatives',
+      links: [
+        ['Website', 'https://thealternativestribute.com/'],
+        ['Facebook', 'https://www.facebook.com/TheAlternativesTribute']
+      ]
+    },
+    {
+      name: 'David Carr Jr.',
+      aliases: ['David Carr Jr', 'David Carr, Jr.'],
+      links: [
+        ['Website', 'https://davidcarrjr.com/'],
+        ['YouTube', 'https://www.youtube.com/@davidcarrjr9566'],
+        ['Facebook', 'https://www.facebook.com/bigtoerecords'],
+        ['Calendar', 'https://davidcarrjr.com/calendar/']
+      ]
+    },
+    {
+      name: 'Zuriel Merek',
+      links: [
+        ['Website', 'https://zurielmerek.com/'],
+        ['Instagram', 'https://www.instagram.com/zurielmerek/'],
+        ['Facebook', 'https://www.facebook.com/zurielmerek'],
+        ['YouTube', 'https://www.youtube.com/user/zurielmerek'],
+        ['Tour', 'https://zurielmerek.com/tour']
+      ]
+    },
+    {
+      name: 'Jet Poets',
+      links: [['Facebook', 'https://www.facebook.com/jetpoetsacoustic']]
+    },
+    {
+      name: 'The Brad Thompson Band',
+      aliases: ['Brad Thompson Band'],
+      links: [
+        ['Website', 'https://bradthompson.com/'],
+        ['YouTube', 'https://www.youtube.com/c/BradThompsonMusic'],
+        ['Facebook', 'https://www.facebook.com/BradThompsonMusic/'],
+        ['Instagram', 'https://www.instagram.com/bradthompsonband/'],
+        ['Shows', 'https://bradthompson.com/shows/']
+      ]
+    },
+    {
+      name: 'Chicago Tribute Authority',
+      aliases: ['Chicago Tribute Authority Texas'],
+      links: [
+        ['Website', 'https://chicagotributeband.com/'],
+        ['Facebook', 'https://www.facebook.com/profile.php?id=100042242383357'],
+        ['YouTube', 'https://youtu.be/uQL4_idkoOg']
+      ]
+    },
+    {
+      name: 'Escape',
+      links: [
+        ['Facebook', 'https://www.facebook.com/EscapeDFW'],
+        ['Band profile', 'https://www.thebash.com/journey-tribute-band/escaperocks']
+      ]
+    },
+    {
+      name: 'Jerry Don Branch',
+      links: [['Website', 'https://jdb-music.com/']],
+      watch: [['Harvest Moon', 'https://www.youtube.com/watch?v=6f6P_IsJozI']]
+    },
     {
       name: "Jackie Don Loe",
-      aliases: ["Jackie Don Loe ~ Guitarist"],
+      aliases: ["Jackie Don Loe ~ Guitarist", "Jackie Don Loe Band"],
       links: [
         ["Instagram", "https://www.instagram.com/jackiedonloe/"],
         ["Facebook", "https://www.facebook.com/profile.php?id=100045936021351"],
@@ -238,7 +303,7 @@ const Performers = (() => {
   // aliases so separate acts on a joint bill never inherit each other's photo.
   function photoFor(name) {
     const normalized = key(name).normalize('NFD').replace(/[\u0300-\u036f.]/g, '');
-    const canonical = photoAliases.get(normalized) || key(byName.get(normalized)?.name || normalized);
+    const canonical = photoAliases.get(normalized) || key(byName.get(normalized)?.name || normalized).replace(/\./g, '');
     const asset = photos.get(canonical);
     if (!asset) return null;
     const [file, x, y, frame = 'standard'] = asset;
@@ -282,6 +347,47 @@ const Performers = (() => {
       hosts.some(domain => host === domain || host.endsWith('.' + domain)));
   }
 
+  // Keep one-off links specific to the documented set, even after a lineup
+  // change. A calendar containing several shows is labelled as a calendar.
+  const dates = [
+    ['2027-01-02', '21:00', 'The Alternatives', 'Band calendar', 'https://thealternativestribute.com/#7f490aba-546e-43bc-95ce-b3f32b7a8d27'],
+    ['2027-01-04', '19:00', 'Zuriel Merek', 'Tour dates', 'https://zurielmerek.com/tour'],
+    ['2027-01-04', '19:00', 'Zuriel Merek', 'Apple Music', 'https://music.apple.com/us/concerts/ce.92f34367-e032-4a48-9c6b-6060ec03ac4b'],
+    ['2027-01-07', '20:00', 'The Brad Thompson Band', 'Band calendar', 'https://bradthompson.com/shows/'],
+    ['2027-01-08', '21:00', 'Chicago Tribute Authority', 'Band calendar', 'https://chicagotributeband.com/#:~:text=01%2F08%2F2027'],
+    ['2027-01-10', '19:00', 'Jerry Don Branch', 'Artist calendar', 'https://jdb-music.com/',
+      'Jerry Don Branch’s calendar says 7:15 pm. Tolbert’s lists 7 pm. Call to confirm the start time.']
+  ];
+
+  function destination(value) {
+    const url = webLink(value);
+    if (!url) return value;
+    url.hostname = url.hostname.replace(/^www\./, '');
+    for (const k of [...url.searchParams.keys()]) {
+      if (/^(utm_|fbclid|gclid|si$)/i.test(k)) url.searchParams.delete(k);
+    }
+    url.searchParams.sort();
+    if (!url.hash.startsWith('#show/')) url.hash = '';
+    return url.href.replace(/\/$/, '');
+  }
+
+  function showLinks(event, rows) {
+    const sameSet = (date,time,name) => date === event.date && time === event.time && key(name) === key(event.name);
+    const links = dates.filter(([d,t,n])=>sameSet(d,t,n)).map(row=>row.slice(3));
+    const matches = rows.filter(r=>r && sameSet(r.date,r.time,r.name));
+    if (matches.length === 1) {
+      const {grl,local} = matches[0];
+      if (typeof grl === 'string' && /^[-a-zA-Z0-9_]{1,124}$/.test(grl)) {
+        links.push(['Grapevine Rocks Live', 'https://cmcnosky.github.io/grapevine-rocks-live/#show/'+grl]);
+      }
+      if (typeof local === 'string' && /^[a-z0-9-]{1,180}$/.test(local)
+        && local.endsWith('-'+event.date+'-tolbert-s-restaurant-chili-parlor')) {
+        links.push(['Fort Worth Live Music', 'https://fortworthlivemusic.com/events/'+local+'/']);
+      }
+    }
+    return links;
+  }
+
   function profilesFor(name, suppliedUrl) {
     const exact = byName.get(key(name));
     const parts = exact ? [exact] : String(name || '').split(/\s+\+\s+|\s+(?:with|feat\.?|featuring)\s+/i)
@@ -289,7 +395,7 @@ const Performers = (() => {
     const found = [...new Set(parts)];
     const supplied = webLink(suppliedUrl);
     if (!supplied) return found;
-    const canonical = value => value.replace(/\/$/, '');
+    const canonical = destination;
     if (found.some(artist => ['watch','links','booking','contact','project'].some(group =>
       artist[group]?.some(([,href]) => canonical(href) === canonical(supplied.href))))) return found;
 
@@ -300,14 +406,17 @@ const Performers = (() => {
     return [{name, links:[link]}, ...found];
   }
 
-  function render(name, suppliedUrl, escape) {
+  function render(name, suppliedUrl, escape, {listings = [], reserved = []} = {}) {
     const profiles = profilesFor(name, suppliedUrl);
-    if (!profiles.length) return '';
+    const seen = new Set(reserved.filter(Boolean).map(destination));
 
     const link = ([label, href], type, context) => {
       const external = webLink(href);
       const protocol = href.split(':')[0];
       if (!external && !/^(?:mailto:[^?\s]+@[^?\s]+|(?:tel|sms):\+\d{10,15})$/.test(href)) return '';
+      const id = destination(href);
+      if (seen.has(id)) return '';
+      seen.add(id);
       const platform = platformFor(external);
       const action = ({tel:'Call ',sms:'',mailto:'Email '})[protocol] || '';
       const hint = platform && !label.includes(platform[0]) ? ' on ' + platform[0] : '';
@@ -319,6 +428,9 @@ const Performers = (() => {
       const caption = `<span${compact ? ' class="platform-caption"' : ''}>${escape(label)}</span>`;
       return `<a class="performer-link${compact ? ' platform-only' : ''}" href="${escape(href)}" aria-label="${escape(title)}"${mark}${external ? ' target="_blank" rel="noopener noreferrer"' : ''}>${icon}${caption}</a>`;
     };
+    const entries = listings.map(item=>link(item, 'show', name)).join('');
+    const notice = listings.find(item=>item[2])?.[2];
+    const references = entries ? `<nav class="show-references" aria-label="Listings for ${escape(name)}"><strong>For this show</strong><div>${entries}</div></nav>` : '';
     const profile = artist => {
       const groups = {watch:'Watch', links:'Links', project:artist.projectName, booking:'Booking', contact:'KNON email'};
       const website = artist.links?.find(([label]) => label === 'Website');
@@ -328,15 +440,19 @@ const Performers = (() => {
         if (!links) return '';
         return `<div class="performer-row performer-${type}"><dt>${escape(heading)}</dt><dd>${links}</dd></div>`;
       }).join('');
+      const site = website ? link(website, 'website', artist.name) : '';
+      if (!site && !rows) return '';
       return `<section class="performer-profile" aria-label="${escape(artist.name)}">
-        <div class="performer-heading"><h4>${escape(artist.name)}</h4>${website ? link(website, 'website', artist.name) : ''}</div>
+        <div class="performer-heading"><h4>${escape(artist.name)}</h4>${site}</div>
         ${rows ? `<dl>${rows}</dl>` : ''}
       </section>`;
     };
-    return `<div class="performer-list">${profiles.map(profile).join('')}</div>`;
+    const artistHtml = profiles.map(profile).join('');
+    const warning = notice ? `<p class="set-time-note">${escape(notice)}</p>` : '';
+    return references || artistHtml || warning ? `<div class="performer-list">${references}${warning}${artistHtml}</div>` : '';
   }
 
-  return {profilesFor, render, photoFor, reviewedPhotos};
+  return {profilesFor, render, photoFor, reviewedPhotos, showLinks, destination};
 })();
 if (typeof window !== 'undefined') window.Performers = Performers;
 if (typeof module !== 'undefined' && module.exports) module.exports = Performers;

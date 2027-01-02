@@ -246,3 +246,81 @@ img[data-performer-photo="stage"] { --site-focus: 50% 40%; }
     min-height: clamp(220px, 17vw, 302px);
   }
 }
+
+/* Date-specific listings belong above the permanent artist profile. */
+.performer-list .show-references {
+  background: #0e2b24;
+  border: 1px solid #ac925c;
+  border-top: 3px solid #edbb65;
+  padding: 9px 14px 5px;
+  min-width: 0;
+}
+.show-references strong {
+  display: block;
+  color: #f4c16b;
+  text-transform: uppercase;
+  letter-spacing: .055em;
+  font: 700 17px/1.25 var(--cond, sans-serif);
+}
+.show-references > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 20px;
+}
+body :is(#show-grid,#playing-today) .performer-list .show-references a.performer-link {
+  min-height: 42px;
+  padding-block: 3px;
+  max-width: 100%;
+}
+.show-references a::after { content:"↗"; color:#f4c16b; }
+.show-references .platform-mark { width:25px; height:25px; }
+.performer-list .set-time-note {
+  margin: 0;
+  padding: 9px 13px;
+  font: 600 16px/1.4 var(--sans, sans-serif);
+  color: #fff1d3;
+  background: #69291f;
+  border-left: 4px solid #f4c16b;
+}
+@container show (max-width: 510px) {
+  .performer-list .show-references { padding-inline: 11px; }
+  .show-references > div { gap: 0 14px; }
+}
+.show-expansion .detail-venue {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 9px;
+  margin-bottom: 8px;
+}
+.show-expansion .detail-venue .detail-place { flex: 1 1 154px; margin: 0; }
+.show-expansion .detail-venue .venue-profiles { display: flex; gap: 2px; }
+.show-expansion .venue-profiles a.social-icon-link {
+  display: grid;
+  place-items: center;
+  min-width: 42px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.show-expansion .venue-profiles img { width: 30px; height: 30px; }
+.show-expansion .performer-profile:has(.performer-links:only-child) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 10px;
+}
+.show-expansion .performer-profile:has(.performer-links:only-child) .performer-heading { flex: 1 1 auto; }
+.show-expansion .performer-links:only-child { display: block; padding: 0; }
+.show-expansion .performer-links:only-child dt { display: none; }
+.show-expansion .performer-links:only-child dd { padding: 0; }
+.show-expansion .performer-list:has(.show-references) { gap: 0; }
+.show-expansion .show-references ~ .performer-profile { border-top: 0; padding-block: 6px; }
+.show-expansion .show-references > div { gap: 0 15px; }
+@container show (max-width: 380px) {
+  .show-expansion .detail-venue { gap: 0 4px; }
+  .show-expansion .detail-venue .detail-place { flex-basis: 140px; }
+  .show-expansion .detail-venue .detail-place strong { line-height: 1.25; }
+}
