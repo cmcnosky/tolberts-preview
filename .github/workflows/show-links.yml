@@ -2,7 +2,7 @@ name: Refresh Tolbert’s show links
 on:
   schedule:
     # Leave time for the daily image job to update the Pages branch first.
-    - cron: '20 6,14 * * *'
+    - cron: '20 */2 * * *'
       timezone: 'America/Chicago'
   workflow_dispatch:
 
