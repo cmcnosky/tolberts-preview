@@ -47,3 +47,14 @@ test('no usable photo keeps the date and showtime on the venue photo',async()=>{
   assert.equal(bill.source,'dining room');
   assert.equal(await prepare(null,null),null);
 });
+
+test('backup is venue-specific, same-day and still subject to owner cancellations',()=>{
+  const {fromGuide}=require('../scripts/daily-bill.cjs');
+  const row={venueId:'tolberts',date,artist:'The Alternatives',time:'21:00',endTime:'00:00',verifiedAt:'2026-12-29'};
+  const events=fromGuide({shows:[{...row,venueId:'another'},row]},early);
+  assert.equal(events.length,1);
+  assert.equal(choose(events,owner,early).name,'The Alternatives');
+  assert.equal(choose(events,{...owner,cancelledEvents:[{date,name:row.artist,status:'Cancelled'}]},late),null);
+  for (const change of [{date:'2027-01-01'},{venueId:'elsewhere'},{verifiedAt:'2025-01-01'},{time:'18:45'},{sourceStatus:'Times differ'}])
+    assert.throws(()=>fromGuide({shows:[{...row,...change}]},early));
+});

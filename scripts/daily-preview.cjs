@@ -11,9 +11,9 @@ const names=['day','twilight','night'].flatMap(p=>[p+'.jpg',p+'.mp4']);
 const read=(dir,f)=>fs.readFileSync(path.join(dir,f));
 async function build(dir){
   const now=Date.now(),date=chicagoDate(now);
-  let event,uncertain=false;
-  try {event=await load();}
-  catch(e) {uncertain=true;console.error('Could not verify the calendar.',e.message);}
+  // An unreadable schedule is different from a confirmed dark day. Do not
+  // erase a verified card on a timeout. Storage expires it independently.
+  const event=await load();
   const midnight=+zonedUtc(addDays(date,1),'12:00 am');
   const until=event?Math.min(+eventEnd(event),midnight):midnight;
   fs.mkdirSync(dir,{recursive:true});
@@ -31,7 +31,7 @@ async function build(dir){
   }else{
     for(const name of names)fs.copyFileSync(path.join(__dirname,'../assets',version,name),path.join(dir,name));
   }
-  const summary={version,date,until,act:event?.name||null,start:event?.start||null,source,uncertain};
+  const summary={version,date,until,act:event?.name||null,start:event?.start||null,source};
   fs.writeFileSync(path.join(dir,'summary.json'),JSON.stringify(summary));
   console.log(JSON.stringify(summary));
 }
@@ -89,7 +89,6 @@ async function publish(dir){
     try {await check(dir);break;}
     catch(e){if(attempt>=3)throw e;await new Promise(r=>setTimeout(r,12000));}
   }
-  if(info.uncertain)throw new Error('Venue fallback published. Retry after the calendar recovers.');
 }
 if(require.main===module){
   const [command,dir]=process.argv.slice(2);

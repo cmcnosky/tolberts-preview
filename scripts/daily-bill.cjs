@@ -17,6 +17,21 @@ const photos=new Map([
   ['chicago tribute authority',['bill/chicago-tribute-authority.jpg',50,64]],
   // http://www.escaperocks.com/images/13_esc_lc.jpg
   ['escape',['bill/escape.jpg',36,50]],
+  // Other return bookings in the GRL and restaurant photo archives.
+  ['incognito',['bill/incognito.webp',50,30]],
+  ['byron haynie',['artist-byron-haynie.webp',50,9]],
+  ['jade nickol',['artist-jade-nickol.jpg',50,50]],
+  ['james hinds band',['artist-james-hinds-band.jpg',50,20]],
+  ['jason elmore',['artist-jason-elmore.webp',50,50]],
+  ['jordan whitmore',['artist-jordan-whitmore.webp',50,10]],
+  ['mad world',['artist-mad-world.webp',50,50]],
+  ['michael king band',['artist-michael-king-band.jpg',50,20]],
+  ['trinity river ramblers',['artist-trinity-river-ramblers.webp',50,72]],
+  ['zoe cimino band',['calendar-zoe-cimino-band.webp',50,5]],
+  ['shaken not stirred',['calendar-shaken-not-stirred.jpg',50,50]],
+  ['honkytwang',['calendar-honkytwang.jpg',50,0]],
+  ['texas flood',['texas-flood-tolberts-stage.webp',50,80]],
+  ['tommy katona & texas flood',['texas-flood-tolberts-stage.webp',50,80]],
   // Photographs in the restaurant's own event listings.
   ['david carr jr',['calendar-david-carr-jr.jpg',50,4]],
   ['zuriel merek',['calendar-5804.avif',50,14]],
@@ -54,9 +69,49 @@ async function retry(task){
     catch(error) { if(n===2) throw error; await new Promise(resolve=>setTimeout(resolve,1500*(n+1))); }
   }
 }
+function fromGuide(catalog,now=Date.now()){
+  const date=music.chicagoDate(now);
+  if(!Array.isArray(catalog?.shows))throw Error('Invalid guide');
+  const rows=catalog.shows.filter(x=>x.venueId==='tolberts' && x.date===date);
+  if(!rows.length)throw Error('No backup listing confirmed for '+date);
+  return rows.map(row=>{
+    const name=(row.artist||row.title||'').trim();
+    const start=toClock(row.time),end=toClock(row.endTime);
+    if(!name||!start||!end||!music.validDate(row.verifiedAt)||row.verifiedAt<music.addDays(date,-31)
+      ||row.verifiedAt>date||/differ|recheck|unconfirmed|cancel|postpon|closed|tentative/i.test([row.sourceStatus,row.title,row.status].join(' ')))
+      throw Error('Unconfirmed backup listing');
+    const snapshot=require('../events.json').find(e=>e.date===date && key(e.name)===key(name));
+    if(snapshot && music.eventStart(snapshot).getTime()!==music.eventStart({date,start}).getTime())
+      throw Error('Start times disagree');
+    return {...snapshot,date,name,start,end};
+  });
+}
+async function lineup(){
+  try {
+    // A background build can wait longer for WordPress than a guest's phone.
+    const events=await retry(()=>calendar.fetchEvents([],async (url,options)=>{
+      const response=await fetch(url,{...options,signal:AbortSignal.timeout(17000),redirect:'error'});
+      if(!response.ok)console.warn('Calendar service returned',response.status);
+      return response;
+    }));
+    console.log('Schedule: restaurant calendar');
+    return events;
+  }catch(error){
+    console.warn('Calendar unavailable, checking GRL.',error.message);
+    const guide=await retry(async()=>{
+      const r=await fetch('https://grapevine-rocks-live-publishing.cmcnosky.chatgpt.site/public/catalog.json',
+        {cache:'no-store',redirect:'error',signal:AbortSignal.timeout(14000)});
+      if(!r.ok)throw Error('GRL unavailable');
+      return r.json();
+    });
+    const events=fromGuide(guide);
+    console.log('Schedule: Grapevine Rocks Live, verified listing for Tolbert’s');
+    return events;
+  }
+}
 async function load(){
   const [feed,published]=await Promise.all([
-    retry(()=>calendar.fetchEvents()),
+    lineup(),
     retry(async()=>{
       const r=await fetch(service+'/api/v1/public',{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(12000)});
       if(!r.ok)throw new Error('Cannot check owner changes: '+r.status);
@@ -118,4 +173,4 @@ async function prepare(browser,event){
   const date=new Intl.DateTimeFormat('en-US',{timeZone:music.CHICAGO,month:'short',day:'numeric'}).format(music.eventStart(event));
   return {...photo,name:event.name.trim(),date,time:event.start.replace(':00','').toUpperCase()};
 }
-module.exports={service,choose,load,prepare};
+module.exports={service,choose,load,prepare,fromGuide};
