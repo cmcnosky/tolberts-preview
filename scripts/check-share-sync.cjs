@@ -38,7 +38,7 @@ function snapshot(){
   const publicFiles=fs.readdirSync(root).filter(f=>/\.(html|css|js)$/.test(f));
   publicFiles.push('share/index.html');
   const version=read('index.html').match(/\/share\/(storefront-neon-v\d+)\.jpg/)[1];
-  const inputs=['scripts/main-share-card.html','scripts/render-signs.cjs','scripts/render-neon-share.cjs',
+  const inputs=['scripts/daily-bill.cjs','scripts/daily-preview.cjs','scripts/main-share-card.html','scripts/render-signs.cjs','scripts/render-neon-share.cjs',
     'street-names.css','storefront-lights.js','storefront-sun.js','front-page.css','green-actions.css','parlor-sign.css',
     ...[...card.matchAll(/\.\.\/(assets\/[^"?]+)\??[^"]*"/g)].map(m=>m[1]),
     ...artwork.map(a=>a.split('"')[0].replace(/\.webp$/,'.svg'))];

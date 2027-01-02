@@ -1,0 +1,83 @@
+name: Refresh Tolbert’s daily show preview
+on:
+  schedule:
+    - cron: '0 6,14 * * *'
+      timezone: 'America/Chicago'
+  workflow_dispatch:
+
+concurrency:
+  group: tolberts-daily-preview
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Check schedule rules and template
+        run: |
+          node scripts/check-share-sync.cjs
+          node --test tests/daily-preview.test.cjs tests/share-card.test.cjs
+      - name: Install renderer
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/pw" --no-fund --no-audit --ignore-scripts playwright@1.56.1
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install chromium --only-shell
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get -qq update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+      - name: Check both calendars and render the six variants
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
+          node scripts/daily-preview.cjs build "$RUNNER_TEMP/art"
+          for phase in day twilight night; do
+            ffmpeg -v error -xerror -i "$RUNNER_TEMP/art/$phase.mp4" -f null -
+          done
+      - name: Publish and compare the public image and video
+        env:
+          PREVIEW_PUBLISH_TOKEN: ${{ secrets.PREVIEW_PUBLISH_TOKEN }}
+        run: node scripts/daily-preview.cjs publish "$RUNNER_TEMP/art"
+      - name: Refresh social image addresses and verify Pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          node scripts/stamp-preview.cjs "$RUNNER_TEMP/art"
+          node --test tests/share-card.test.cjs
+          git add -- ./*.html share/index.html scripts/share-release.json
+          if ! git diff --cached --quiet; then
+            git diff --cached --check
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Refresh Tolbert’s daily preview addresses"
+            gh auth setup-git
+            git push origin HEAD:main
+          fi
+          repo="repos/$GITHUB_REPOSITORY/pages/builds"
+          # An Actions token push alone doesn't trigger a legacy Pages build.
+          if [[ "$(gh api "$repo/latest" --jq '.commit + " " + .status')" != "$(git rev-parse HEAD) built" ]]; then
+            gh api -X POST "$repo" --silent
+          fi
+          expected="$(grep -oE 'storefront-neon-v[0-9]+\.jpg\?bill=[0-9a-f-]+' index.html | sed -n '1p')"
+          test -n "$expected"
+          for attempt in {1..24}; do
+            if curl -fsSL --max-time 10 "https://cmcnosky.github.io/tolberts-preview/" -o "$RUNNER_TEMP/home" && grep -qF "$expected" "$RUNNER_TEMP/home"; then
+              echo "Published $expected"
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1

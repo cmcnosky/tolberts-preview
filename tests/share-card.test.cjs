@@ -3,6 +3,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.join(__dirname, '..');
+const bill = fs.readFileSync(path.join(root,'index.html'),'utf8').match(/storefront-neon-v17\.jpg(\?bill=\d{8}-[a-f0-9]{12})"/)?.[1];
+assert.ok(bill,'Keep a dated media URL on all Pages links');
 const version = 'main-street-20261215-order';
 
 test('public link cards use a route-appropriate poster and retain GitHub Pages destinations', () => {
@@ -15,10 +17,10 @@ test('public link cards use a route-appropriate poster and retain GitHub Pages d
       return tags[0][2];
     }
     assert.ok(meta('og:url').startsWith('https://cmcnosky.github.io/tolberts-preview/'), name);
-    assert.equal(meta('og:image'), host + '/api/v1/share/' + 'storefront-neon-v16' + '.jpg', name);
+    assert.equal(meta('og:image'), host + '/api/v1/share/' + 'storefront-neon-v17' + '.jpg' + bill, name);
     assert.equal(meta('twitter:image'), meta('og:image'), name);
     assert.equal(meta('og:image:alt'), meta('twitter:image:alt'), name);
-    assert.match(meta('og:image:alt'), /Cherry Bomb/);
+    assert.match(meta('og:image:alt'), /live music at Tolbert’s/);
     assert.equal(meta('og:image:type'), 'image/jpeg');
     assert.deepEqual([meta('og:image:width'), meta('og:image:height')], ['1600','1164']);
   }
@@ -52,7 +54,7 @@ test('the main and share previews advertise one direct timed MP4; subpages remai
         return tags[0][2];
       };
       for (const key of ['og:video','og:video:url','og:video:secure_url','twitter:player:stream']) {
-        assert.equal(meta(key), host + '/api/v1/share/storefront-neon-v16.mp4', key);
+        assert.equal(meta(key), host + '/api/v1/share/storefront-neon-v17.mp4' + bill, key);
       }
       assert.deepEqual([meta('og:video:type'),meta('og:video:width'),meta('og:video:height')], ['video/mp4','800','582']);
       assert.equal(meta('twitter:player:stream:content_type'), 'video/mp4');

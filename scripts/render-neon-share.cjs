@@ -15,10 +15,35 @@ const dest = path.join(root,'assets',version);
 const fps = 16;
 const phases = ['day','twilight','night'];
 
-async function scene(browser, phase, dpr) {
+async function scene(browser, phase, dpr, bill) {
   const page=await browser.newPage({viewport:{width:800,height:582},deviceScaleFactor:dpr});
   await page.goto(pathToFileURL(path.join(__dirname,'main-share-card.html')).href);
-  await page.evaluate(async phase=>{
+  await page.evaluate(async ({phase,bill})=>{
+    if(bill) {
+      const panel=document.querySelector('.stage-view');
+      const img=panel.querySelector('img');
+      if(bill.src) {
+        img.src=bill.src; img.alt=bill.name;
+        if(bill.shade)panel.classList.add('shade');
+        img.style.objectPosition=bill.position;
+      } else panel.classList.add('room');
+      const caption=document.createElement('div');caption.className='act';
+      const artist=document.createElement('b');artist.textContent=bill.name;
+      const time=document.createElement('time');
+      const date=document.createElement('small');date.textContent=bill.date;
+      time.append(date,bill.time);
+      caption.append(artist,time);
+      panel.append(caption);
+      await document.fonts.ready;
+      for(let size=49;size>=32;size--) {
+        artist.style.fontSize=size+'px';
+        if(artist.clientHeight<=size*2 && artist.scrollWidth<=artist.clientWidth)break;
+      }
+      // Long festival titles must not cover faces or spill into the footer.
+      if(artist.clientHeight>66 && parseInt(artist.style.fontSize)===32) {
+        artist.style.cssText='font-size:36px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden';
+      }
+    }
     const lights = [...document.querySelector('.neon').children];
     const layers = Array.from(document.querySelectorAll('.neon image, .franklin-mural image'), el=>{
       const i = new Image();
@@ -52,16 +77,16 @@ async function scene(browser, phase, dpr) {
       }
     };
     window.draw(0);
-  },phase);
+  },{phase,bill});
   return page;
 }
-async function render(browser, phase) {
+async function render(browser, phase, dest, bill) {
   const out = path.join(dest,phase);
-  const still = await scene(browser,phase,2);
+  const still = await scene(browser,phase,2,bill);
   await still.screenshot({path:out+'.jpg',type:'jpeg',quality:84});
   await still.close();
   // Render the fine lettering at poster resolution before scaling for phones.
-  const page = await scene(browser,phase,2);
+  const page = await scene(browser,phase,2,bill);
   const cdp=await page.context().newCDPSession(page);
   const ff=spawn(process.env.FFMPEG||'ffmpeg',[
     '-v','error','-y','-framerate',String(fps),'-f','image2pipe','-vcodec','png','-i','-',
@@ -100,11 +125,12 @@ async function main() {
   const browser=await chromium.launch();
   try {
     await renderSigns(browser);
-    await Promise.all(phases.map(p=>render(browser,p)));
+    await Promise.all(phases.map(p=>render(browser,p,dest,null)));
   } finally {
     await browser.close();
   }
   if(process.argv.includes('--service')) packageForService(process.argv[process.argv.indexOf('--service')+1]);
   require("./check-share-sync.cjs").record();
 }
-main().catch(e=>{console.error(e);process.exitCode=1;});
+module.exports={scene,render,phases,version};
+if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1;});
