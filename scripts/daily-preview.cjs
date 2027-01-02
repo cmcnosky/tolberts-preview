@@ -22,7 +22,7 @@ async function build(dir){
     assert.equal(event.date,date);
     const {chromium}=require('playwright');
     const {render,phases}=require('./render-neon-share.cjs');
-    const browser=await chromium.launch();
+    const browser=await chromium.launch({executablePath:process.env.PREVIEW_CHROME||undefined});
     try {
       const bill=await prepare(browser,event);
       source=bill.source;
