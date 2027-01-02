@@ -28,7 +28,7 @@ async function scene(browser, phase, dpr) {
     const photos = [...document.images, ...layers];
     await Promise.all(photos.map(i=>i.decode()));
     await document.fonts.ready;
-    if (lights.length!==4 || photos.length!==15 || !document.fonts.check('800 48px "Barlow Condensed"')) throw Error('Incomplete artwork');
+    if (lights.length!==4 || photos.length!==16 || !document.fonts.check('800 48px "Barlow Condensed"')) throw Error('Incomplete artwork');
     const card = document.querySelector('.cover');
     card.style.setProperty('--night', phase==='night'?'1':'0');
     card.style.setProperty('--twilight',phase==='twilight'?'1':'0');

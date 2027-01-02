@@ -101,8 +101,10 @@ test('Franklin and Main use the same clock on the storefront and its animated pr
     const html=fs.readFileSync(path.join(dir,'../..',file),'utf8');
     assert.match(html,/href="(?:\.\.\/)?street-names\.css\?v=\d+"/);
     assert.match(html,/street-names-v2\.webp" x="919" y="671" width="360" height="234" class="street-names"/);
-    assert.doesNotMatch(html,/franklin-mural-v1/);
-    for (const view of ['oak-grapevine','west-detail','tolberts','paint-restoration-v1']) assert.ok(html.includes('franklin-'+view+'.webp'));
+    assert.doesNotMatch(html,/franklin-mural-v1|class="wall-corner"/);
+    assert.match(html,/class="wall-yucca"[^>]+mask="url\(#lower-wall\)"/);
+    assert.match(html,/class="wall-grain"[^>]+mask="url\(#vine-stucco\)"/);
+    for (const view of ['oak-grapevine','west-detail','yucca-v1','paint-restoration-v1']) assert.ok(html.includes('franklin-'+view+'.webp'));
   }
   const css=fs.readFileSync(path.join(dir,'../../street-names.css'),'utf8');
   assert.match(css,/prefers-reduced-motion: no-preference[^}]+street-pulse 2\.5s ease-in-out infinite/);
