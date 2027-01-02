@@ -119,10 +119,35 @@
        https://cherrybombtexas.com/wp-content/uploads/2025/01/449133115_889644356540032_3253174285172148883_n-scaled.jpg
        AI-assisted close crop and stage relighting based on the archived original, assets/cherry-bomb-texas-live.jpg. -->
   <main class="cover" aria-label="Tolbert’s Restaurant and Chili Parlor in Grapevine, Texas">
-    <div class="storefront" role="img" aria-label="Tolbert’s storefront and neon signs at Main and Franklin">
+    <div class="storefront" role="img" aria-label="Tolbert’s storefront, oak mural and neon signs at Main and Franklin">
       <img class="photo" src="../assets/main-street-daylight-aligned.webp" alt="">
       <img class="photo twilight" src="../assets/main-street-twilight.webp" alt="">
       <img class="photo night" src="../assets/main-street-night.webp" alt="">
+      <svg class="mural-layer" viewBox="0 0 1277 1555" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <g class="franklin-mural">
+          <!-- The corner camera sees only the oak at the west end of Is It Chili Yet?
+               Cut out both street blades, the back of the stop sign and its pole. -->
+          <defs>
+            <clipPath id="south-wall">
+              <path transform="translate(900 670)" d="M-180 -458 L377 -399 V770 L237 778.3
+              L226.4 455 L248 453 L279 372 L273 262 L236 196.7 L216 203.5 L215.5 193.6
+              L298 168 L295.8 114.4 L361 115 L358 41 L282 38 Q197 -1 124 33
+              L37 31 L39.8 108 L196.8 111.5 L197.1 122.6 L124 152 L125 216.6
+              L199.8 198 L200.2 208 L192.6 211.1 L166.7 291 L170.4 386.4 L202 455 L210 456.7
+              L220.9 779.3 L-175 803 Z M206 112 L223 112 L206 119 Z"/>
+            </clipPath>
+            <radialGradient id="mural-shade" cx="0" cy="0" r="1.12">
+              <stop stop-color="#ffad49" stop-opacity=".18"/>
+              <stop offset=".42" stop-color="#321f18" stop-opacity=".32"/>
+              <stop offset="1" stop-color="#121627" stop-opacity=".53"/>
+            </radialGradient>
+          </defs>
+          <g clip-path="url(#south-wall)">
+            <image class="wall-paint" href="../assets/franklin-mural-v1.webp" width="762" height="1267" preserveAspectRatio="none" transform="matrix(1 .075 .004 1 719 209)" style="opacity:calc(.83 - .14 * var(--twilight,0) - .21 * var(--night,0) + .14 * var(--twilight,0) * var(--night,0))"/>
+            <path fill="url(#mural-shade)" d="M719 209 H1278 V1475 H719 Z" style="opacity:calc(.35 * var(--twilight,0) + var(--night,0) - .35 * var(--twilight,0) * var(--night,0))"/>
+          </g>
+        </g>
+      </svg>
       <svg class="neon" viewBox="0 0 1277 1555" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <g class="blade-light">
           <image href="../assets/main-street-lamp-v8.svg" x="460" y="0" width="470" height="420" style="opacity:var(--lamp-power,0)"/>

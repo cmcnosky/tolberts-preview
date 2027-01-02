@@ -48,6 +48,9 @@
     clearTimeout(timer);
     if (document.hidden) return;
     const levels = lighting(Date.now());
+    // Match the painted wall to the same sky as the original three exposures.
+    scene.style.setProperty('--night',levels.night.toFixed(4));
+    scene.style.setProperty('--twilight',levels.twilight.toFixed(4));
     // Only the two darker exposures have a lit lamp. Its dimmer shares
     // the vertical sign’s opacity, so reversing the fade also restores it.
     scene.style.setProperty('--lamp-power', (1 - (1 - levels.twilight) * (1 - levels.night)).toFixed(4));
