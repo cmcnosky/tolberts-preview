@@ -113,6 +113,7 @@
     /* Stills use the illuminated state. The movie samples the live site's CSS. */
     .cover .header .order-link, .cover .header .order-link::after { animation-play-state: paused; }
   </style>
+<link rel="stylesheet" href="../street-names.css?v=1">
 </head>
 <body>
   <!-- Cherry Bomb Texas live performance photo from the band's gallery at
@@ -125,28 +126,52 @@
       <img class="photo night" src="../assets/main-street-night.webp" alt="">
       <svg class="mural-layer" viewBox="0 0 1277 1555" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <g class="franklin-mural">
-          <!-- The corner camera sees only the oak at the west end of Is It Chili Yet?
-               Cut out both street blades, the back of the stop sign and its pole. -->
-          <defs>
-            <clipPath id="south-wall">
-              <path transform="translate(900 670)" d="M-180 -458 L377 -399 V770 L237 778.3
+        <!-- The corner camera sees only the oak at the west end of Is It Chili Yet?
+             Cut out both street blades, the back of the stop sign and its pole. -->
+        <defs>
+          <clipPath id="south-wall">
+            <path transform="translate(900 670)" d="M-182 -458 L377 -399 V890 L239 890
               L226.4 455 L248 453 L279 372 L273 262 L236 196.7 L216 203.5 L215.5 193.6
               L298 168 L295.8 114.4 L361 115 L358 41 L282 38 Q197 -1 124 33
               L37 31 L39.8 108 L196.8 111.5 L197.1 122.6 L124 152 L125 216.6
               L199.8 198 L200.2 208 L192.6 211.1 L166.7 291 L170.4 386.4 L202 455 L210 456.7
-              L220.9 779.3 L-175 803 Z M206 112 L223 112 L206 119 Z"/>
-            </clipPath>
-            <radialGradient id="mural-shade" cx="0" cy="0" r="1.12">
-              <stop stop-color="#ffad49" stop-opacity=".18"/>
-              <stop offset=".42" stop-color="#321f18" stop-opacity=".32"/>
-              <stop offset="1" stop-color="#121627" stop-opacity=".53"/>
-            </radialGradient>
-          </defs>
-          <g clip-path="url(#south-wall)">
-            <image class="wall-paint" href="../assets/franklin-mural-v1.webp" width="762" height="1267" preserveAspectRatio="none" transform="matrix(1 .075 .004 1 719 209)" style="opacity:calc(.83 - .14 * var(--twilight,0) - .21 * var(--night,0) + .14 * var(--twilight,0) * var(--night,0))"/>
-            <path fill="url(#mural-shade)" d="M719 209 H1278 V1475 H719 Z" style="opacity:calc(.35 * var(--twilight,0) + var(--night,0) - .35 * var(--twilight,0) * var(--night,0))"/>
+              L224 890 L-176 890 Z M206 112 L223 112 L206 119 Z"/>
+          </clipPath>
+          <!-- Keep the current photographed oak, grass and yucca. The other
+               views of this wall supply the area behind the road signs. -->
+          <filter id="wall-edge" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="10"/>
+          </filter>
+          <mask id="unobstructed-wall" maskUnits="userSpaceOnUse" x="700" y="190" width="590" height="1390">
+            <path fill="white" d="M695 180H1300V1580H695Z"/>
+            <path fill="black" filter="url(#wall-edge)" d="M675 592L842 601L915 579L995 598L993 771L886 800L877 1065L862 1262L861 1346L835 1388L841 1589H675Z"/>
+          </mask>
+          <mask id="base-edge" maskUnits="userSpaceOnUse" x="700" y="192" width="590" height="1380">
+            <path fill="white" d="M650 100H1330V1660H650Z"/>
+            <path fill="black" filter="url(#wall-edge)" d="M652 1453L926 1448Q962 1449 995 1471L1040 1549V1630H652Z"/>
+          </mask>
+          <mask id="trunk" maskUnits="userSpaceOnUse" x="700" y="420" width="400" height="970">
+            <path fill="white" filter="url(#wall-edge)" d="M681 435H1060L1031 812L982 1053L915 1160L831 1243L783 1307L690 1310Z"/>
+          </mask>
+          <radialGradient id="mural-shade" cx="0" cy="0" r="1.12">
+            <stop stop-color="#ffad49" stop-opacity=".18"/>
+            <stop offset=".42" stop-color="#321f18" stop-opacity=".32"/>
+            <stop offset="1" stop-color="#121627" stop-opacity=".53"/>
+          </radialGradient>
+        </defs>
+        <g clip-path="url(#south-wall)" mask="url(#base-edge)">
+          <g class="wall-paint" style="opacity:calc(.90 - .14 * var(--twilight,0) - .26 * var(--night,0) + .14 * var(--twilight,0) * var(--night,0))">
+            <image class="wall-corner" href="../assets/franklin-tolberts.webp" width="1360" height="861" transform="matrix(3.46 .06 .003 2.715 -1554 -331.7)" style="filter:brightness(1.56) sepia(.46) contrast(.94)"/>
+            <g mask="url(#trunk)">
+              <image class="wall-west" href="../assets/franklin-west-detail.webp" width="3024" height="4032" transform="matrix(.298 -.046 -.002 .331 106 72)" style="filter:saturate(.77) sepia(.095) brightness(1.17) contrast(.84)"/>
+            </g>
+            <g mask="url(#unobstructed-wall)">
+              <image class="wall-oak" href="../assets/franklin-oak-grapevine.webp" width="875" height="1819" transform="matrix(.724 -.018 .004 .755 718 206)" style="filter:contrast(1.08) saturate(1.14) brightness(.95)"/>
+            </g>
           </g>
+          <path fill="url(#mural-shade)" d="M712 198 H1278 V1560 H712 Z" style="opacity:calc(.35 * var(--twilight,0) + var(--night,0) - .35 * var(--twilight,0) * var(--night,0))"/>
         </g>
+      </g><!-- end mural -->
       </svg>
       <svg class="neon" viewBox="0 0 1277 1555" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <g class="blade-light">
@@ -155,6 +180,7 @@
         </g>
         <image href="../assets/hanging-sign-tubes-v7.webp" x="20" y="748" width="196" height="116"/>
         <image href="../assets/window-sign-tubes-v7.webp" x="388" y="1230" width="98" height="100"/>
+      <image href="../assets/street-names-v1.webp" x="968" y="700" width="252" height="186" class="street-names"/>
       </svg>
     </div>
     <img class="photo chili" src="../assets/bowl-of-red-enhanced.webp" alt="The Bowl of Red with cheddar, onion, and a green pepper">

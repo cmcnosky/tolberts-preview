@@ -1,0 +1,9 @@
+/* One gentle breath for the two street names. Six complete cycles per 15-second share clip. */
+@keyframes street-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+.street-names { pointer-events: none; opacity: .78; }
+@media (prefers-reduced-motion: no-preference) {
+  .street-names { animation: street-pulse 2.5s ease-in-out infinite; }
+}

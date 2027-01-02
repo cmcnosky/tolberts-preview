@@ -86,3 +86,37 @@ test('the orange faces follow all eight original painted letters, including thei
     assert.ok(light[4*(y*1277+x)+3]<235,'The lit face must leave the original interior open');
   }
 });
+
+test('Franklin and Main use the same clock on the storefront and its animated preview',()=>{
+  for (const file of ['index.html','scripts/main-share-card.html']){
+    const html=fs.readFileSync(path.join(dir,'../..',file),'utf8');
+    assert.match(html,/href="(?:\.\.\/)?street-names\.css\?v=\d+"/);
+    assert.match(html,/street-names-v1\.webp" x="968" y="700" width="252" height="186" class="street-names"/);
+    assert.doesNotMatch(html,/franklin-mural-v1/);
+    for (const view of ['oak-grapevine','west-detail','tolberts']) assert.ok(html.includes('franklin-'+view+'.webp'));
+  }
+  const css=fs.readFileSync(path.join(dir,'../../street-names.css'),'utf8');
+  assert.match(css,/prefers-reduced-motion: no-preference[^}]+street-pulse 2\.5s ease-in-out infinite/);
+});
+
+for(const phase of ['day','twilight','night']){
+  test(phase+' clip pulses both street names from cyan to paint and back without a seam', t=>{
+    if(spawnSync(ffmpeg,['-version']).error?.code==='ENOENT') return t.skip('Needs FFMPEG');
+    const stride=800*582*3;
+    const frames=execFileSync(ffmpeg,['-v','error','-i',path.join(dir,phase+'.mp4'),'-vf',
+      "select='eq(n,0)+eq(n,10)+eq(n,20)+eq(n,40)+eq(n,239)'",'-fps_mode','passthrough',
+      '-pix_fmt','rgb24','-f','rawvideo','-'],{maxBuffer:stride*6});
+    assert.equal(frames.length,stride*5);
+    for (const [name,x,y,w,h] of [['Franklin',316,229,57,14],['Main',333,256,19,13]]){
+      const mean=(frame,c)=>{
+        let sum=0;
+        for(let u=x;u<x+w;u++)for(let v=y;v<y+h;v++)sum+=frames[frame*stride+(v*800+u)*3+c];
+        return sum/(w*h);
+      };
+      const [lit,mid,dim,repeat,last]=[0,1,2,3,4].map(i=>mean(i,2));
+      assert.ok(lit>mean(0,0)+90 && mean(0,1)>mean(0,0)+60,name+' glows cyan');
+      assert.ok(lit>mid+30 && mid>dim+30,name+' visibly dims');
+      assert.ok(Math.abs(lit-repeat)<9 && Math.abs(lit-last)<9,name+' pulse loops');
+    }
+  });
+}

@@ -8,8 +8,8 @@ async function renderSigns(browser) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(),'tolberts-neon-'));
   const page = await browser.newPage();
   try {
-    for (const name of ['main-street','hanging-sign','window-sign']) {
-      const base = path.join(__dirname,'../assets',name + '-tubes-v7');
+    for (const name of ['main-street-tubes-v7','hanging-sign-tubes-v7','window-sign-tubes-v7','street-names-v1']) {
+      const base = path.join(__dirname,'../assets',name);
       const svg = fs.readFileSync(base+'.svg','utf8');
       const [,w,h] = svg.match(/width="(\d+)" height="(\d+)"/);
       await page.setViewportSize({width:Number(w),height:Number(h)});

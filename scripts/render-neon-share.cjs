@@ -1,4 +1,4 @@
-// Release the same three sign lights and the same CSS in both link formats.
+// Release the same three restaurant lights, street pulse and the same CSS in both link formats.
 // node scripts/render-neon-share.cjs [--service /path/to/checked-out-backend]
 const {chromium} = require('playwright');
 const fs = require('node:fs');
@@ -28,7 +28,7 @@ async function scene(browser, phase, dpr) {
     const photos = [...document.images, ...layers];
     await Promise.all(photos.map(i=>i.decode()));
     await document.fonts.ready;
-    if (lights.length!==3 || photos.length!==11 || !document.fonts.check('800 48px "Barlow Condensed"')) throw Error('Incomplete artwork');
+    if (lights.length!==4 || photos.length!==14 || !document.fonts.check('800 48px "Barlow Condensed"')) throw Error('Incomplete artwork');
     const card = document.querySelector('.cover');
     card.style.setProperty('--night', phase==='night'?'1':'0');
     card.style.setProperty('--twilight',phase==='twilight'?'1':'0');
@@ -39,7 +39,7 @@ async function scene(browser, phase, dpr) {
     brand.removeAttribute('data-neon-managed');
     brand.removeAttribute('data-lit');
     const animations = document.getAnimations();
-    if(animations.length!==4) throw Error('Check the live logo and Order Online animations');
+    if(animations.length!==5 || !animations.some(a=>a.animationName==='street-pulse')) throw Error('Check the live logo and Order Online animations');
     // Capture each component on its own clock. All loops meet at the lit state.
     for(const a of animations) a.pause();
     window.draw = t=>{

@@ -18,12 +18,13 @@ function digest(files) {
 function snapshot(){
   const card = read('scripts/main-share-card.html');
   const layers = s=>[...s.matchAll(/<image href="(?:\.\.\/)?(assets\/[^"]+\.webp"[^>]*)\/>/g)].map(m=>m[1]);
-  const mural = s=>s.match(/<g class="franklin-mural">[\s\S]*?<\/g>\s*<\/g>/)?.[0].replaceAll('../','').replace(/\s+/g,' ');
-  assert.ok(mural(card)?.includes('assets/franklin-mural-v1.webp'), 'Missing Franklin Street mural');
+  const mural = s=>s.match(/<g class="franklin-mural">[\s\S]*?<\/g>\s*<!-- end mural -->/)?.[0].replaceAll('../','').replace(/\s+/g,' ');
+  assert.ok(mural(card)?.includes('assets/franklin-oak-grapevine.webp'), 'Missing Franklin Street mural');
   const blade = s=>s.match(/<g class="blade-light">[\s\S]*?<\/g>/)?.[0].replaceAll('../','').replace(/\s+/g,' ');
   assert.ok(blade(card)?.includes('main-street-lamp-v8.svg'), 'Keep the dimmer inside the vertical sign fade');
   const artwork=layers(card);
-  assert.equal(artwork.length,3);
+  assert.equal(artwork.length,4);
+  assert(artwork[3].startsWith('assets/street-names-v1.webp'));
   for(const name of ['index.html']){
     const html = read(name);
     const sign=html.match(/<figure class="sign-print front-sign">[\s\S]+?<\/figure>/)[0];
@@ -38,7 +39,7 @@ function snapshot(){
   publicFiles.push('share/index.html');
   const version=read('index.html').match(/\/share\/(storefront-neon-v\d+)\.jpg/)[1];
   const inputs=['scripts/main-share-card.html','scripts/render-signs.cjs','scripts/render-neon-share.cjs',
-    'storefront-lights.js','storefront-sun.js','front-page.css','green-actions.css','parlor-sign.css',
+    'street-names.css','storefront-lights.js','storefront-sun.js','front-page.css','green-actions.css','parlor-sign.css',
     ...[...card.matchAll(/\.\.\/(assets\/[^"?]+)\??[^"]*"/g)].map(m=>m[1]),
     ...artwork.map(a=>a.split('"')[0].replace(/\.webp$/,'.svg'))];
   const outputs=['day','twilight','night'].flatMap(p=>['jpg','mp4'].map(ext=>'assets/'+version+'/'+p+'.'+ext));
