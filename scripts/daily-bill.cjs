@@ -19,7 +19,7 @@ const photos=new Map([
   ['escape',['bill/escape.jpg',36,50]],
   // Other return bookings in the GRL and restaurant photo archives.
   ['incognito',['bill/incognito.webp',50,30]],
-  ['byron haynie',['artist-byron-haynie.webp',50,9]],
+  ['byron haynie',['artist-byron-haynie.jpg',50,9]],
   ['jade nickol',['artist-jade-nickol.jpg',50,50]],
   ['james hinds band',['artist-james-hinds-band.jpg',50,20]],
   ['jason elmore',['artist-jason-elmore.webp',50,50]],
@@ -30,8 +30,8 @@ const photos=new Map([
   ['zoe cimino band',['calendar-zoe-cimino-band.webp',50,5]],
   ['shaken not stirred',['calendar-shaken-not-stirred.jpg',50,50]],
   ['honkytwang',['calendar-honkytwang.jpg',50,0]],
-  ['texas flood',['texas-flood-tolberts-stage.webp',50,80]],
-  ['tommy katona & texas flood',['texas-flood-tolberts-stage.webp',50,80]],
+  ['texas flood',['texas-flood-enhanced-artwork.webp',50,95]],
+  ['tommy katona & texas flood',['texas-flood-enhanced-artwork.webp',50,95]],
   // Photographs in the restaurant's own event listings.
   ['david carr jr',['calendar-david-carr-jr.jpg',50,4]],
   ['zuriel merek',['calendar-5804.avif',50,14]],
@@ -173,4 +173,5 @@ async function prepare(browser,event){
   const date=new Intl.DateTimeFormat('en-US',{timeZone:music.CHICAGO,month:'short',day:'numeric'}).format(music.eventStart(event));
   return {...photo,name:event.name.trim(),date,time:event.start.replace(':00','').toUpperCase()};
 }
-module.exports={service,choose,load,prepare,fromGuide};
+const reviewedPhotos=[...new Set([...photos.values()].map(([file])=>'assets/'+file))];
+module.exports={service,choose,load,prepare,fromGuide,reviewedPhotos};
